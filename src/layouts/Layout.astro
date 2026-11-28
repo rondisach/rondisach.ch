@@ -16,6 +16,8 @@ const { title, description, schema = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname.replace(/index\.html$/, ''), Astro.site);
 const ogImage = new URL('/assets/og-image.jpg', Astro.site);
 
+const instagramUrl = kontakt.instagram ? `https://www.instagram.com/${kontakt.instagram.replace(/^@/, '')}/` : '';
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Caterer',
@@ -33,6 +35,8 @@ const jsonLd = {
     addressLocality: kontakt.city,
     addressCountry: 'CH',
   },
+  // Instagram-Profil, damit Google die Website und den Account zusammenbringt
+  ...(instagramUrl ? { sameAs: [instagramUrl] } : {}),
 };
 ---
 
@@ -98,6 +102,25 @@ const jsonLd = {
         <div>
           <div class="footBrand">rondisach</div>
           <p>Pizza Catering · Luzern &amp; Umgebung<br />{kontakt.street}, {kontakt.zip} {kontakt.city}</p>
+          {
+            instagramUrl && (
+              <a
+                class="footSocial"
+                href={instagramUrl}
+                target="_blank"
+                rel="noopener"
+                aria-label="rondisach auf Instagram"
+                data-umami-event="Instagram geklickt"
+              >
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="5" />
+                  <circle cx="12" cy="12" r="4.2" />
+                  <circle cx="17.4" cy="6.6" r="0.6" fill="currentColor" stroke="none" />
+                </svg>
+                <span>@{kontakt.instagram.replace(/^@/, '')}</span>
+              </a>
+            )
+          }
         </div>
         <div class="footCol">
           <a href={`mailto:${kontakt.email}`} data-umami-event="E-Mail geklickt">{kontakt.email}</a>
@@ -188,6 +211,24 @@ const jsonLd = {
   .footIn p {
     color: var(--muted);
     margin: 10px 0 0;
+  }
+  .footSocial {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    text-decoration: none;
+  }
+  .footSocial svg {
+    flex: none;
+    transition: transform 0.2s ease;
+  }
+  .footSocial:hover span {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .footSocial:hover svg {
+    transform: scale(1.08);
   }
   .footCol {
     display: grid;

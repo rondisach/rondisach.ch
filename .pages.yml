@@ -176,3 +176,4 @@ content:
       - { name: street, label: Strasse, type: string }
       - { name: zip, label: PLZ, type: string }
       - { name: city, label: Ort, type: string }
+      - { name: instagram, label: Instagram-Account (ohne @), type: string, description: "z. B. rondisach. Leer lassen, um das Icon im Footer auszublenden." }
