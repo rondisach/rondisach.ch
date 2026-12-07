@@ -17,6 +17,7 @@ content:
       - { name: short, label: Kurztext fürs Handy (eine Zeile), type: string, description: "z. B. 5.–8. Dez · Weihnachtsmarkt Bellpark Kriens" }
       - { name: linkText, label: Link-Text (optional), type: string }
       - { name: link, label: Link (optional), type: string, description: "z. B. https://… oder /#anfrage" }
+      - { name: countdown, label: Countdown zum nächsten Termin, type: boolean, description: "Zeigt z. B. «morgen letzter tag!» und blendet den Banner aus, sobald der Termin vorbei ist." }
 
   - name: termine
     label: Nächste Termine
@@ -33,6 +34,7 @@ content:
           - { name: start, label: Datum (Beginn), type: date }
           - { name: end, label: Datum (Ende, optional), type: date }
           - { name: time, label: Zeit (optional), type: string, description: "z. B. 16–21 Uhr" }
+          - { name: endTime, label: Schluss am letzten Tag (optional), type: string, description: "z. B. 20:00 – für den Countdown «noch 2 h 15 min»" }
           - { name: place, label: Ort, type: string }
           - { name: text, label: Kurzer Text (optional), type: text }
           - { name: link, label: Link (optional), type: string }

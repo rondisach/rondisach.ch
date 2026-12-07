@@ -75,6 +75,7 @@ const events = termine.events
                 <span>{e.month} {e.start.slice(0, 4)}</span>
               </div>
               <div class="eventBody">
+                <span class="eventCount" data-cd-start={e.start} data-cd-end={e.end || e.start} data-cd-time={e.endTime || ''} hidden />
                 <h3>{e.title}</h3>
                 {e.text && <p class="eventText">{e.text}</p>}
                 <ul class="eventMeta">
@@ -295,6 +296,7 @@ const events = termine.events
 </Layout>
 
 <script>
+  import { initCountdowns } from '../lib/countdown';
   import { track, trackPage } from '../lib/umami';
 
   // Details sind auf allen Bildschirmen zugeklappt und lassen sich bei Bedarf öffnen.
@@ -344,6 +346,10 @@ const events = termine.events
   });
   const termineSection = document.getElementById('termine');
   if (termineSection && !termineSection.querySelector('.event')) termineSection.remove();
+  // Countdown («morgen letzter tag!») auf den Termin-Karten; Banner hat seinen eigenen im Layout
+  initCountdowns((el) => {
+    if (el.classList.contains('eventCount')) el.closest('.event')?.remove();
+  });
 
   document.querySelectorAll<HTMLInputElement>('.form input[type="date"]').forEach((dateField) => {
     const now = new Date();
@@ -979,6 +985,40 @@ const events = termine.events
   .eventBtn:hover {
     background: #fff;
     gap: 12px;
+  }
+  /* Countdown-Badge auf der Termin-Karte */
+  .eventCount {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .eventCount::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: cdPulse 1.4s ease-in-out infinite;
+  }
+  .eventCount[hidden] {
+    display: none;
+  }
+  @keyframes cdPulse {
+    50% {
+      opacity: 0.25;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .eventCount::before {
+      animation: none;
+    }
   }
   /* Weihnachts-Stil für einen Termin (im Editor: Stil = weihnachten) */
   .event--xmas {

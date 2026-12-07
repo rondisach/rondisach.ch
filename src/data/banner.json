@@ -1,7 +1,8 @@
 {
   "active": true,
   "text": "5.–8. Dezember: Ihr findet uns am Weihnachtsmarkt im Bellpark Kriens.",
-  "short": "5.–8. Dez · Weihnachtsmarkt Bellpark Kriens",
+  "short": "Weihnachtsmarkt Bellpark Kriens",
   "linkText": "alle infos",
-  "link": "/#termine"
+  "link": "/#termine",
+  "countdown": true
 }

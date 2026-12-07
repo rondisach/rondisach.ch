@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import banner from '../data/banner.json';
+import termine from '../data/termine.json';
 import kontakt from '../data/kontakt.json';
 import analytics from '../data/analytics.json';
 
@@ -15,6 +16,17 @@ interface Props {
 const { title, description, schema = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname.replace(/index\.html$/, ''), Astro.site);
 const ogImage = new URL('/assets/og-image.jpg', Astro.site);
+
+// Countdown im Banner: nächster Termin, der noch nicht vorbei ist
+const todayIso = new Date().toISOString().slice(0, 10);
+const cdEvent = banner.countdown
+  ? termine.events
+      .filter((e) => e.start && (e.end || e.start) >= todayIso)
+      .sort((a, b) => a.start.localeCompare(b.start))[0]
+  : undefined;
+const cd = cdEvent
+  ? { 'data-cd-start': cdEvent.start, 'data-cd-end': cdEvent.end || cdEvent.start, 'data-cd-time': cdEvent.endTime || '' }
+  : null;
 
 const instagramUrl = kontakt.instagram ? `https://www.instagram.com/${kontakt.instagram.replace(/^@/, '')}/` : '';
 
@@ -77,6 +89,7 @@ const jsonLd = {
           {banner.link ? (
             <a class="banner" href={banner.link}>
               <div class="wrap">
+                {cd && <span class="bCount" {...cd} hidden />}
                 <span class="bLong">{banner.text}</span>
                 <span class="bShort">{banner.short || banner.text}</span>
                 <span class="bLink"><span class="bLinkText">{banner.linkText || 'mehr erfahren'} </span>→</span>
@@ -85,6 +98,7 @@ const jsonLd = {
           ) : (
             <div class="banner">
               <div class="wrap">
+                {cd && <span class="bCount" {...cd} hidden />}
                 <span class="bLong">{banner.text}</span>
                 <span class="bShort">{banner.short || banner.text}</span>
               </div>
@@ -151,6 +165,13 @@ const jsonLd = {
       <span class="waLabel">fragen per WhatsApp</span>
     </a>
     <script>
+      import { initCountdowns } from '../lib/countdown';
+      // Banner-Countdown; ist der Termin vorbei, verschwindet der ganze Banner
+      initCountdowns((el) => {
+        if (el.classList.contains('bCount')) el.closest('.banner')?.remove();
+      });
+    </script>
+    <script>
       // Der schwebende Anfragen-Knopf verschwindet, solange schon ein Anfrage-Knopf, das Formular oder der Footer sichtbar ist.
       const cta = document.querySelector<HTMLElement>('.mobileCta');
       const targets = document.querySelectorAll('.heroActions, #anfrage, .footer');
@@ -188,6 +209,17 @@ const jsonLd = {
     text-underline-offset: 3px;
   }
   .bShort {
+    display: none;
+  }
+  .bCount {
+    flex: none;
+    padding: 1px 10px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--accent);
+    font-weight: 800;
+  }
+  .bCount[hidden] {
     display: none;
   }
   .footer {
