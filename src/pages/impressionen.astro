@@ -51,6 +51,14 @@ const pad = (n: number) => String(n).padStart(2, '0');
         return (
           <>
             <section class:list={['album', { flip: n % 2 === 1 }]} id={album.slug} aria-labelledby={`${album.slug}-title`}>
+              <header class="albumHead">
+                <span class="refNo" aria-hidden="true">{pad(n + 1)}</span>
+                <h2 id={`${album.slug}-title`}>
+                  {album.title}
+                  {album.guests ? <span class="guests"> – {album.guests} Gäste</span> : null}
+                </h2>
+                {album.month && <p class="meta">{album.month}</p>}
+              </header>
               <div class="refMain">
                 {hero && (
                   <button type="button" class="thumb refHero" data-full={hero.full} data-alt={hero.alt ?? ''} aria-label={`Bild 1 gross anzeigen${hero.alt ? `: ${hero.alt}` : ''}`}>
@@ -58,12 +66,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
                   </button>
                 )}
                 <div class="refText">
-                  <span class="refNo" aria-hidden="true">{pad(n + 1)}</span>
-                  <h2 id={`${album.slug}-title`}>
-                    {album.title}
-                    {album.guests ? <span class="guests"> – {album.guests} Gäste</span> : null}
-                  </h2>
-                  {album.month && <p class="meta">{album.month}</p>}
                   {album.description && <p class="story">{album.description}</p>}
                   {album.quote && (
                     <blockquote class="refQuote">
@@ -144,7 +146,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   // Bilder öffnen sich beim Hineinscrollen wie ein Vorhang, Texte gleiten nach oben.
   if (!calm && 'IntersectionObserver' in window) {
-    const items = document.querySelectorAll<HTMLElement>('.refHero, .strip li, .refText');
+    const items = document.querySelectorAll<HTMLElement>('.albumHead, .refHero, .strip li, .refText');
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -224,15 +226,24 @@ const pad = (n: number) => String(n).padStart(2, '0');
     width: 100%;
     aspect-ratio: 4 / 3;
   }
+  /* Titel über dem Bild, mit Linie als klare Trennung zum vorherigen Anlass */
+  .albumHead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px 20px;
+    margin-bottom: clamp(22px, 3vw, 36px);
+    padding-top: clamp(18px, 2vw, 24px);
+    border-top: 1px solid var(--line);
+  }
   .refNo {
-    display: block;
-    margin-bottom: 14px;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.16em;
     color: var(--accent);
   }
-  .refText h2 {
+  .albumHead h2 {
+    flex: 1 1 auto;
     font-size: clamp(30px, 3.6vw, 48px);
     line-height: 1;
     margin: 0;
@@ -241,7 +252,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     color: var(--muted);
   }
   .meta {
-    margin: 12px 0 0;
+    margin: 0;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.16em;
@@ -249,7 +260,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     color: var(--muted);
   }
   .story {
-    margin: 18px 0 0;
+    margin: 0;
     max-width: 34em;
   }
   .refQuote {
@@ -329,6 +340,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .strip li.reveal.is-in img {
     transform: none;
   }
+  .albumHead.reveal,
   .refText.reveal {
     opacity: 0;
     transform: translateY(28px);
@@ -336,6 +348,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       opacity 0.9s ease 0.15s,
       transform 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s;
   }
+  .albumHead.reveal.is-in,
   .refText.reveal.is-in {
     opacity: 1;
     transform: none;
