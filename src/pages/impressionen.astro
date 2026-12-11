@@ -32,7 +32,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
           <p class="facts">
             <span>{prepared.length} {prepared.length === 1 ? 'Anlass' : 'Anlässe'}</span>
             <span>{photoCount} Bilder</span>
-            {rezensionen.count > 0 && <span>{rezensionen.rating.toFixed(1)} auf Google · {rezensionen.count} Bewertungen</span>}
+            {rezensionen.count > 0 && <span>{rezensionen.rating.toFixed(1).replace('.', ',')} auf Google · {rezensionen.count} Bewertungen</span>}
           </p>
         </>
       ) : (

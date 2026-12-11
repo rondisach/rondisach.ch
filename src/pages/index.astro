@@ -233,12 +233,75 @@ const events = termine.events
     </div>
   </section>
 
-  <!-- 06 Anfrage -->
+  <!-- 06 Rezensionen: zentriert -->
+  <section class="section reviews" id="stimmen">
+    <div class="wrap reviewsIn">
+      <div class="kicker">06 · rezensionen</div>
+      <h2 class="title">das sagen unsere gäste.</h2>
+      <div class="ratingCard">
+        <div class="ratingScore">{rezensionen.rating.toFixed(1).replace('.', ',')}</div>
+        <div>
+          <div class="stars" aria-label={`${rezensionen.rating} von 5 Sternen`}>★★★★★</div>
+          <div class="ratingMeta">{rezensionen.count} Bewertungen auf Google</div>
+        </div>
+      </div>
+      {rezensionen.reviews.length > 0 && (
+        <div class="reviewScroll">
+          <ul class="reviewList swipeRow" aria-label="Kundenstimmen, seitlich scrollen">
+            {rezensionen.reviews.map((r: { name: string; text: string }) => (
+              <li class="review">
+                <div class="stars" aria-hidden="true">★★★★★</div>
+                <blockquote>«{r.text}»</blockquote>
+                <cite>{r.name}</cite>
+              </li>
+            ))}
+          </ul>
+          <div class="swipeDots swipeDots--always" aria-hidden="true"></div>
+          <button class="reviewArrow reviewArrow--prev" type="button" aria-label="Vorherige Bewertungen">‹</button>
+          <button class="reviewArrow reviewArrow--next" type="button" aria-label="Nächste Bewertungen">›</button>
+        </div>
+      )}
+      <div class="reviewActions">
+        <a class="btn" href={rezensionen.googleUrl} target="_blank" rel="noopener">alle bewertungen auf Google</a>
+        <a class="btn btn--outline" href={rezensionen.writeReviewUrl} target="_blank" rel="noopener">bewertung schreiben</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 Instagram -->
+  <section class="section insta" id="instagram">
+    <div class="wrap split instaSplit">
+      <div class="instaText">
+        <div class="kicker">07 · instagram</div>
+        <h2 class="title">frisch aus<br />dem ofen.</h2>
+        <p class="lead">Neue Pizzen, Events und ein Blick hinter die Kulissen – jede Woche auf Instagram.</p>
+        <a class="btn" href={instaUrl} target="_blank" rel="noopener" data-umami-event="Instagram geklickt">@{instaHandle} folgen</a>
+      </div>
+      <div class="instaGrid">
+        <iframe src={`${instaUrl}embed/`} title="Die neuesten Instagram-Posts von rondisach" loading="lazy" scrolling="no"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 Fragen -->
+  <section class="section" id="fragen">
+    <div class="wrap">
+      <div class="split splitEnd">
+        <div>
+          <div class="kicker">08 · fragen</div>
+          <h2 class="title">gut zu wissen.</h2>
+        </div>
+        <p class="lead">Die häufigsten Fragen zu unserem Catering. Eure ist nicht dabei? Schreibt uns einfach.</p>
+      </div>
+      <Faq items={faq.catering} />
+    </div>
+  </section>
+  <!-- 09 Anfrage: ganz unten, als Abschluss -->
   <section class="section booking" id="anfrage">
     <div class="wrap bookingBox">
       <div class="bookingGrid">
         <div>
-          <div class="kicker">06 · anfrage</div>
+          <div class="kicker">09 · anfrage</div>
           <h2 class="bookingTitle">wann wird's rund?</h2>
           <p>Habt ihr eine Frage oder schon einen Anlass im Kopf? Schreibt uns unverbindlich über das Formular oder meldet euch direkt bei uns. Wir antworten so schnell wie möglich.</p>
           <div class="quick">
@@ -275,69 +338,6 @@ const events = termine.events
     </div>
   </section>
 
-  <!-- 07 Rezensionen: zentriert -->
-  <section class="section reviews" id="stimmen">
-    <div class="wrap reviewsIn">
-      <div class="kicker">07 · rezensionen</div>
-      <h2 class="title">das sagen unsere gäste.</h2>
-      <div class="ratingCard">
-        <div class="ratingScore">{rezensionen.rating.toFixed(1).replace('.', ',')}</div>
-        <div>
-          <div class="stars" aria-label={`${rezensionen.rating} von 5 Sternen`}>★★★★★</div>
-          <div class="ratingMeta">{rezensionen.count} Bewertungen auf Google</div>
-        </div>
-      </div>
-      {rezensionen.reviews.length > 0 && (
-        <div class="reviewScroll">
-          <ul class="reviewList swipeRow" aria-label="Kundenstimmen, seitlich scrollen">
-            {rezensionen.reviews.map((r: { name: string; text: string }) => (
-              <li class="review">
-                <div class="stars" aria-hidden="true">★★★★★</div>
-                <blockquote>«{r.text}»</blockquote>
-                <cite>{r.name}</cite>
-              </li>
-            ))}
-          </ul>
-          <div class="swipeDots swipeDots--always" aria-hidden="true"></div>
-          <button class="reviewArrow reviewArrow--prev" type="button" aria-label="Vorherige Bewertungen">‹</button>
-          <button class="reviewArrow reviewArrow--next" type="button" aria-label="Nächste Bewertungen">›</button>
-        </div>
-      )}
-      <div class="reviewActions">
-        <a class="btn" href={rezensionen.googleUrl} target="_blank" rel="noopener">alle bewertungen auf Google</a>
-        <a class="btn btn--outline" href={rezensionen.writeReviewUrl} target="_blank" rel="noopener">bewertung schreiben</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 08 Instagram -->
-  <section class="section insta" id="instagram">
-    <div class="wrap split instaSplit">
-      <div class="instaText">
-        <div class="kicker">08 · instagram</div>
-        <h2 class="title">frisch aus<br />dem ofen.</h2>
-        <p class="lead">Neue Pizzen, Events und ein Blick hinter die Kulissen – jede Woche auf Instagram.</p>
-        <a class="btn" href={instaUrl} target="_blank" rel="noopener" data-umami-event="Instagram geklickt">@{instaHandle} folgen</a>
-      </div>
-      <div class="instaGrid">
-        <iframe src={`${instaUrl}embed/`} title="Die neuesten Instagram-Posts von rondisach" loading="lazy" scrolling="no"></iframe>
-      </div>
-    </div>
-  </section>
-
-  <!-- 09 Fragen: ganz unten -->
-  <section class="section" id="fragen">
-    <div class="wrap">
-      <div class="split splitEnd">
-        <div>
-          <div class="kicker">09 · fragen</div>
-          <h2 class="title">gut zu wissen.</h2>
-        </div>
-        <p class="lead">Die häufigsten Fragen zu unserem Catering. Eure ist nicht dabei? Schreibt uns einfach.</p>
-      </div>
-      <Faq items={faq.catering} />
-    </div>
-  </section>
 </Layout>
 
 <script>
@@ -917,9 +917,6 @@ const events = termine.events
     justify-content: center;
     gap: 12px;
   }
-  .reviews {
-    margin-top: clamp(64px, 9vw, 112px);
-  }
 
   /* Nächste Termine */
   .termine {
@@ -1134,9 +1131,6 @@ const events = termine.events
   }
 
   /* Anfrage */
-  .booking {
-    padding-bottom: 0;
-  }
   .bookingBox {
     background: var(--accent);
     color: #fff;

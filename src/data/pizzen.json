@@ -2,7 +2,7 @@
   "pizzas": [
     {
       "name": "Margherita",
-      "ingredients": "Tomate · Fior di Latte · Basilikum · Olivenöl",
+      "ingredients": "Tomate · Fior di Latte · Pecorino · Basilikum · Olivenöl",
       "image": "/src/assets/uploads/pizza-margherita.webp",
       "alt": "Pizza Margherita mit Fior di Latte und Basilikum",
       "tags": [
@@ -20,7 +20,7 @@
     },
     {
       "name": "Vegetariana",
-      "ingredients": "Tomate · Fior di Latte · Aubergine · Zucchetti · Cherrytomaten",
+      "ingredients": "Tomate · Fior di Latte · Pecorino · Aubergine · Zucchetti · Cherrytomaten",
       "image": "/src/assets/uploads/pizza-vegi.webp",
       "alt": "Pizza Vegetariana mit grilliertem Gemüse",
       "tags": [
@@ -29,13 +29,13 @@
     },
     {
       "name": "Salami",
-      "ingredients": "Tomate · Fior di Latte · Salami · Olivenöl",
+      "ingredients": "Tomate · Fior di Latte · Pecorino · Salami · Olivenöl",
       "image": "/src/assets/uploads/pizza-salami.webp",
       "alt": "Pizza Salami mit Fior di Latte"
     },
     {
       "name": "Prosciutto Crudo",
-      "ingredients": "Tomate · Fior di Latte · Rohschinken · Rucola · Parmesan · Cherrytomaten",
+      "ingredients": "Tomate · Fior di Latte · Prosciutto di Parma · Rucola · Parmesan · Cherrytomaten",
       "image": "/src/assets/uploads/pizza-crudo.webp",
       "alt": "Pizza Prosciutto Crudo mit Rucola"
     },

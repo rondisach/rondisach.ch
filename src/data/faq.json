@@ -14,15 +14,15 @@
     },
     {
       "question": "Was braucht ihr bei uns vor Ort?",
-      "answer": "Einen ebenen Platz im Freien für unseren Ofen und einen Arbeitstisch. Alles Weitere besprechen wir bei der Offerte."
+      "answer": "Einen ebenen Platz im Freien für unsere Gasöfen (sie dürfen nicht in geschlossene Räume) und eine Zufahrt mit dem Auto. Tische, Zelt und die ganze Ausrüstung bringen wir selbst mit."
     },
     {
       "question": "Was passiert, wenn es regnet?",
-      "answer": "Wir backen auch bei Regen, solange der Ofen unter einem Vordach oder Pavillon stehen kann. Klärt das am besten vorher mit uns ab."
+      "answer": "Wir backen auch bei Regen – unser eigenes Zelt bringen wir mit. Wenn ihr ein Vordach oder einen gedeckten Platz habt, umso besser."
     },
     {
       "question": "Gibt es vegetarische oder vegane Pizza?",
-      "answer": "Ja. Mehrere unserer Pizzen sind vegetarisch, die Marinara ist vegan. Bei Allergien oder Wünschen wie glutenfrei sprecht uns bei der Anfrage an."
+      "answer": "Ja. Mehrere unserer Pizzen sind vegetarisch, die Marinara ist vegan. Auf Anfrage gibt es glutenfreie Pinsa, auch in einer veganen Variante, und laktosefrei ist ebenfalls möglich. Sagt uns bei der Anfrage, was eure Gäste brauchen."
     },
     {
       "question": "Wie lange backt ihr?",
@@ -34,7 +34,7 @@
     },
     {
       "question": "Wie wird gebucht und storniert?",
-      "answer": "Nach eurer Anfrage erhaltet ihr eine Offerte. Verbindlich wird der Auftrag mit eurer schriftlichen Bestätigung. Stornierungen sind bis 14 Tage vor dem Anlass kostenlos, danach gelten unsere AGB.",
+      "answer": "Nach eurer Anfrage erhaltet ihr eine Offerte. Verbindlich wird der Auftrag mit eurer schriftlichen Bestätigung. Wer mehr als 14 Tage vor dem Anlass storniert, zahlt nichts; danach gelten die Pauschalen in unseren AGB.",
       "linkText": "AGB",
       "link": "/agb.html"
     }

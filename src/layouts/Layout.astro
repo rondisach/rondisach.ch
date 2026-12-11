@@ -172,14 +172,15 @@ const jsonLd = {
       });
     </script>
     <script>
-      // Der schwebende Anfragen-Knopf verschwindet, solange schon ein Anfrage-Knopf, das Formular oder der Footer sichtbar ist.
-      const cta = document.querySelector<HTMLElement>('.mobileCta');
-      const targets = document.querySelectorAll('.heroActions, #anfrage, .footer');
-      if (cta && targets.length) {
+      // Die schwebenden Knöpfe (Anfragen und auf dem Handy WhatsApp) verschwinden, solange schon ein Anfrage-Knopf,
+      // das Formular oder der Footer sichtbar ist – so überdecken sie auf dem Handy nichts.
+      const floaters = document.querySelectorAll<HTMLElement>('.mobileCta, .waFloat');
+      const targets = document.querySelectorAll('.heroActions, .handyCta, #anfrage, .footer');
+      if (floaters.length && targets.length) {
         const visible = new Set<Element>();
         const io = new IntersectionObserver((entries) => {
           for (const e of entries) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target);
-          cta.classList.toggle('away', visible.size > 0);
+          floaters.forEach((f) => f.classList.toggle('away', visible.size > 0));
         });
         targets.forEach((t) => io.observe(t));
       }
@@ -331,11 +332,13 @@ const jsonLd = {
       height: 52px;
       padding: 0;
       justify-content: center;
+      transition: opacity 0.25s ease, transform 0.25s ease;
     }
     .waLabel {
       display: none;
     }
-    .mobileCta.away {
+    .mobileCta.away,
+    .waFloat.away {
       opacity: 0;
       transform: translateY(12px);
       pointer-events: none;
