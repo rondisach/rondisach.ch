@@ -1223,9 +1223,10 @@ const events = termine.events
   .productImg {
     display: block;
     width: 100%;
-    aspect-ratio: 4 / 3;
+    height: clamp(160px, 15vw, 210px);
     object-fit: contain;
-    margin: -6px 0 10px;
+    object-position: center bottom;
+    margin: 0 0 16px;
   }
   .productNo {
     font-size: 12px;
