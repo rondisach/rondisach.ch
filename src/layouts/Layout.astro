@@ -229,6 +229,33 @@ const jsonLd = {
         targets.forEach((t) => io.observe(t));
       }
     </script>
+    <script>
+      // E-Mail-Links öffnen das Mailprogramm des Geräts. Ist keines eingerichtet (z. B. am Computer mit Gmail im
+      // Browser), passiert beim Klick nichts. Darum wird die Adresse zusätzlich kopiert und kurz ein Hinweis gezeigt.
+      let toast: HTMLElement | null = null;
+      let hideTimer: number | undefined;
+      const showToast = (text: string) => {
+        if (!toast) {
+          toast = document.createElement('div');
+          toast.className = 'toast';
+          toast.setAttribute('role', 'status');
+          document.body.appendChild(toast);
+        }
+        toast.textContent = text;
+        toast.classList.add('on');
+        window.clearTimeout(hideTimer);
+        hideTimer = window.setTimeout(() => toast?.classList.remove('on'), 4000);
+      };
+      document.querySelectorAll<HTMLAnchorElement>('a[href^="mailto:"]').forEach((a) => {
+        a.addEventListener('click', () => {
+          const address = decodeURIComponent(a.getAttribute('href')!.slice(7).split('?')[0]);
+          navigator.clipboard
+            ?.writeText(address)
+            .then(() => showToast(`E-Mail-Adresse kopiert: ${address}`))
+            .catch(() => {});
+        });
+      });
+    </script>
   </body>
 </html>
 
