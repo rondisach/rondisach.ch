@@ -29,7 +29,7 @@ import kontakt from '../data/kontakt.json';
         <li><strong>FormSubmit</strong> – Übermittlung der Formulare an unser E-Mail-Postfach</li>
         <li><strong>Google/Gmail</strong> (Google) – E-Mail-Postfach, in dem Anfragen eingehen</li>
         <li><strong>WhatsApp</strong> (Meta) – nur wenn ihr uns über WhatsApp kontaktiert</li>
-        <li><strong>Instagram</strong> (Meta) – nur wenn ihr den Instagram-Feed auf der Startseite ladet, siehe Ziffer 7</li>
+        <li><strong>Instagram</strong> (Meta) – Anzeige unserer neuesten Instagram-Posts auf der Startseite, siehe Ziffer 7</li>
         <li>Banken und Zahlungsdienstleister (z. B. SumUp) – nur bei Zahlungen</li>
         {analytics.umamiWebsiteId && <li><strong>Umami Cloud</strong> (Umami Software, Inc., USA) – cookielose Besucherstatistik, siehe Ziffer 6</li>}
       </ul>
@@ -43,7 +43,7 @@ import kontakt from '../data/kontakt.json';
       <h3>6 · Cookies &amp; Besucherstatistik</h3>
       {
         analytics.umamiWebsiteId ? (
-          <p>Wir setzen keine Cookies und keine Werbe- oder Profiling-Tools ein. Um zu verstehen, wie unsere Website genutzt wird, verwenden wir die cookielose Besucherstatistik <strong>Umami Cloud</strong>. Dabei werden nur zusammengefasste Angaben erfasst, etwa aufgerufene Seiten, die verweisende Website, Land, Gerätetyp und Browser sowie Klicks auf Kontakt-Links und gesendete Anfragen. Inhalte, die ihr ins Formular schreibt, werden dabei nicht erfasst. IP-Adressen werden nach Angaben von Umami nicht gespeichert, und es wird kein Profil über einzelne Besucherinnen und Besucher erstellt. Schriften und Grafiken werden direkt von unserer Website geladen, ohne Verbindung zu weiteren Drittanbietern. Einzige Ausnahme ist der Instagram-Feed, den ihr selbst per Klick ladet (Ziffer 7).</p>
+          <p>Wir selbst setzen keine Cookies und keine Werbe- oder Profiling-Tools ein. Um zu verstehen, wie unsere Website genutzt wird, verwenden wir die cookielose Besucherstatistik <strong>Umami Cloud</strong>. Dabei werden nur zusammengefasste Angaben erfasst, etwa aufgerufene Seiten, die verweisende Website, Land, Gerätetyp und Browser sowie Klicks auf Kontakt-Links und gesendete Anfragen. Inhalte, die ihr ins Formular schreibt, werden dabei nicht erfasst. IP-Adressen werden nach Angaben von Umami nicht gespeichert, und es wird kein Profil über einzelne Besucherinnen und Besucher erstellt. Schriften und Grafiken werden direkt von unserer Website geladen, ohne Verbindung zu weiteren Drittanbietern. Einzige Ausnahme sind unsere Instagram-Posts auf der Startseite, die direkt von Instagram geladen werden (Ziffer 7).</p>
         ) : (
           <p>Wir setzen keine Analyse-, Werbe- oder Profiling-Tools und keine Cookies ein. Schriften und Grafiken werden direkt von unserer Website geladen, ohne Verbindung zu Drittanbietern.</p>
         )
@@ -51,8 +51,8 @@ import kontakt from '../data/kontakt.json';
     </div>
     <div>
       <h3 id="instagram">7 · Links zu Google, WhatsApp &amp; Co. und Instagram-Feed</h3>
-      <p>Unsere Website verlinkt unter anderem auf unser Google-Profil (Bewertungen), auf WhatsApp und auf Websites von Veranstaltern. Erst wenn ihr einen solchen Link anklickt, wird eine Verbindung zum jeweiligen Anbieter hergestellt; dafür gelten dessen Datenschutzhinweise, z. B. jene von <a href="https://policies.google.com/privacy" rel="noopener" target="_blank">Google</a> und <a href="https://www.whatsapp.com/legal/privacy-policy-eea" rel="noopener" target="_blank">WhatsApp</a>. Inhalte dieser Anbieter sind auf unserer Website nicht direkt eingebettet.</p>
-      <p>Auf der Startseite könnt ihr unseren Instagram-Feed anzeigen lassen. Er wird erst geladen, wenn ihr auf «Instagram-Feed laden» klickt. Ab dann verbindet sich euer Browser mit Instagram (Meta Platforms Ireland Ltd.); dabei werden u. a. eure IP-Adresse und Geräteangaben übermittelt, und Instagram kann Cookies setzen. Es gelten die <a href="https://privacycenter.instagram.com/policy" rel="noopener" target="_blank">Datenschutzhinweise von Instagram</a>. Damit der Feed beim nächsten Besuch direkt erscheint, merkt sich euer Browser diese Wahl lokal (Local Storage); löschen könnt ihr das über die Browser-Einstellungen.</p>
+      <p>Unsere Website verlinkt unter anderem auf unser Google-Profil (Bewertungen), auf WhatsApp und auf Websites von Veranstaltern. Erst wenn ihr einen solchen Link anklickt, wird eine Verbindung zum jeweiligen Anbieter hergestellt; dafür gelten dessen Datenschutzhinweise, z. B. jene von <a href="https://policies.google.com/privacy" rel="noopener" target="_blank">Google</a> und <a href="https://www.whatsapp.com/legal/privacy-policy-eea" rel="noopener" target="_blank">WhatsApp</a>. Ausser den Instagram-Posts (siehe unten) sind keine Inhalte dieser Anbieter eingebettet.</p>
+      <p>Auf der Startseite zeigen wir unsere neuesten Instagram-Posts. Sie werden direkt von Instagram (Meta Platforms Ireland Ltd.) geladen, sobald ihr zu diesem Abschnitt scrollt. Dabei verbindet sich euer Browser mit Instagram und übermittelt u. a. eure IP-Adresse und Geräteangaben; Instagram kann dabei auch Cookies setzen. Es gelten die <a href="https://privacycenter.instagram.com/policy" rel="noopener" target="_blank">Datenschutzhinweise von Instagram</a>. Wer das nicht möchte, kann Inhalte von Drittanbietern im Browser blockieren.</p>
       <p>Die auf unserer Website gezeigten Rezensionen stammen aus öffentlichen Google-Bewertungen. Wir zeigen nur Vorname und Initiale. Wer seine Rezension hier nicht mehr sehen möchte, meldet sich bei uns – wir entfernen sie.</p>
     </div>
     <div>

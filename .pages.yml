@@ -123,7 +123,7 @@ content:
           - { name: alt, label: Bildbeschreibung, type: string }
 
   - name: produkte
-    label: Zutaten & Instagram
+    label: Zutaten
     type: file
     path: src/data/produkte.json
     format: json
@@ -138,7 +138,6 @@ content:
           - { name: name, label: Produkt, type: string }
           - { name: text, label: Kurzer Text, type: text }
           - { name: image, label: Foto (optional, eigenes Foto), type: image }
-      - { name: instagramPreview, label: Vorschaubilder Instagram (6 Stück), type: image, list: true, description: "Werden gezeigt, bis jemand den Instagram-Feed lädt." }
 
   - name: rezensionen
     label: Rezensionen

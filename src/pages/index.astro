@@ -30,7 +30,6 @@ const steps = [
 const pizzas = pizzen.pizzas.map((p) => ({ ...p, src: upload(p.image) }));
 const instaHandle = kontakt.instagram.replace(/^@/, '');
 const instaUrl = `https://www.instagram.com/${instaHandle}/`;
-const instaPreview = produkte.instagramPreview.map((path) => upload(path)).filter(Boolean);
 
 // Nur kommende Termine; vergangene blendet zusätzlich ein Skript im Browser aus.
 const today = new Date().toISOString().slice(0, 10);
@@ -320,18 +319,8 @@ const events = termine.events
         <p class="lead">Neue Pizzen, Events und ein Blick hinter die Kulissen – jede Woche auf Instagram.</p>
         <a class="btn" href={instaUrl} target="_blank" rel="noopener" data-umami-event="Instagram geklickt">@{instaHandle} folgen</a>
       </div>
-      <div class="instaBox" data-src={`${instaUrl}embed/`}>
-        <div class="instaPreview">
-          <div class="instaTiles" aria-hidden="true">
-            {instaPreview.map((img) => (
-              <Image src={img!} alt="" widths={[220, 360]} sizes="(max-width: 920px) 30vw, 220px" loading="lazy" />
-            ))}
-          </div>
-          <div class="instaConsent">
-            <button class="btn instaLoad" type="button" data-umami-event="Instagram-Feed geladen">instagram-feed laden</button>
-            <p>Erst beim Laden verbindet sich die Seite mit Instagram (Meta). <a href="/datenschutz.html#instagram">Mehr dazu</a></p>
-          </div>
-        </div>
+      <div class="instaGrid">
+        <iframe src={`${instaUrl}embed/`} title="Die neuesten Instagram-Posts von rondisach" loading="lazy" scrolling="no"></iframe>
       </div>
     </div>
   </section>
@@ -395,34 +384,6 @@ const events = termine.events
     sync();
   });
 
-
-  // Instagram-Feed erst nach Klick laden (vorher keine Verbindung zu Meta); Wahl wird gemerkt.
-  const INSTA_KEY = 'rondisach-insta';
-  const loadInsta = (box: HTMLElement) => {
-    if (box.querySelector('iframe')) return;
-    const frame = document.createElement('iframe');
-    frame.src = box.dataset.src || '';
-    frame.title = 'Instagram-Feed von rondisach';
-    frame.loading = 'lazy';
-    frame.setAttribute('scrolling', 'no');
-    const size = () => {
-      // Profil-Embed: Kopf ca. 158 px, zwei Reihen quadratische Kacheln, Fusszeile ca. 64 px
-      frame.style.height = `${Math.round(158 + (2 * box.clientWidth) / 3 + 64)}px`;
-    };
-    size();
-    window.addEventListener('resize', size);
-    box.replaceChildren(frame);
-    box.classList.add('instaBox--live');
-  };
-  document.querySelectorAll<HTMLElement>('.instaBox').forEach((box) => {
-    let remembered = false;
-    try { remembered = localStorage.getItem(INSTA_KEY) === '1'; } catch { /* Speicher gesperrt */ }
-    if (remembered) { loadInsta(box); return; }
-    box.querySelector('.instaLoad')?.addEventListener('click', () => {
-      try { localStorage.setItem(INSTA_KEY, '1'); } catch { /* egal */ }
-      loadInsta(box);
-    });
-  });
 
   // Vergangene Termine ausblenden (die Seite wird nicht jeden Tag neu gebaut)
   const todayIso = new Date().toISOString().slice(0, 10);
@@ -1294,57 +1255,21 @@ const events = termine.events
   .instaText .lead {
     margin: 18px 0 26px;
   }
-  .instaBox {
+  /* Echte Post-Vorschaubilder: das Profil-Embed von Instagram, oben (Kopfzeile) und unten abgeschnitten.
+     Die Kopfzeile des Embeds ist 158 px hoch, darunter zwei Reihen quadratischer Kacheln (je 1/3 der Breite). */
+  .instaGrid {
     position: relative;
-    border: 2px solid var(--ink);
-    border-radius: var(--radius);
+    aspect-ratio: 3 / 2;
     overflow: hidden;
-    background: #fff;
+    background: var(--panel);
   }
-  .instaBox :global(iframe) {
-    display: block;
-    width: 100%;
-    border: 0;
-  }
-  .instaPreview {
-    position: relative;
-  }
-  .instaTiles {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 2px;
-    background: var(--cream);
-  }
-  .instaTiles :global(img) {
-    display: block;
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-    filter: saturate(0.85);
-  }
-  .instaConsent {
+  .instaGrid iframe {
     position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    padding: 24px;
-    text-align: center;
-    background: rgba(243, 238, 228, 0.62);
-  }
-  .instaConsent p {
-    margin: 0;
-    max-width: 34ch;
-    padding: 6px 12px;
-    border-radius: 12px;
-    background: rgba(243, 238, 228, 0.92);
-    font-size: 13px;
-    color: var(--ink-2);
-  }
-  .instaConsent a {
-    color: inherit;
+    top: -158px;
+    left: 0;
+    width: 100%;
+    height: calc(100% + 420px);
+    border: 0;
   }
   @media (max-width: 920px) {
     .instaSplit {
