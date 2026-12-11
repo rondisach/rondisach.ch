@@ -5,17 +5,22 @@ import banner from '../data/banner.json';
 import termine from '../data/termine.json';
 import kontakt from '../data/kontakt.json';
 import analytics from '../data/analytics.json';
+import preise from '../data/preise.json';
+import anlaesse from '../data/anlaesse.json';
+import { BUSINESS_ID, MAPS_URL, SITE, areaServed } from '../lib/seo';
 
 interface Props {
   title: string;
   description: string;
   /** Strukturierte Daten nur auf der Startseite ausgeben. */
   schema?: boolean;
+  /** Eigenes Vorschaubild für WhatsApp, Facebook usw. (1200×630); sonst das Standardbild. */
+  image?: string;
 }
 
-const { title, description, schema = false } = Astro.props;
+const { title, description, schema = false, image } = Astro.props;
 const canonical = new URL(Astro.url.pathname.replace(/index\.html$/, ''), Astro.site);
-const ogImage = new URL('/assets/og-image.jpg', Astro.site);
+const ogImage = new URL(image ?? '/assets/og-image.jpg', Astro.site);
 
 // Countdown im Banner: nächster Termin, der noch nicht vorbei ist
 const todayIso = new Date().toISOString().slice(0, 10);
@@ -30,25 +35,61 @@ const cd = cdEvent
 
 const instagramUrl = kontakt.instagram ? `https://www.instagram.com/${kontakt.instagram.replace(/^@/, '')}/` : '';
 
+// Strukturierte Daten für Google: das Unternehmen und die Website.
+// Hinweis: «Caterer» gibt es bei schema.org nicht – darum FoodEstablishment (ein LocalBusiness).
+const preisAb = preise.packages.find((p) => typeof p.price === 'number')?.price;
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'Caterer',
-  name: 'rondisach Pizza Catering',
-  url: 'https://rondisach.ch/',
-  logo: 'https://rondisach.ch/favicon-512.png',
-  image: ogImage.href,
-  email: kontakt.email,
-  telephone: kontakt.phone,
-  areaServed: 'Luzern und Umgebung',
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: kontakt.street,
-    postalCode: kontakt.zip,
-    addressLocality: kontakt.city,
-    addressCountry: 'CH',
-  },
-  // Instagram-Profil, damit Google die Website und den Account zusammenbringt
-  ...(instagramUrl ? { sameAs: [instagramUrl] } : {}),
+  '@graph': [
+    {
+      '@type': 'FoodEstablishment',
+      '@id': BUSINESS_ID,
+      name: 'rondisach Pizza Catering',
+      alternateName: 'rondisach',
+      description:
+        'Pizza Catering aus Kriens bei Luzern: neapolitanische Pizza, frisch vor Ort im Ofen gebacken. Pizza à discrétion für Firmenanlässe, Geburtstage und private Feste ab ' +
+        `${preise.minGuests} Personen in Luzern und der Zentralschweiz.`,
+      slogan: 'Eifach e rondi Sach.',
+      url: SITE,
+      logo: new URL('/favicon-512.png', Astro.site).href,
+      image: ogImage.href,
+      email: kontakt.email,
+      telephone: kontakt.phone,
+      ...(preisAb ? { priceRange: `ab CHF ${preisAb} pro Person` } : {}),
+      servesCuisine: ['Pizza', 'Neapolitanische Pizza', 'Italienisch'],
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: kontakt.street,
+        postalCode: kontakt.zip,
+        addressLocality: kontakt.city,
+        addressRegion: 'LU',
+        addressCountry: 'CH',
+      },
+      areaServed,
+      hasMap: MAPS_URL,
+      // Instagram und Google-Profil, damit Google Website, Account und Eintrag zusammenbringt
+      sameAs: [...(instagramUrl ? [instagramUrl] : []), MAPS_URL],
+      ...(preisAb
+        ? {
+            makesOffer: {
+              '@type': 'Offer',
+              name: 'Pizza à discrétion',
+              description: 'Pizza Catering mit Ofen vor Ort, laufend frisch gebacken, 2 Stunden Pizzaservice inklusive.',
+              priceSpecification: { '@type': 'UnitPriceSpecification', price: preisAb, priceCurrency: 'CHF', unitText: 'pro Person' },
+            },
+          }
+        : {}),
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE}#website`,
+      url: SITE,
+      name: 'rondisach',
+      alternateName: ['rondisach Pizza Catering', 'rondisach.ch'],
+      inLanguage: 'de-CH',
+      publisher: { '@id': BUSINESS_ID },
+    },
+  ],
 };
 ---
 
@@ -73,6 +114,8 @@ const jsonLd = {
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="de_CH" />
+    {/* Bestätigung für die Google Search Console (Code im CMS unter «Besucherstatistik») */}
+    {analytics.googleSiteVerification && <meta name="google-site-verification" content={analytics.googleSiteVerification} />}
     {schema && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     {/* Besucherstatistik ohne Cookies (Umami), nur aktiv mit Website-ID und nur auf rondisach.ch */}
     {
@@ -115,7 +158,7 @@ const jsonLd = {
       <div class="wrap footIn">
         <div>
           <div class="footBrand">rondisach</div>
-          <p>Pizza Catering · Luzern &amp; Umgebung<br />{kontakt.street}, {kontakt.zip} {kontakt.city}</p>
+          <p>Pizza Catering · Luzern &amp; Zentralschweiz<br />{kontakt.street}, {kontakt.zip} {kontakt.city}</p>
           {
             instagramUrl && (
               <a
@@ -142,6 +185,7 @@ const jsonLd = {
           <a href={`https://wa.me/${kontakt.whatsapp}`} target="_blank" rel="noopener" data-umami-event="WhatsApp geklickt">WhatsApp</a>
         </div>
         <div class="footCol">
+          {anlaesse.seiten.map((a) => <a href={`/${a.slug}.html`}>{a.navLabel}</a>)}
           <a href="/impressionen.html">impressionen</a>
           <a href="/impressum.html">impressum</a>
           <a href="/datenschutz.html">datenschutz</a>

@@ -15,6 +15,7 @@ import produkte from '../data/produkte.json';
 import { Image } from 'astro:assets';
 
 const chf = (n: number) => `CHF ${n.toLocaleString('de-CH')}`;
+const preisAb = preise.packages.find((p) => typeof p.price === 'number')?.price;
 const facts = [
   { value: '100 %', label: 'Handarbeit' },
   { value: '48 h', label: 'Teigruhe' },
@@ -50,8 +51,8 @@ const events = termine.events
 ---
 
 <Layout
-  title="Pizza Catering Luzern | rondisach"
-  description="rondisach Pizza Catering: handgemachter Teig, Pizza à discrétion und Catering für private Feste und Firmenanlässe in Luzern und Umgebung."
+  title="Pizza Catering Luzern & Zentralschweiz | rondisach"
+  description={`Pizza Catering mit Ofen vor Ort: neapolitanische Pizza à discrétion ab ${chf(preisAb ?? 28)} pro Person – für Firmenanlässe und private Feste in Luzern und der Zentralschweiz.`}
   schema
 >
   <HandyPizza />
@@ -139,7 +140,7 @@ const events = termine.events
     <div class="wrap">
       <div class="kicker">02 · so läuft's</div>
       <h2 class="title">ihr feiert.<br />wir machen pizza.</h2>
-      <p class="lead processLead">Ihr gebt uns die Eckdaten, wir planen euer Pizza-Catering mit euch. Am Anlass bauen wir auf, heizen ein und backen laufend frisch.</p>
+      <p class="lead processLead">Ihr gebt uns die Eckdaten, wir planen euer Pizza-Catering mit euch – für <a href="/firmenanlass.html">Firmenanlässe</a> genauso wie für <a href="/private-feste.html">private Feste</a>. Am Anlass bauen wir auf, heizen ein und backen laufend frisch.</p>
       <ol class="steps swipeRow" aria-label="Ablauf, seitlich wischen">
         {steps.map((s, i) => (
           <li class="step">
@@ -519,6 +520,11 @@ const events = termine.events
   .processLead {
     color: #cfc8bd;
     margin: 24px 0 40px;
+  }
+  .processLead a {
+    color: var(--cream);
+    font-weight: 700;
+    text-underline-offset: 4px;
   }
   .steps {
     display: grid;

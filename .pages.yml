@@ -139,6 +139,47 @@ content:
           - { name: text, label: Kurzer Text, type: text }
           - { name: image, label: Foto (optional, eigenes Foto), type: image }
 
+  - name: anlaesse
+    label: Anlass-Seiten
+    type: file
+    path: src/data/anlaesse.json
+    format: json
+    fields:
+      - name: seiten
+        label: Seiten (Firmenanlässe, private Feste …)
+        type: object
+        list: true
+        fields:
+          - { name: slug, label: Adresse der Seite (nicht ändern), type: string, description: "z. B. firmenanlass → rondisach.ch/firmenanlass.html. Eine Änderung macht alte Links ungültig." }
+          - { name: navLabel, label: Name im Footer, type: string }
+          - { name: metaTitle, label: Titel bei Google, type: string, description: "Am besten unter 60 Zeichen, wichtigster Begriff zuerst." }
+          - { name: metaDescription, label: Beschreibung bei Google, type: text, description: "Etwa 150 Zeichen. {preis} wird automatisch durch den aktuellen Preis ersetzt." }
+          - { name: kicker, label: Kleine Zeile über dem Titel, type: string }
+          - { name: heading, label: Titel, type: string }
+          - { name: lead, label: Einleitung, type: text }
+          - { name: image, label: Bild, type: image }
+          - { name: imageAlt, label: Bildbeschreibung, type: string }
+          - { name: reasonsTitle, label: Titel Gründe, type: string }
+          - name: reasons
+            label: Gründe
+            type: object
+            list: true
+            fields:
+              - { name: title, label: Titel, type: string }
+              - { name: text, label: Text, type: text, description: "{preis} wird automatisch durch den aktuellen Preis ersetzt." }
+          - { name: occasionsTitle, label: Titel Anlässe, type: string }
+          - { name: occasions, label: Anlässe, type: string, list: true }
+          - { name: occasionsNote, label: Text unter den Anlässen, type: text }
+          - { name: reviews, label: Rezensionen (Namen genau wie unter «Rezensionen»), type: string, list: true }
+          - name: faq
+            label: Fragen
+            type: object
+            list: true
+            fields:
+              - { name: question, label: Frage, type: string }
+              - { name: answer, label: Antwort, type: text, description: "{preis} und {mindestauftrag} werden automatisch ersetzt." }
+          - { name: ctaTitle, label: Titel unten (Aufruf zur Anfrage), type: string }
+
   - name: rezensionen
     label: Rezensionen
     type: file
@@ -180,6 +221,7 @@ content:
     format: json
     fields:
       - { name: umamiWebsiteId, label: Umami Website-ID, type: string, description: "Aus cloud.umami.is → Websites → Bearbeiten. Leer lassen = Statistik aus." }
+      - { name: googleSiteVerification, label: Google Search Console Bestätigungscode, type: string, description: "Nur den Code aus content=\"…\" einfügen (Search Console → URL-Präfix → HTML-Tag)." }
 
   - name: kontakt
     label: Kontakt

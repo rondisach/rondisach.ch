@@ -1,0 +1,106 @@
+{
+  "seiten": [
+    {
+      "slug": "firmenanlass",
+      "navLabel": "firmenanlässe",
+      "metaTitle": "Pizza Catering für Firmenanlässe in Luzern | rondisach",
+      "metaDescription": "Pizza Catering für Firmenanlässe, Teamevents und Sommerfeste in Luzern und der Zentralschweiz: neapolitanische Pizza frisch vor Ort, ab {preis} pro Person.",
+      "kicker": "firmenanlässe · luzern & zentralschweiz",
+      "heading": "pizza catering für firmenanlässe.",
+      "lead": "Sommerfest, Teamevent, Jubiläum oder Kundenanlass: Wir bringen unsere Öfen mit und backen neapolitanische Pizza frisch vor Ort – so viel euer Team mag. Ihr kümmert euch um eure Gäste, wir uns um die Pizza.",
+      "image": "/src/assets/uploads/weihnachtsmarkt-andrang.webp",
+      "imageAlt": "Viele Gäste stehen am Abend vor dem Pizzastand von rondisach an",
+      "reasonsTitle": "darum pizza.",
+      "reasons": [
+        {
+          "title": "alle an einem tisch.",
+          "text": "Pizza zum Teilen bringt Leute zusammen. Am Ofen kommen auch die ins Gespräch, die sich sonst nur aus Meetings kennen."
+        },
+        {
+          "title": "kein aufwand für euch.",
+          "text": "Öfen, Zelt, Tische und die ganze Ausrüstung bringen wir mit. Ihr braucht nur einen ebenen Platz im Freien mit Zufahrt für unser Auto."
+        },
+        {
+          "title": "für alle etwas dabei.",
+          "text": "Klassiker, vegetarische und vegane Pizza, auf Anfrage auch glutenfreie Pinsa und laktosefrei. Die Auswahl stellen wir mit euch zusammen."
+        },
+        {
+          "title": "klare kosten.",
+          "text": "Pizza à discrétion ab {preis} pro Person, 2 Stunden Pizzaservice inklusive. Ihr bekommt vorab eine Offerte und nach dem Anlass die Rechnung."
+        }
+      ],
+      "occasionsTitle": "passt zu eurem anlass.",
+      "occasions": ["Sommerfest", "Teamevent", "Firmenjubiläum", "Kunden- und Partneranlass", "Eröffnung", "Tag der offenen Tür", "Feierabend-Apéro", "Weihnachtsessen"],
+      "occasionsNote": "Als Pizza-Buffet zum Selbstbedienen oder als Stand, an dem eure Gäste bestellen – so wie bei uns am Weihnachtsmarkt im Bellpark. Die Öfen stehen draussen, das Buffet darf auch drinnen sein. So klappt's das ganze Jahr.",
+      "reviews": ["Lino B.", "Jan G.", "Tim K."],
+      "faq": [
+        {
+          "question": "Bekommen wir eine Rechnung?",
+          "answer": "Ja. Vorab erhaltet ihr eine persönliche Offerte, nach dem Anlass die Rechnung, zahlbar in der Regel innert 10 Tagen. Ist in der Offerte eine Anzahlung vorgesehen, sind das 20 % des Gesamtpreises."
+        },
+        {
+          "question": "Können wir auch drinnen feiern?",
+          "answer": "Ja. Unsere Gasöfen müssen im Freien stehen, das Pizza-Buffet bauen wir aber auch drinnen auf. Wir brauchen dafür einen ebenen Platz draussen und eine Zufahrt mit dem Auto."
+        },
+        {
+          "question": "Gibt es auch Apéro, Salat oder Dessert?",
+          "answer": "Unser Fokus liegt auf Pizza à discrétion. Apéro, Salat oder Dessert besprechen wir gerne auf Anfrage – je nach Anlass und Kapazität."
+        },
+        {
+          "question": "Wie früh sollten wir buchen?",
+          "answer": "So früh wie möglich, besonders für Sommerfeste. Kurzfristige Anfragen versuchen wir trotzdem möglich zu machen."
+        }
+      ],
+      "ctaTitle": "euer firmenanlass als nächstes?"
+    },
+    {
+      "slug": "private-feste",
+      "navLabel": "private feste",
+      "metaTitle": "Pizza Catering für Geburtstag & private Feste | rondisach",
+      "metaDescription": "Pizza Catering für Geburtstage, Gartenpartys und Familienfeste in Luzern und der Zentralschweiz: Pizza à discrétion frisch aus dem Ofen, ab {preis} pro Person.",
+      "kicker": "private feste · luzern & zentralschweiz",
+      "heading": "pizza catering für private feste.",
+      "lead": "Geburtstag, Gartenparty, Familienfest oder Jubiläum: Wir backen bei euch vor Ort, ihr feiert mit euren Gästen. Es kommt laufend frische Pizza aus dem Ofen – bis alle satt sind.",
+      "image": "/src/assets/uploads/event-edited-01.webp",
+      "imageAlt": "Pizza Catering beim Backen in einem Garten bei Sonnenuntergang",
+      "reasonsTitle": "darum pizza.",
+      "reasons": [
+        {
+          "title": "gastgeber statt koch.",
+          "text": "Kein Einkaufen, kein Vorbereiten, kein Stehen am Grill. Ihr verbringt den Abend mit euren Gästen, wir stehen am Ofen."
+        },
+        {
+          "title": "frisch vor euren augen.",
+          "text": "Teig von Hand ausgezogen, belegt und bei rund 500 °C in etwa 90 Sekunden gebacken. Für viele Gäste ist das schon Programm genug."
+        },
+        {
+          "title": "für alle etwas dabei.",
+          "text": "Von der Margherita für die Kinder bis zur Salsiccia: vegetarisch, vegan und auf Anfrage glutenfrei als Pinsa oder laktosefrei."
+        },
+        {
+          "title": "gut planbar.",
+          "text": "Pizza à discrétion ab {preis} pro Person, 2 Stunden Pizzaservice inklusive. Vorab bekommt ihr eine persönliche Offerte."
+        }
+      ],
+      "occasionsTitle": "passt zu eurem fest.",
+      "occasions": ["Geburtstag", "Gartenparty", "Familienfest", "Jubiläum", "Polterabend", "Hauseinweihung", "Quartierfest", "Vereinsanlass"],
+      "occasionsNote": "Die Öfen stehen draussen, das Buffet darf auch drinnen sein – so wie an einer Geburtstagsparty mit 25 Gästen im November. Bilder davon findet ihr bei den Impressionen.",
+      "reviews": ["Nayara E.", "Ursula R.", "Giulia R."],
+      "faq": [
+        {
+          "question": "Was kostet ein Fest mit 20 Gästen?",
+          "answer": "Wir rechnen pro Person, mindestens aber mit dem Mindestauftragswert von {mindestauftrag}. Bei 20 Gästen à {preis} gilt deshalb der Mindestauftragswert. Dazu kommt die Anfahrt – bis 15 km ab Kriens pauschal CHF 50."
+        },
+        {
+          "question": "Reicht unser Garten?",
+          "answer": "Meistens ja. Wir brauchen einen ebenen Platz im Freien für die Öfen und unser Setup sowie eine Zufahrt mit dem Auto. Schickt uns bei der Anfrage gerne ein Foto vom Platz, dann sagen wir euch, ob es passt."
+        },
+        {
+          "question": "Was passiert, wenn es regnet?",
+          "answer": "Wir backen auch bei Regen – unser eigenes Zelt bringen wir mit. Wenn ihr ein Vordach oder einen gedeckten Platz habt, umso besser."
+        }
+      ],
+      "ctaTitle": "euer fest als nächstes?"
+    }
+  ]
+}
