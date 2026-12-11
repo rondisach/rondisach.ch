@@ -7,7 +7,7 @@
       "price": 28,
       "highlight": true,
       "features": [
-        "Ab 15 Personen · Mindestauftragswert CHF 900",
+        "Ab 15 Personen · Mindestauftragswert CHF 600",
         "Gemeinsam abgestimmte Pizza-Auswahl",
         "Ofen, Aufbau und frische Zubereitung vor Ort inklusive",
         "2 Stunden Pizzaservice inklusive (ab der ersten Pizza, ohne Auf- und Abbau)"
@@ -26,7 +26,7 @@
     }
   ],
   "minGuests": 15,
-  "minOrder": 900,
+  "minOrder": 600,
   "travel": [
     {
       "title": "Anfahrt bis 15 km",
