@@ -1,0 +1,43 @@
+{
+  "lead": "Diese Produkte verwenden wir. Gute Pizza braucht nicht viel – aber das Richtige, und hinter jeder Zutat stehen wir.",
+  "items": [
+    {
+      "category": "Mehl",
+      "name": "Caputo",
+      "text": "Pizzamehl aus Neapel – die Basis für unseren Teig, der 48 Stunden reift."
+    },
+    {
+      "category": "Tomaten",
+      "name": "Mutti",
+      "text": "Fruchtige, fein gehackte Tomaten aus Italien für unsere Tomatensauce."
+    },
+    {
+      "category": "Käse",
+      "name": "Fior di Latte",
+      "text": "Mozzarella aus Kuhmilch, der im heissen Ofen schön cremig schmilzt."
+    },
+    {
+      "category": "Käse",
+      "name": "Pecorino Romano",
+      "text": "Fein gerieben auf fast jeder Pizza – für den würzigen Abschluss."
+    },
+    {
+      "category": "Rohschinken",
+      "name": "Prosciutto di Parma",
+      "text": "Luftgetrockneter Schinken aus Parma für unsere Crudo."
+    },
+    {
+      "category": "Ofen",
+      "name": "Gozney Arc XL",
+      "text": "Bis 500 °C heiss – darum ist jede Pizza in rund 90 Sekunden fertig."
+    }
+  ],
+  "instagramPreview": [
+    "/src/assets/uploads/weihnachtsmarkt-fuenf-pizzen.webp",
+    "/src/assets/uploads/abend-ofen-feuer.webp",
+    "/src/assets/uploads/weihnachtsmarkt-lichter.webp",
+    "/src/assets/uploads/weihnachtsmarkt-prosciutto.webp",
+    "/src/assets/uploads/weihnachtsmarkt-teiglinge.webp",
+    "/src/assets/uploads/event-edited-02.webp"
+  ]
+}
