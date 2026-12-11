@@ -1,22 +1,51 @@
 ---
-import { Image, getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import { albums, formatMonth } from '../lib/albums';
 import { upload } from '../lib/images';
 import rezensionen from '../data/rezensionen.json';
 
-const prepared = await Promise.all(
-  albums.map(async (album) => ({
-    ...album,
-    month: formatMonth(album.date),
-    photos: await Promise.all(
-      album.photos
-        .map((p) => ({ ...p, src: upload(p.image) }))
-        .filter((p) => p.src)
-        .map(async (p) => ({ ...p, full: (await getImage({ src: p.src!, width: 1800, format: 'webp' })).src })),
-    ),
-  })),
-);
+// Jedes Foto behält sein eigenes Seitenverhältnis (r = Breite / Höhe), damit nichts abgeschnitten wird.
+const prepared = albums.map((album) => ({
+  ...album,
+  month: formatMonth(album.date),
+  photos: album.photos
+    .map((p) => ({ ...p, src: upload(p.image) }))
+    .filter((p) => p.src)
+    .map((p) => ({ ...p, r: Number((p.src!.width / p.src!.height).toFixed(4)) })),
+}));
+
+// Teilt die Fotos in Reihen mit möglichst gleicher Summe der Seitenverhältnisse auf (für etwa 1200 px Breite
+// und rund 210 px Reihenhöhe). Jede Reihe füllt dann die ganze Breite, ohne Zuschnitt und ohne einzelnes Foto am Schluss.
+function rowsFor<T extends { r: number }>(items: T[], target = 210, width = 1200): T[][] {
+  const n = items.length;
+  if (n === 0) return [];
+  const total = items.reduce((sum, p) => sum + p.r, 0);
+  const k = Math.min(n, Math.max(1, Math.round((total * target) / width)));
+  const prefix = [0];
+  items.forEach((p) => prefix.push(prefix[prefix.length - 1] + p.r));
+  const cost = (i: number, j: number) => (prefix[j] - prefix[i] - total / k) ** 2;
+  const best = Array.from({ length: k + 1 }, () => Array<number>(n + 1).fill(Infinity));
+  const cut = Array.from({ length: k + 1 }, () => Array<number>(n + 1).fill(0));
+  best[0][0] = 0;
+  for (let row = 1; row <= k; row++)
+    for (let j = row; j <= n; j++)
+      for (let i = row - 1; i < j; i++) {
+        const c = best[row - 1][i] + cost(i, j);
+        if (c < best[row][j]) {
+          best[row][j] = c;
+          cut[row][j] = i;
+        }
+      }
+  const rows: T[][] = [];
+  let j = n;
+  for (let row = k; row >= 1; row--) {
+    const i = cut[row][j];
+    rows.unshift(items.slice(i, j));
+    j = i;
+  }
+  return rows;
+}
 
 const photoCount = prepared.reduce((sum, a) => sum + a.photos.length, 0);
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -61,9 +90,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
               </header>
               <div class="refMain">
                 {hero && (
-                  <button type="button" class="thumb refHero" data-full={hero.full} data-alt={hero.alt ?? ''} aria-label={`Bild 1 gross anzeigen${hero.alt ? `: ${hero.alt}` : ''}`}>
+                  <div class="thumb refHero" style={`--r: ${hero.r}`}>
                     <Image src={hero.src!} alt={hero.alt ?? ''} widths={[640, 960, 1300]} sizes="(max-width: 920px) 100vw, 680px" />
-                  </button>
+                  </div>
                 )}
                 <div class="refText">
                   {album.description && <p class="story">{album.description}</p>}
@@ -77,15 +106,19 @@ const pad = (n: number) => String(n).padStart(2, '0');
                 </div>
               </div>
               {rest.length > 0 && (
-                <ul class="strip" style={`--cols: ${Math.ceil(rest.length / Math.ceil(rest.length / 4))}`}>
-                  {rest.map((p, i) => (
-                    <li>
-                      <button type="button" class="thumb" data-full={p.full} data-alt={p.alt ?? ''} aria-label={`Bild ${i + 2} gross anzeigen${p.alt ? `: ${p.alt}` : ''}`}>
-                        <Image src={p.src!} alt={p.alt ?? ''} widths={[360, 640]} sizes="(max-width: 620px) 50vw, 280px" />
-                      </button>
-                    </li>
+                <div class="strip">
+                  {rowsFor(rest).map((row) => (
+                    <ul class="stripRow">
+                      {row.map((p) => (
+                        <li style={`--r: ${p.r}`}>
+                          <div class="thumb">
+                            <Image src={p.src!} alt={p.alt ?? ''} widths={[360, 720]} sizes="(max-width: 620px) 50vw, 360px" />
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
                   ))}
-                </ul>
+                </div>
               )}
             </section>
           </>
@@ -99,49 +132,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <a class="btn" href="/#anfrage">pizza anfragen</a>
   </div>
 
-  <dialog class="lightbox" aria-label="Bildansicht">
-    <img alt="" />
-    <p class="caption"></p>
-    <button type="button" class="lbBtn lbClose" aria-label="Schliessen">✕</button>
-    <button type="button" class="lbBtn lbPrev" aria-label="Vorheriges Bild">←</button>
-    <button type="button" class="lbBtn lbNext" aria-label="Nächstes Bild">→</button>
-  </dialog>
 </Layout>
 
 <script>
-  const dialog = document.querySelector<HTMLDialogElement>('.lightbox')!;
-  const img = dialog.querySelector('img')!;
-  const caption = dialog.querySelector<HTMLElement>('.caption')!;
-  let group: HTMLButtonElement[] = [];
-  let index = 0;
-
-  function show(i: number) {
-    index = (i + group.length) % group.length;
-    const btn = group[index];
-    img.src = btn.dataset.full!;
-    img.alt = btn.dataset.alt || '';
-    caption.textContent = `${btn.dataset.alt ? btn.dataset.alt + ' · ' : ''}${index + 1} / ${group.length}`;
-  }
-
-  document.querySelectorAll<HTMLButtonElement>('.thumb').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      group = Array.from(btn.closest('.album')!.querySelectorAll<HTMLButtonElement>('.thumb'));
-      show(group.indexOf(btn));
-      dialog.showModal();
-    });
-  });
-
-  dialog.querySelector('.lbClose')!.addEventListener('click', () => dialog.close());
-  dialog.querySelector('.lbPrev')!.addEventListener('click', () => show(index - 1));
-  dialog.querySelector('.lbNext')!.addEventListener('click', () => show(index + 1));
-  dialog.addEventListener('click', (e) => {
-    if (e.target === dialog) dialog.close();
-  });
-  dialog.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') show(index - 1);
-    if (e.key === 'ArrowRight') show(index + 1);
-  });
-
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Bilder und Texte blenden beim Hineinscrollen ruhig ein.
@@ -166,13 +159,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
     });
   }
 
-  // Wischen auf dem Handy
-  let startX = 0;
-  dialog.addEventListener('touchstart', (e) => (startX = e.touches[0].clientX), { passive: true });
-  dialog.addEventListener('touchend', (e) => {
-    const dx = e.changedTouches[0].clientX - startX;
-    if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1));
-  });
 </script>
 
 <style>
@@ -224,7 +210,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .refHero {
     display: block;
     width: 100%;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: var(--r, 4 / 3);
   }
   /* Titel über dem Bild, mit Linie als klare Trennung zum vorherigen Anlass */
   .albumHead {
@@ -288,20 +274,27 @@ const pad = (n: number) => String(n).padStart(2, '0');
     color: var(--muted);
   }
 
-  /* Weitere Bilder in vollen Reihen: Bilder der letzten Reihe werden breiter statt Lücken zu lassen */
+  /* Weitere Bilder in Reihen: Jedes Foto wird ganz und in seinem eigenen Format gezeigt, nichts wird abgeschnitten.
+     Die Reihen werden beim Bauen gleichmässig aufgeteilt; die Breite eines Fotos richtet sich nach seinem
+     Seitenverhältnis --r, so sind alle Fotos einer Reihe gleich hoch und die Reihe füllt die ganze Breite. */
   .strip {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
     gap: 12px;
     margin: clamp(16px, 2vw, 24px) 0 0;
+  }
+  .stripRow {
+    display: flex;
+    gap: 12px;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
-  .strip li {
-    flex: 1 1 calc((100% - (var(--cols) - 1) * 12px) / var(--cols));
+  .stripRow li {
+    flex: var(--r) 1 0;
+    min-width: 0;
   }
   .strip .thumb {
-    height: clamp(150px, 17vw, 220px);
+    aspect-ratio: var(--r);
   }
 
   .thumb {
@@ -311,14 +304,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
     border: 0;
     border-radius: var(--radius-sm);
     overflow: hidden;
-    cursor: pointer;
     background: var(--panel);
   }
   .thumb img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   /* Bilder blenden ruhig ein und rutschen dabei leicht nach oben */
@@ -358,14 +349,19 @@ const pad = (n: number) => String(n).padStart(2, '0');
     }
   }
   @media (max-width: 620px) {
+    /* Auf dem Handy zwei Spalten, Fotos untereinander, jedes im eigenen Format */
     .strip {
-      gap: 8px;
+      display: block;
+      columns: 2;
+      column-gap: 8px;
     }
-    .strip li {
-      flex-basis: calc(50% - 4px);
+    .stripRow {
+      display: contents;
     }
-    .strip .thumb {
-      height: 34vw;
+    .stripRow li {
+      display: block;
+      break-inside: avoid;
+      margin-bottom: 8px;
     }
     .thumb {
       border-radius: 12px;
@@ -391,66 +387,5 @@ const pad = (n: number) => String(n).padStart(2, '0');
     background: var(--cream);
     color: var(--ink);
     border-color: var(--cream);
-  }
-
-  .lightbox {
-    width: 100vw;
-    height: 100dvh;
-    max-width: none;
-    max-height: none;
-    margin: 0;
-    padding: 56px 16px 64px;
-    border: 0;
-    background: rgba(18, 18, 18, 0.94);
-    color: var(--cream);
-  }
-  .lightbox[open] {
-    display: grid;
-    place-items: center;
-  }
-  .lightbox::backdrop {
-    background: transparent;
-  }
-  .lightbox img {
-    max-width: 100%;
-    max-height: calc(100dvh - 140px);
-    object-fit: contain;
-    border-radius: 8px;
-  }
-  .caption {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 20px;
-    margin: 0;
-    text-align: center;
-    font-size: 14px;
-    color: #cfc8bd;
-  }
-  .lbBtn {
-    position: absolute;
-    width: 48px;
-    height: 48px;
-    border: 1.5px solid rgba(243, 238, 228, 0.5);
-    border-radius: 50%;
-    background: rgba(18, 18, 18, 0.6);
-    color: var(--cream);
-    font-size: 20px;
-    cursor: pointer;
-  }
-  .lbClose {
-    top: 12px;
-    right: 12px;
-  }
-  .lbPrev,
-  .lbNext {
-    top: 50%;
-    transform: translateY(-50%);
-  }
-  .lbPrev {
-    left: 12px;
-  }
-  .lbNext {
-    right: 12px;
   }
 </style>
