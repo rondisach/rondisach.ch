@@ -122,6 +122,24 @@ content:
           - { name: image, label: Bild, type: image }
           - { name: alt, label: Bildbeschreibung, type: string }
 
+  - name: produkte
+    label: Zutaten & Instagram
+    type: file
+    path: src/data/produkte.json
+    format: json
+    fields:
+      - { name: lead, label: Einleitung Zutaten, type: text }
+      - name: items
+        label: Produkte
+        type: object
+        list: true
+        fields:
+          - { name: category, label: Kategorie (z. B. Mehl), type: string }
+          - { name: name, label: Produkt, type: string }
+          - { name: text, label: Kurzer Text, type: text }
+          - { name: image, label: Foto (optional, eigenes Foto), type: image }
+      - { name: instagramPreview, label: Vorschaubilder Instagram (6 Stück), type: image, list: true, description: "Werden gezeigt, bis jemand den Instagram-Feed lädt." }
+
   - name: rezensionen
     label: Rezensionen
     type: file
