@@ -385,6 +385,14 @@ const events = termine.events
   });
 
 
+
+  // Instagram-Raster: das 800 px breite Embed auf die Breite des Kastens skalieren
+  document.querySelectorAll<HTMLElement>('.instaGrid').forEach((box) => {
+    const fit = () => box.style.setProperty('--insta-scale', String(box.clientWidth / 800));
+    fit();
+    new ResizeObserver(fit).observe(box);
+  });
+
   // Vergangene Termine ausblenden (die Seite wird nicht jeden Tag neu gebaut)
   const todayIso = new Date().toISOString().slice(0, 10);
   document.querySelectorAll<HTMLElement>('.event').forEach((el) => {
@@ -1255,8 +1263,9 @@ const events = termine.events
   .instaText .lead {
     margin: 18px 0 26px;
   }
-  /* Echte Post-Vorschaubilder: das Profil-Embed von Instagram, oben (Kopfzeile) und unten abgeschnitten.
-     Die Kopfzeile des Embeds ist 158 px hoch, darunter zwei Reihen quadratischer Kacheln (je 1/3 der Breite). */
+  /* Echte Post-Vorschaubilder: das Profil-Embed von Instagram, immer 800 px breit geladen (dort ist die
+     Kopfzeile genau 158 px hoch), dann per Skript auf die Kastenbreite verkleinert und oben/unten abgeschnitten.
+     Sichtbar bleiben zwei Reihen quadratischer Kacheln. */
   .instaGrid {
     position: relative;
     aspect-ratio: 3 / 2;
@@ -1265,11 +1274,13 @@ const events = termine.events
   }
   .instaGrid iframe {
     position: absolute;
-    top: -158px;
+    top: 0;
     left: 0;
-    width: 100%;
-    height: calc(100% + 420px);
+    width: 800px;
+    height: 1100px;
     border: 0;
+    transform-origin: 0 0;
+    transform: scale(var(--insta-scale, 1)) translateY(-158px);
   }
   @media (max-width: 920px) {
     .instaSplit {
