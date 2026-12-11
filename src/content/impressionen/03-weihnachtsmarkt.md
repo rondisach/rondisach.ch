@@ -11,8 +11,6 @@ photos:
     alt: "Weihnachts-Special Pera e Gorgonzola mit Baumnüssen und Thymian"
   - image: "/src/assets/uploads/weihnachtsmarkt-salami.webp"
     alt: "Salami-Pizza mit Basilikum vor dem rondisach Logo am Stand"
-  - image: "/src/assets/uploads/weihnachtsmarkt-oefen.webp"
-    alt: "Zwei Pizzaöfen im Stand bei 510 und 481 °C, darunter der Kühlschrank mit Stickern"
   - image: "/src/assets/uploads/weihnachtsmarkt-fuenf-pizzen.webp"
     alt: "Fünf frische Pizzen werden auf einmal über die Theke gereicht"
   - image: "/src/assets/uploads/weihnachtsmarkt-blick-aus-dem-stand.webp"
