@@ -184,7 +184,7 @@ const events = termine.events
         {produkte.items.map((it, i) => (
           <li class:list={['product', { 'product--img': it.image && upload(it.image) }]}>
             {it.image && upload(it.image) && (
-              <Image class="productImg" src={upload(it.image)!} alt={it.name} widths={[320, 520]} sizes="(max-width: 620px) 80vw, 360px" loading="lazy" />
+              <Image class="productImg" src={upload(it.image)!} alt={it.name} widths={[400, 720]} sizes="(max-width: 620px) 80vw, 360px" loading="lazy" />
             )}
             <span class="productNo">{String(i + 1).padStart(2, '0')} · {it.category}</span>
             <h3>{it.name}</h3>
@@ -1223,10 +1223,10 @@ const events = termine.events
     display: block;
     width: 100%;
     aspect-ratio: 4 / 3;
-    object-fit: contain;
+    object-fit: cover;
     margin-bottom: 18px;
     border-radius: 10px;
-    background: var(--panel);
+    background: #fff;
   }
   .productNo {
     font-size: 12px;

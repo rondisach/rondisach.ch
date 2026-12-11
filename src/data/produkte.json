@@ -1,41 +1,41 @@
 {
-  "lead": "Diese Produkte verwenden wir. Gute Pizza braucht nicht viel – aber das Richtige, und hinter jeder Zutat stehen wir.",
+  "lead": "Ein paar der Zutaten, die bei uns auf die Pizza kommen – eine Auswahl, längst nicht alle. Gute Pizza braucht nicht viel, aber das Richtige.",
   "items": [
     {
       "category": "Mehl",
       "name": "Caputo Saccorosso",
       "text": "Kräftiges Tipo-00-Mehl aus Neapel, gemacht für lange Teigführung – genau richtig für unsere 48 Stunden.",
-      "image": ""
+      "image": "/src/assets/uploads/zutat-caputo-saccorosso.webp"
     },
     {
       "category": "Hartweizengriess",
       "name": "Caputo Semola",
       "text": "Damit ziehen wir den Teig von Hand aus – so klebt nichts, und die Pizza rutscht sauber von der Schaufel.",
-      "image": ""
+      "image": "/src/assets/uploads/zutat-caputo-semola.webp"
     },
     {
       "category": "Tomaten",
       "name": "Mutti Polpa",
       "text": "Fein gehackte Tomaten aus Italien, fruchtig und aromatisch – die Basis unserer Tomatensauce.",
-      "image": ""
+      "image": "/src/assets/uploads/zutat-mutti-polpa.webp"
     },
     {
       "category": "Käse",
       "name": "Fior di Latte",
       "text": "Mozzarella aus Kuhmilch, der im heissen Ofen schön cremig schmilzt.",
-      "image": ""
+      "image": "/src/assets/uploads/zutat-fior-di-latte.webp"
     },
     {
       "category": "Käse",
       "name": "Pecorino Romano",
       "text": "Fein gerieben auf fast jeder Pizza – für den würzigen Abschluss.",
-      "image": ""
+      "image": "/src/assets/uploads/zutat-pecorino-romano.webp"
     },
     {
       "category": "Rohschinken",
       "name": "Prosciutto di Parma",
       "text": "Luftgetrockneter Schinken aus Parma für unsere Crudo.",
-      "image": ""
+      "image": "/src/assets/uploads/zutat-prosciutto-di-parma.webp"
     }
   ]
 }
