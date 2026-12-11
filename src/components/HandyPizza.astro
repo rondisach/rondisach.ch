@@ -131,6 +131,10 @@ const erste = sorten[0];
       width: 100%;
       height: 100%;
       display: none;
+      /* Den Schatten unter der Pizza unten sanft auslaufen lassen,
+         sonst endet er als Kante und der Bereich darunter wirkt heller */
+      -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
     }
     .still {
       position: absolute;
