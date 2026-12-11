@@ -183,7 +183,10 @@ const events = termine.events
       </div>
       <ul class="productGrid swipeRow" aria-label="Unsere Produkte, seitlich wischen">
         {produkte.items.map((it, i) => (
-          <li class="product">
+          <li class:list={['product', { 'product--img': it.image && upload(it.image) }]}>
+            {it.image && upload(it.image) && (
+              <Image class="productImg" src={upload(it.image)!} alt={it.name} widths={[320, 520]} sizes="(max-width: 620px) 80vw, 360px" loading="lazy" />
+            )}
             <span class="productNo">{String(i + 1).padStart(2, '0')} · {it.category}</span>
             <h3>{it.name}</h3>
             <p>{it.text}</p>
@@ -1252,6 +1255,15 @@ const events = termine.events
   }
   .product:nth-child(6n + 1) p {
     color: #cbc3b7;
+  }
+  .productImg {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    margin-bottom: 18px;
+    border-radius: 10px;
+    background: var(--panel);
   }
   .productNo {
     font-size: 12px;
