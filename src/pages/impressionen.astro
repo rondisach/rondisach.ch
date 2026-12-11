@@ -144,7 +144,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Bilder öffnen sich beim Hineinscrollen wie ein Vorhang, Texte gleiten nach oben.
+  // Bilder und Texte blenden beim Hineinscrollen ruhig ein.
   if (!calm && 'IntersectionObserver' in window) {
     const items = document.querySelectorAll<HTMLElement>('.albumHead, .refHero, .strip li, .refText');
     const io = new IntersectionObserver(
@@ -158,9 +158,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
       { rootMargin: '0px 0px -12% 0px' },
     );
     items.forEach((el) => {
-      // Bilder einer Reihe nacheinander öffnen
+      // Bilder einer Reihe kurz nacheinander einblenden
       const li = el.closest('li');
-      if (li) el.style.setProperty('--d', `${Array.from(li.parentElement!.children).indexOf(li) * 90}ms`);
+      if (li) el.style.setProperty('--d', `${Array.from(li.parentElement!.children).indexOf(li) * 60}ms`);
       el.classList.add('reveal');
       io.observe(el);
     });
@@ -321,23 +321,18 @@ const pad = (n: number) => String(n).padStart(2, '0');
     transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
-  /* Vorhang: Bild startet beschnitten und leicht vergrössert, öffnet sich dann */
+  /* Bilder blenden ruhig ein und rutschen dabei leicht nach oben */
   .reveal.refHero,
   .strip li.reveal {
-    clip-path: inset(14% 10% 14% 10% round var(--radius-sm));
-    transition: clip-path 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms);
-  }
-  .reveal.refHero img,
-  .strip li.reveal img {
-    transform: scale(1.18);
-    transition: transform 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms);
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 0.7s ease var(--d, 0ms),
+      transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms);
   }
   .reveal.is-in.refHero,
   .strip li.reveal.is-in {
-    clip-path: inset(0 0 0 0 round var(--radius-sm));
-  }
-  .reveal.is-in.refHero img,
-  .strip li.reveal.is-in img {
+    opacity: 1;
     transform: none;
   }
   .albumHead.reveal,
