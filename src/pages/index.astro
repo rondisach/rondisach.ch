@@ -1219,14 +1219,13 @@ const events = termine.events
   .product:nth-child(6n + 1) p {
     color: #cbc3b7;
   }
+  /* Freigestellte Produktbilder (transparentes WebP, Schatten im Bild): stehen direkt auf der Karte */
   .productImg {
     display: block;
     width: 100%;
     aspect-ratio: 4 / 3;
-    object-fit: cover;
-    margin-bottom: 18px;
-    border-radius: 10px;
-    background: #fff;
+    object-fit: contain;
+    margin: -6px 0 10px;
   }
   .productNo {
     font-size: 12px;
