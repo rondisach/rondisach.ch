@@ -25,6 +25,19 @@
       ]
     }
   ],
+  "included": [
+    "Pizza à discrétion aus eurer Auswahl",
+    "2 Stunden Pizzaservice ab der ersten Pizza",
+    "Öfen, Arbeitstische und Regenzelt",
+    "Auf- und Abbau (zählt nicht zu den 2 Stunden)",
+    "Planung und persönliche Offerte"
+  ],
+  "extras": [
+    "Anfahrt ab Kriens: bis 15 km pauschal CHF 50",
+    "Teller, Besteck und Servietten – auf Wunsch gegen Aufpreis",
+    "Längerer Pizzaservice: CHF 50 pro angefangene halbe Stunde",
+    "Apéro, Beilagen oder Dessert – auf Anfrage"
+  ],
   "minGuests": 15,
   "minOrder": 600,
   "travel": [

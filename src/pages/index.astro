@@ -253,6 +253,17 @@ const events = termine.events
       </div>
       <div class="swipeDots" aria-hidden="true"></div>
 
+      <div class="incl">
+        <div>
+          <h3 class="inclTitle">im preis drin.</h3>
+          <ul class="ticks">{preise.included.map((f) => <li>{f}</li>)}</ul>
+        </div>
+        <div>
+          <h3 class="inclTitle">kommt dazu.</h3>
+          <ul class="ticks ticks--plus">{preise.extras.map((f) => <li>{f}</li>)}</ul>
+        </div>
+      </div>
+
       <details class="fold fold--box">
         <summary>anfahrt &amp; bedingungen</summary>
       <div class="travel">
@@ -337,7 +348,7 @@ const events = termine.events
         <div>
           <div class="kicker">09 · anfrage</div>
           <h2 class="bookingTitle">wann wird's rund?</h2>
-          <p>Habt ihr eine Frage oder schon einen Anlass im Kopf? Schreibt uns unverbindlich über das Formular oder meldet euch direkt bei uns. Wir antworten so schnell wie möglich.</p>
+          <p>Habt ihr eine Frage oder schon einen Anlass im Kopf? Schreibt uns unverbindlich über das Formular oder meldet euch direkt bei uns. Wir antworten innert 2 Arbeitstagen.</p>
           <div class="quick">
             <a class="quickMain" href={`https://wa.me/${kontakt.whatsapp}`} target="_blank" rel="noopener" data-umami-event="WhatsApp geklickt">auf WhatsApp schreiben</a>
             <a href={`mailto:${kontakt.email}`} data-umami-event="E-Mail geklickt">e-mail schreiben</a>
@@ -362,11 +373,22 @@ const events = termine.events
               <option>Noch offen / beraten lassen</option>
             </select>
           </label>
+          <label class="mFull">Ernährung &amp; Allergien<input name="allergien" placeholder="z. B. 3× vegan, 1× glutenfrei" autocomplete="off" /></label>
+          <label class="mFull">Wie habt ihr uns gefunden?
+            <select name="quelle">
+              <option value="">Bitte wählen</option>
+              <option>Google</option>
+              <option>Instagram</option>
+              <option>Empfehlung</option>
+              <option>An einem Anlass oder Markt</option>
+              <option>Anderes</option>
+            </select>
+          </label>
           <label class="full">Was plant ihr?<textarea name="message" placeholder="Anlass, ungefährer Zeitplan, Wünsche, Besonderheiten …"></textarea></label>
           <label class="check full"><input type="checkbox" name="datenschutz" value="gelesen" required /><span>Ich habe die <a href="/datenschutz.html">Datenschutzerklärung</a> zur Kenntnis genommen.</span></label>
           <button class="btn btn--light full" type="submit">unverbindliche anfrage senden</button>
           <p class="formHint full">Das Formular ist noch keine Buchung. Verbindlich wird ein Auftrag erst nach schriftlicher Bestätigung bzw. Annahme unserer Offerte. Es gelten unsere <a href="/agb.html">AGB</a>.</p>
-          <p class="done full" id="done" hidden role="status">Danke! Eure Anfrage wurde erfolgreich gesendet. Wir melden uns so bald wie möglich.</p>
+          <p class="done full" id="done" hidden role="status">Danke! Eure Anfrage wurde erfolgreich gesendet. Wir melden uns innert 2 Arbeitstagen.</p>
         </form>
       </div>
     </div>
@@ -858,6 +880,27 @@ const events = termine.events
     content: '✓';
     font-weight: 700;
   }
+  /* Was im Preis drin ist und was dazukommt */
+  .incl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px clamp(24px, 4vw, 56px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: clamp(22px, 3vw, 32px);
+    margin-bottom: 18px;
+  }
+  .inclTitle {
+    font-size: 24px;
+    margin-bottom: 14px;
+  }
+  .ticks--plus li {
+    color: var(--muted);
+  }
+  .ticks--plus li::before {
+    content: '+';
+    color: var(--ink);
+  }
   .travel {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -886,7 +929,8 @@ const events = termine.events
     }
   }
   @media (max-width: 620px) {
-    .travel {
+    .travel,
+    .incl {
       grid-template-columns: 1fr;
     }
   }

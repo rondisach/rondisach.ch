@@ -62,6 +62,8 @@ content:
           - { name: price, label: Preis ab (CHF pro Person), type: number, description: "Leer lassen = auf Anfrage" }
           - { name: highlight, label: Dunkel hervorheben, type: boolean }
           - { name: features, label: Punkte, type: string, list: true }
+      - { name: included, label: Im Preis drin, type: string, list: true, description: "Liste unter den Paketen" }
+      - { name: extras, label: Kommt dazu (nicht im Preis), type: string, list: true, description: "Rechte Spalte neben «im Preis drin»" }
       - { name: minGuests, label: Mindestanzahl Gäste, type: number }
       - { name: minOrder, label: Mindestauftragswert (CHF), type: number }
       - name: travel
