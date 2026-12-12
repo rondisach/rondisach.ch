@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import heroPizza from '../assets/uploads/pizza-margherita.webp';
 import logo from '../assets/brand/rondisach-logo.webp';
+import rezensionen from '../data/rezensionen.json';
 
 // Texte, die während dem Spaziergang durch den Garten eingeblendet werden (Fortschritt von–bis).
 const captions = [
@@ -9,6 +10,7 @@ const captions = [
   { from: 0.48, to: 0.64, kicker: 'pizza à discrétion', text: 'Es kommt laufend frisch Pizza nach.' },
   { from: 0.74, to: 0.95, kicker: 'und wir?', text: 'Wir stehen am Ofen und backen direkt vor Ort.' },
 ];
+const rating = rezensionen.rating.toFixed(1).replace('.', ',');
 ---
 
 <!-- Die ganze Seite scrollt durch den Garten; ohne WebGL, auf dem Handy oder bei reduzierter Bewegung bleibt das statische Bild. -->
@@ -24,6 +26,14 @@ const captions = [
           <a class="btn" href="#anfrage">pizza anfragen</a>
           <a class="btn btn--outline" href="#preise">unser angebot</a>
         </div>
+        {
+          rezensionen.count > 0 && (
+            <a class="heroRating" href="#stimmen">
+              <span class="hrStars" aria-hidden="true">★★★★★</span>
+              <span><strong>{rating}</strong> auf Google · {rezensionen.count} Bewertungen</span>
+            </a>
+          )
+        }
       </div>
 
       <div class="heroStatic">
@@ -174,6 +184,29 @@ const captions = [
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
+  }
+  /* Google-Bewertung gleich unter den Knöpfen */
+  .heroRating {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 26px;
+    font-size: 14px;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .heroRating strong {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .hrStars {
+    color: var(--accent);
+    font-size: 15px;
+    letter-spacing: 1px;
+  }
+  .heroRating:hover span:last-child {
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 
   /* Statische Variante (ohne JS, ohne WebGL oder bei reduzierter Bewegung) */

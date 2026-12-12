@@ -6,11 +6,13 @@
 // Ohne WebGL oder bei reduzierter Bewegung: einfach das Foto der ersten Pizza.
 import { Image, getImage } from 'astro:assets';
 import pizzen from '../data/pizzen.json';
+import rezensionen from '../data/rezensionen.json';
 import { upload } from '../lib/images';
 
 const sorten = pizzen.pizzas.map((p) => ({ name: p.name, img: upload(p.image) })).filter((s) => s.img);
 const srcs = await Promise.all(sorten.map((s) => getImage({ src: s.img!, width: 768, format: 'webp' }).then((r) => r.src)));
 const erste = sorten[0];
+const rating = rezensionen.rating.toFixed(1).replace('.', ',');
 ---
 
 <section class="hp" aria-label="Einleitung" data-srcs={JSON.stringify(srcs)} data-names={JSON.stringify(sorten.map((s) => s.name))}>
@@ -28,6 +30,14 @@ const erste = sorten[0];
 
   <p class="lead">Handgemachte Pizza, frisch bei euch vor Ort gebacken.</p>
   <a class="btn handyCta" href="#anfrage" data-umami-event="Handy Pizza: anfragen">pizza anfragen</a>
+  {
+    rezensionen.count > 0 && (
+      <a class="rating" href="#stimmen">
+        <span class="rStars" aria-hidden="true">★★★★★</span>
+        <span><strong>{rating}</strong> auf Google · {rezensionen.count} Bewertungen</span>
+      </a>
+    )
+  }
 </section>
 
 <script>
@@ -181,6 +191,25 @@ const erste = sorten[0];
       width: 100%;
       min-height: 56px;
       font-size: 17px;
+    }
+    /* Google-Bewertung unter dem Knopf */
+    .rating {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      font-size: 14px;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .rating strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .rStars {
+      color: var(--accent);
+      font-size: 14px;
+      letter-spacing: 1px;
     }
   }
 </style>

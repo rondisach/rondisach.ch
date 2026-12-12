@@ -157,43 +157,47 @@ const jsonLd = {
     </main>
     <footer class="footer">
       <div class="wrap footIn">
-        <div>
-          <div class="footBrand"><Logo label="rondisach" /></div>
-          <p>Pizza Catering · Luzern &amp; Zentralschweiz<br />{kontakt.street}, {kontakt.zip} {kontakt.city}</p>
-          {
-            instagramUrl && (
-              <a
-                class="footSocial"
-                href={instagramUrl}
-                target="_blank"
-                rel="noopener"
-                aria-label="rondisach auf Instagram"
-                data-umami-event="Instagram geklickt"
-              >
-                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="3" width="18" height="18" rx="5" />
-                  <circle cx="12" cy="12" r="4.2" />
-                  <circle cx="17.4" cy="6.6" r="0.6" fill="currentColor" stroke="none" />
-                </svg>
-                <span>@{kontakt.instagram.replace(/^@/, '')}</span>
-              </a>
-            )
-          }
+        <div class="footBrand">
+          <a class="footLogo" href="/" aria-label="rondisach – zur Startseite"><Logo /></a>
+          <p>Pizza Catering<br />Luzern &amp; Zentralschweiz</p>
         </div>
-        <div class="footCol">
-          <a href={`mailto:${kontakt.email}`} data-umami-event="E-Mail geklickt">{kontakt.email}</a>
-          <a href={`tel:${kontakt.phone.replace(/\s/g, '')}`} data-umami-event="Telefon geklickt">{kontakt.phoneDisplay}</a>
-          <a href={`https://wa.me/${kontakt.whatsapp}`} target="_blank" rel="noopener" data-umami-event="WhatsApp geklickt">WhatsApp</a>
-        </div>
-        <div class="footCol">
-          {anlaesse.seiten.map((a) => <a href={`/${a.slug}.html`}>{a.navLabel}</a>)}
-          <a href="/impressionen.html">impressionen</a>
-          <a href="/impressum.html">impressum</a>
-          <a href="/datenschutz.html">datenschutz</a>
-          <a href="/agb.html">AGB</a>
+        <div class="footCols">
+          <div class="footCol">
+            <span class="footLabel">kontakt</span>
+            <a href={`mailto:${kontakt.email}`} data-umami-event="E-Mail geklickt">{kontakt.email}</a>
+            <a href={`tel:${kontakt.phone.replace(/\s/g, '')}`} data-umami-event="Telefon geklickt">{kontakt.phoneDisplay}</a>
+            <a href={`https://wa.me/${kontakt.whatsapp}`} target="_blank" rel="noopener" data-umami-event="WhatsApp geklickt">WhatsApp</a>
+            {
+              instagramUrl && (
+                <a class="footSocial" href={instagramUrl} target="_blank" rel="noopener" aria-label="rondisach auf Instagram" data-umami-event="Instagram geklickt">
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="5" />
+                    <circle cx="12" cy="12" r="4.2" />
+                    <circle cx="17.4" cy="6.6" r="0.6" fill="currentColor" stroke="none" />
+                  </svg>
+                  <span>@{kontakt.instagram.replace(/^@/, '')}</span>
+                </a>
+              )
+            }
+          </div>
+          <div class="footCol">
+            <span class="footLabel">anlässe</span>
+            {anlaesse.seiten.map((a) => <a href={`/${a.slug}.html`}>{a.navLabel}</a>)}
+            <a href="/impressionen.html">impressionen</a>
+            <a href="/#anfrage">anfrage</a>
+          </div>
+          <div class="footCol">
+            <span class="footLabel">rechtliches</span>
+            <a href="/impressum.html">impressum</a>
+            <a href="/datenschutz.html">datenschutz</a>
+            <a href="/agb.html">AGB</a>
+          </div>
         </div>
       </div>
-      <div class="wrap footBottom">© {new Date().getFullYear()} rondisach · eifach e rondi sach.</div>
+      <div class="wrap footBottom">
+        <span>© {new Date().getFullYear()} rondisach · {kontakt.street}, {kontakt.zip} {kontakt.city}</span>
+        <span>eifach e rondi sach.</span>
+      </div>
     </footer>
     <a class="mobileCta btn" href="/#anfrage">anfragen</a>
     <a
@@ -295,62 +299,81 @@ const jsonLd = {
   .bCount[hidden] {
     display: none;
   }
+  /* Footer: schwarz, ruhig, kleines Logo */
   .footer {
     margin-top: clamp(48px, 8vw, 96px);
-    border-top: 2px solid var(--ink);
-    padding-block: 40px 56px;
+    background: var(--ink);
+    color: var(--cream);
+    padding-block: clamp(56px, 7vw, 88px) 32px;
     font-size: 15px;
   }
   .footIn {
     display: grid;
-    grid-template-columns: 1.4fr 1fr 1fr;
-    gap: 32px;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 2.2fr);
+    gap: 48px;
   }
-  .footBrand :global(svg) {
+  .footLogo {
+    display: inline-block;
+    color: var(--cream);
+  }
+  .footLogo :global(svg) {
     display: block;
-    height: 40px;
+    height: 32px;
     width: auto;
   }
-  .footIn p {
-    color: var(--muted);
-    margin: 10px 0 0;
+  .footBrand p {
+    margin: 18px 0 0;
+    color: #a9a196;
+    line-height: 1.5;
+  }
+  .footCols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px;
+  }
+  .footCol {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+  .footLabel {
+    margin-bottom: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #a9a196;
+  }
+  .footCol a {
+    justify-self: start;
+    color: var(--cream);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    opacity: 0.88;
+    transition: opacity 0.2s ease;
+  }
+  .footCol a:hover {
+    opacity: 1;
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
   .footSocial {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    margin-top: 16px;
-    text-decoration: none;
   }
   .footSocial svg {
     flex: none;
-    transition: transform 0.2s ease;
-  }
-  .footSocial:hover span {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-  .footSocial:hover svg {
-    transform: scale(1.08);
-  }
-  .footCol {
-    display: grid;
-    gap: 8px;
-    align-content: start;
-  }
-  .footCol a {
-    text-decoration: none;
-    overflow-wrap: anywhere;
-  }
-  .footCol a:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
   }
   .footBottom {
-    margin-top: 40px;
-    padding-top: 18px;
-    border-top: 1px solid var(--line);
-    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-top: clamp(48px, 6vw, 80px);
+    padding-top: 20px;
+    border-top: 1px solid rgb(243 238 228 / 0.14);
+    color: #a9a196;
     font-size: 13px;
   }
   .mobileCta {
@@ -379,15 +402,29 @@ const jsonLd = {
     transform: translateY(-2px);
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
   }
-  @media (max-width: 760px) {
+  @media (max-width: 920px) {
     .footIn {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 620px) {
+    .footCols {
+      grid-template-columns: 1fr 1fr;
+      gap: 32px 20px;
+    }
+    .footCol:first-child {
+      grid-column: 1 / -1;
+    }
+    .footBottom {
+      flex-direction: column;
     }
   }
   @media (max-width: 620px) {
     .mobileCta {
       display: inline-flex;
       position: fixed;
+      /* feiner heller Rand, damit der Knopf auch über dunklen Abschnitten sichtbar bleibt */
+      border-color: rgb(243 238 228 / 0.25);
       right: 16px;
       bottom: calc(16px + env(safe-area-inset-bottom));
       z-index: 30;

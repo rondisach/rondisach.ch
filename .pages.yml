@@ -144,7 +144,7 @@ content:
     path: src/data/produkte.json
     format: json
     fields:
-      - { name: lead, label: Einleitung Zutaten, type: text }
+      - { name: lead, label: Titel über den Zutaten, type: text, description: "Ein kurzer Satz, z. B. «Gute Pizza braucht nicht viel – aber das Richtige.»" }
       - name: items
         label: Produkte
         type: object
