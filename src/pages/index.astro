@@ -443,6 +443,7 @@ const events = termine.events
             </div>
           </fieldset>
 
+          <p class="qError" role="alert" hidden>Bitte füllt die rot markierten Felder aus.</p>
           <div class="qNav">
             <button type="button" class="qBack" hidden>zurück</button>
             <button type="button" class="btn qNext">weiter <span class="qArrow" set:html={arrowRight} /></button>
@@ -548,6 +549,7 @@ const events = termine.events
     const now = inquiry.querySelector<HTMLElement>('.qNow');
     const back = inquiry.querySelector<HTMLButtonElement>('.qBack')!;
     const next = inquiry.querySelector<HTMLButtonElement>('.qNext')!;
+    const err = inquiry.querySelector<HTMLElement>('.qError');
     let cur = 0;
 
     const show = (i: number, focus = true) => {
@@ -556,6 +558,7 @@ const events = termine.events
       bars.forEach((b, k) => b.classList.toggle('on', k <= i));
       if (now) now.textContent = String(i + 1);
       back.hidden = i === 0;
+      if (err) err.hidden = true;
       inquiry.dataset.step = String(i + 1);
       if (!focus) return;
       // Kartenanfang sichtbar halten und den Schritt-Titel für Screenreader fokussieren (öffnet keine Tastatur)
@@ -563,15 +566,35 @@ const events = termine.events
       if (top < 0 || top > innerHeight * 0.6) inquiry.scrollIntoView({ behavior: 'smooth', block: 'start' });
       steps[i].querySelector<HTMLElement>('.qTitle')?.focus({ preventScroll: true });
     };
-    // Erstes ungültiges Feld eines Schritts melden
-    const firstInvalid = (i: number) =>
-      [...steps[i].querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')].find((f) => !f.checkValidity());
+    // Ungültige Felder eines Schritts rot markieren und das erste zurückgeben
+    const markInvalid = (i: number) => {
+      let first: HTMLInputElement | HTMLTextAreaElement | undefined;
+      steps[i].querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea').forEach((f) => {
+        if (f.checkValidity()) return f.removeAttribute('aria-invalid');
+        f.setAttribute('aria-invalid', 'true');
+        first ??= f;
+      });
+      return first;
+    };
+    const complain = (f: HTMLInputElement | HTMLTextAreaElement) => {
+      if (err) err.hidden = false;
+      f.focus();
+      f.reportValidity();
+    };
     const goNext = () => {
-      const bad = firstInvalid(cur);
-      if (bad) return bad.reportValidity();
+      const bad = markInvalid(cur);
+      if (bad) return complain(bad);
       show(cur + 1);
       track(`Anfrage Schritt ${cur + 1}`);
     };
+    // Markierung verschwindet, sobald ein Feld stimmt
+    const clearMark = (e: Event) => {
+      const f = e.target as HTMLInputElement;
+      if (f.getAttribute?.('aria-invalid') === 'true' && f.checkValidity()) f.removeAttribute('aria-invalid');
+      if (err && !inquiry.querySelector('[aria-invalid="true"]')) err.hidden = true;
+    };
+    inquiry.addEventListener('input', clearMark);
+    inquiry.addEventListener('change', clearMark);
 
     inquiry.noValidate = true;
     inquiry.classList.add('is-js');
@@ -585,22 +608,26 @@ const events = termine.events
         return;
       }
       for (let i = 0; i < steps.length; i++) {
-        const bad = firstInvalid(i);
+        const bad = markInvalid(i);
         if (bad) {
           e.preventDefault();
-          show(i);
-          bad.reportValidity();
+          if (i !== cur) show(i);
+          complain(bad);
           return;
         }
       }
       // Ernährung als eine Zeile in der Mail statt mehrfacher Felder
       const diet = [...inquiry.querySelectorAll<HTMLInputElement>('.qDiet')];
+      const chosen = diet.filter((d) => d.checked).map((d) => d.value).join(', ');
       let field = inquiry.querySelector<HTMLInputElement>('input[type="hidden"][name="ernaehrung"]');
-      if (!field) {
+      if (chosen && !field) {
         field = Object.assign(document.createElement('input'), { type: 'hidden', name: 'ernaehrung' });
         inquiry.append(field);
       }
-      field.value = diet.filter((d) => d.checked).map((d) => d.value).join(', ');
+      if (field) {
+        if (chosen) field.value = chosen;
+        else field.remove();
+      }
       diet.forEach((d) => d.removeAttribute('name'));
     });
 
@@ -628,7 +655,7 @@ const events = termine.events
     const stepBy = (d: number) => {
       const n = parseInt(people.value, 10);
       people.value = String(isNaN(n) ? (d > 0 ? 20 : minGuests) : Math.max(minGuests, n + d));
-      updateEstimate();
+      people.dispatchEvent(new Event('input', { bubbles: true }));
     };
     inquiry.querySelector('.qPlus')?.addEventListener('click', () => stepBy(5));
     inquiry.querySelector('.qMinus')?.addEventListener('click', () => stepBy(-5));
@@ -1551,6 +1578,7 @@ const events = termine.events
   .inquiry {
     grid-area: form;
     align-self: start;
+    scroll-margin-top: 16px;
     background: var(--cream);
     color: var(--ink);
     border-radius: 26px;
@@ -1715,6 +1743,11 @@ const events = termine.events
     font-size: 22px;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
+  }
+  .inquiry .qStepper input::placeholder {
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 400;
   }
   .qStepper button {
     border: 0;
@@ -1890,6 +1923,28 @@ const events = termine.events
   }
   .inquiry.is-js[data-step='3'] .qSend {
     display: inline-flex;
+  }
+  .inquiry input[aria-invalid='true']:not([type='checkbox']):not([type='number']),
+  .inquiry textarea[aria-invalid='true'],
+  .qStepper:has(input[aria-invalid='true']) {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgb(184 60 46 / 0.16);
+  }
+  .qCheck:has(input[aria-invalid='true']) {
+    color: var(--accent);
+  }
+  .qCheck input[aria-invalid='true'] {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .qError {
+    margin: 18px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .qError[hidden] {
+    display: none;
   }
   .qHint {
     margin: 18px 0 0;
