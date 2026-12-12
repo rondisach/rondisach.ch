@@ -29,7 +29,6 @@ const steps = [
   { title: 'Aufbau', text: 'Wir kommen rechtzeitig, bauen unser Setup auf und bringen den Ofen auf Temperatur.' },
   { title: 'Pizza', text: 'Wir backen laufend frisch und schneiden die Pizza für eure Gäste auf – zum unkomplizierten Selbstbedienen.' },
 ];
-const teamPhoto = upload('/src/assets/uploads/team-stand.webp');
 const pizzas = pizzen.pizzas.map((p) => ({ ...p, src: upload(p.image) }));
 const instaHandle = kontakt.instagram.replace(/^@/, '');
 const instaUrl = `https://www.instagram.com/${instaHandle}/`;
@@ -125,9 +124,6 @@ const events = termine.events
         <h2 class="title">zwei jungs.<br />eine gemeinsame leidenschaft.</h2>
       </div>
       <div>
-        {teamPhoto && (
-          <Image class="teamPhoto" src={teamPhoto} alt="Maurice und Andrin im rondisach Stand mit PIZZA-Schild am Weihnachtsmarkt im Bellpark Kriens" widths={[640, 960, 1400]} sizes="(max-width: 920px) 100vw, 720px" loading="lazy" />
-        )}
         <p class="story">Wir sind Maurice und Andrin aus der Region Luzern – wir kochen gerne und machen Menschen damit eine Freude.</p>
         <p class="lead">Was mit gemeinsamem Kochen, Ausprobieren und Essen für Freunde und Familie angefangen hat, wurde mit der Zeit zu einer echten Leidenschaft. Vieles haben wir uns selbst beigebracht, immer wieder getestet und Schritt für Schritt verbessert.</p>
         <details class="fold">
@@ -1213,14 +1209,6 @@ const events = termine.events
       border-radius: 24px;
     }
   }
-  /* Teamfoto bei «über uns» */
-  .teamPhoto {
-    width: 100%;
-    height: auto;
-    margin-bottom: clamp(22px, 3vw, 32px);
-    border-radius: var(--radius-sm);
-  }
-
   /* Zutaten: eine Zeile zum seitlichen Scrollen, mit Pfeilen wie bei den Kundenstimmen */
   .productScroll {
     position: relative;
