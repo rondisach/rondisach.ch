@@ -12,6 +12,7 @@ import kontakt from '../data/kontakt.json';
 import termine from '../data/termine.json';
 import faq from '../data/faq.json';
 import produkte from '../data/produkte.json';
+import instagram from '../data/instagram.json';
 import { Image } from 'astro:assets';
 
 const chf = (n: number) => `CHF ${n.toLocaleString('de-CH')}`;
@@ -32,6 +33,10 @@ const teamPhoto = upload('/src/assets/uploads/team-stand.webp');
 const pizzas = pizzen.pizzas.map((p) => ({ ...p, src: upload(p.image) }));
 const instaHandle = kontakt.instagram.replace(/^@/, '');
 const instaUrl = `https://www.instagram.com/${instaHandle}/`;
+// Instagram-Posts als eigene Bilder (lädt sofort, ohne Instagram-Skripte). Gezeigt werden immer ganze
+// Dreierreihen: ab 6 Posts zwei Reihen, sonst die ersten 3 aus der Liste (neueste zuerst).
+const instaAll = instagram.posts.map((p) => ({ ...p, src: upload(p.image) })).filter((p) => p.src);
+const instaPosts = instaAll.slice(0, instaAll.length >= 6 ? 6 : 3);
 
 // Nur kommende Termine; vergangene blendet zusätzlich ein Skript im Browser aus.
 const today = new Date().toISOString().slice(0, 10);
@@ -287,7 +292,11 @@ const events = termine.events
         <a class="btn" href={instaUrl} target="_blank" rel="noopener" data-umami-event="Instagram geklickt">@{instaHandle} folgen</a>
       </div>
       <div class="instaGrid">
-        <iframe src={`${instaUrl}embed/`} title="Die neuesten Instagram-Posts von rondisach" loading="lazy" scrolling="no"></iframe>
+        {instaPosts.map((p) => (
+          <a class="instaPost" href={p.link || instaUrl} target="_blank" rel="noopener" data-umami-event="Instagram-Post geklickt">
+            <Image src={p.src!} alt={p.alt} widths={[240, 360, 540]} sizes="(max-width: 920px) 31vw, 230px" loading="lazy" />
+          </a>
+        ))}
       </div>
     </div>
   </section>
@@ -394,13 +403,6 @@ const events = termine.events
   });
 
 
-
-  // Instagram-Raster: das 800 px breite Embed auf die Breite des Kastens skalieren
-  document.querySelectorAll<HTMLElement>('.instaGrid').forEach((box) => {
-    const fit = () => box.style.setProperty('--insta-scale', String(box.clientWidth / 800));
-    fit();
-    new ResizeObserver(fit).observe(box);
-  });
 
   // Vergangene Termine ausblenden (die Seite wird nicht jeden Tag neu gebaut)
   const todayIso = new Date().toISOString().slice(0, 10);
@@ -1301,24 +1303,33 @@ const events = termine.events
   .instaText .lead {
     margin: 18px 0 26px;
   }
-  /* Echte Post-Vorschaubilder: das Profil-Embed von Instagram, immer 800 px breit geladen (dort ist die
-     Kopfzeile genau 158 px hoch), dann per Skript auf die Kastenbreite verkleinert und oben/unten abgeschnitten.
-     Sichtbar bleiben zwei Reihen quadratischer Kacheln. */
+  /* Post-Vorschaubilder im Instagram-Format 4:5, als eigene Bilder von unserer Website (kein Instagram-Embed) */
   .instaGrid {
-    position: relative;
-    aspect-ratio: 3 / 2;
-    overflow: hidden;
-    background: var(--panel);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(6px, 1vw, 12px);
   }
-  .instaGrid iframe {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 800px;
-    height: 1100px;
-    border: 0;
-    transform-origin: 0 0;
-    transform: scale(var(--insta-scale, 1)) translateY(-158px);
+  .instaPost {
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--panel);
+    /* feiner Rand, damit helle Posts sich vom crèmefarbenen Hintergrund abheben */
+    outline: 1px solid rgb(23 19 15 / 0.08);
+    outline-offset: -1px;
+  }
+  .instaPost img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+  @media (hover: hover) {
+    .instaPost:hover img {
+      transform: scale(1.04);
+    }
   }
   @media (max-width: 920px) {
     .instaSplit {

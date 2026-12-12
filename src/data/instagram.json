@@ -1,0 +1,24 @@
+{
+  "posts": [
+    {
+      "image": "/src/assets/uploads/insta-48-stond.webp",
+      "alt": "Instagram-Post «48 Stond för 90 Sekonde»: Teiglinge in der Teigbox und eine Margherita",
+      "link": "https://www.instagram.com/p/DgzhcBLjZz7/"
+    },
+    {
+      "image": "/src/assets/uploads/insta-merci-kriens.webp",
+      "alt": "Instagram-Post «Merci, Kriens!»: unser Stand am Weihnachtsmarkt im Bellpark am Abend",
+      "link": "https://www.instagram.com/p/DguXiX1DbV5/"
+    },
+    {
+      "image": "/src/assets/uploads/insta-mir-choemed.webp",
+      "alt": "Instagram-Post «Pizza? Mir chömed. Eifach e rondi Sach.» mit einer Margherita",
+      "link": "https://www.instagram.com/p/DgUaez-DeJH/"
+    },
+    {
+      "image": "/src/assets/uploads/insta-wiehnachtsmaert.webp",
+      "alt": "Instagram-Post «Pizza am Wiehnachtsmärt»: 5.–8. Dezember im Bellpark Kriens",
+      "link": "https://www.instagram.com/p/DgUcxN-jTOD/"
+    }
+  ]
+}

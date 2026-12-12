@@ -95,6 +95,22 @@ content:
             options:
               values: [vegi, vegan, favorit, scharf]
 
+  - name: instagram
+    label: Instagram-Posts
+    type: file
+    path: src/data/instagram.json
+    format: json
+    fields:
+      - name: posts
+        label: Posts (neueste zuerst)
+        description: "Auf der Startseite erscheinen die ersten 3 Posts, ab 6 Posts zwei Reihen. Bild im Instagram-Format 4:5 hochladen (z. B. das erste Bild des Posts)."
+        type: object
+        list: true
+        fields:
+          - { name: image, label: Bild (4:5), type: image }
+          - { name: alt, label: Bildbeschreibung, type: string }
+          - { name: link, label: Link zum Post, type: string, description: "In der Instagram-App: … → Link kopieren" }
+
   - name: impressionen
     label: Impressionen
     type: collection
