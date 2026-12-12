@@ -1,0 +1,17 @@
+---
+// Das echte, handgezeichnete rondisach-Logo als Vektor (src/assets/brand/logo-wordmark.svg).
+// Die Farbe richtet sich nach der Textfarbe (currentColor); Grösse über CSS am umgebenden Element.
+import wordmark from '../assets/brand/logo-wordmark.svg?raw';
+
+interface Props {
+  /** Text für Screenreader; ohne Angabe ist das Logo nur Dekoration. */
+  label?: string;
+}
+const { label } = Astro.props;
+const svg = wordmark
+  .replace(/fill="#[0-9A-Fa-f]{6}"/g, 'fill="currentColor"')
+  .replace(/ width="\d+" height="\d+"/, '')
+  .replace('<svg', `<svg ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'} focusable="false"`);
+---
+
+<Fragment set:html={svg} />

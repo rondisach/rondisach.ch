@@ -1,4 +1,6 @@
 ---
+import Logo from './Logo.astro';
+
 const links = [
   { href: '/#wir', label: 'über uns' },
   { href: '/#ablauf', label: 'ablauf' },
@@ -12,7 +14,7 @@ const current = Astro.url.pathname;
 
 <header class="nav">
   <div class="wrap navIn">
-    <a class="brand" href="/">rondisach</a>
+    <a class="brand" href="/" aria-label="rondisach – zur Startseite"><Logo /></a>
     <nav class="links" aria-label="Hauptnavigation">
       {
         links.map((l) => (
@@ -77,12 +79,16 @@ const current = Astro.url.pathname;
     gap: 24px;
   }
   .brand {
-    font-family: var(--font-display);
-    font-size: 26px;
-    font-weight: 800;
-    letter-spacing: -0.06em;
+    display: block;
+    color: var(--ink);
     text-decoration: none;
     margin-right: auto;
+  }
+  /* Echtes, handgezeichnetes Logo */
+  .brand :global(svg) {
+    display: block;
+    height: 30px;
+    width: auto;
   }
   .links {
     display: flex;

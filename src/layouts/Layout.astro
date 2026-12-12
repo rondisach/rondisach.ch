@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Nav from '../components/Nav.astro';
+import Logo from '../components/Logo.astro';
 import banner from '../data/banner.json';
 import termine from '../data/termine.json';
 import kontakt from '../data/kontakt.json';
@@ -157,7 +158,7 @@ const jsonLd = {
     <footer class="footer">
       <div class="wrap footIn">
         <div>
-          <div class="footBrand">rondisach</div>
+          <div class="footBrand"><Logo label="rondisach" /></div>
           <p>Pizza Catering · Luzern &amp; Zentralschweiz<br />{kontakt.street}, {kontakt.zip} {kontakt.city}</p>
           {
             instagramUrl && (
@@ -192,6 +193,7 @@ const jsonLd = {
           <a href="/agb.html">AGB</a>
         </div>
       </div>
+      <div class="wrap footMega" aria-hidden="true"><Logo /></div>
       <div class="wrap footBottom">© {new Date().getFullYear()} rondisach · eifach e rondi sach.</div>
     </footer>
     <a class="mobileCta btn" href="/#anfrage">anfragen</a>
@@ -305,12 +307,20 @@ const jsonLd = {
     grid-template-columns: 1.4fr 1fr 1fr;
     gap: 32px;
   }
-  .footBrand {
-    font-family: var(--font-display);
-    font-size: 36px;
-    font-weight: 800;
-    letter-spacing: -0.06em;
-    line-height: 1;
+  .footBrand :global(svg) {
+    display: block;
+    height: 40px;
+    width: auto;
+  }
+  /* Grosser Schriftzug über die ganze Breite, wie ein Stempel zum Schluss */
+  .footMega {
+    margin-top: clamp(40px, 6vw, 72px);
+    color: var(--ink);
+  }
+  .footMega :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
   }
   .footIn p {
     color: var(--muted);
