@@ -28,7 +28,6 @@ const steps = [
   { title: 'Aufbau', text: 'Wir kommen rechtzeitig, bauen unser Setup auf und bringen den Ofen auf Temperatur.' },
   { title: 'Pizza', text: 'Wir backen laufend frisch und schneiden die Pizza für eure Gäste auf – zum unkomplizierten Selbstbedienen.' },
 ];
-const ticker = ['pizza à discrétion', '48 h teigruhe', '500 °C', 'frisch vor ort', 'luzern & zentralschweiz', 'eifach e rondi sach'];
 const teamPhoto = upload('/src/assets/uploads/team-stand.webp');
 const pizzas = pizzen.pizzas.map((p) => ({ ...p, src: upload(p.image) }));
 const instaHandle = kontakt.instagram.replace(/^@/, '');
@@ -59,19 +58,6 @@ const events = termine.events
 >
   <HandyPizza />
   <Hero />
-
-  <!-- Laufband wie ein Klebeband quer über die Seite -->
-  <div class="ticker" aria-hidden="true">
-    <div class="tickerTrack">
-      {[0, 1].map(() => (
-        <span class="tickerSet">
-          {ticker.map((t) => (
-            <span class="tickerItem">{t}<span class="tickerStar">✦</span></span>
-          ))}
-        </span>
-      ))}
-    </div>
-  </div>
 
   <div class="wrap factbar" aria-label="Unsere wichtigsten Fakten">
     {facts.map((f) => <div class="fact"><strong>{f.value}</strong><span>{f.label}</span></div>)}
@@ -135,7 +121,7 @@ const events = termine.events
       </div>
       <div>
         {teamPhoto && (
-          <Image class="teamPhoto" src={teamPhoto} alt="Maurice und Andrin im rondisach Stand am Weihnachtsmarkt Bellpark" widths={[640, 960, 1400]} sizes="(max-width: 920px) 100vw, 720px" loading="lazy" />
+          <Image class="teamPhoto" src={teamPhoto} alt="Maurice und Andrin im rondisach Stand mit PIZZA-Schild am Weihnachtsmarkt im Bellpark Kriens" widths={[640, 960, 1400]} sizes="(max-width: 920px) 100vw, 720px" loading="lazy" />
         )}
         <p class="story">Wir sind Maurice und Andrin aus der Region Luzern – wir kochen gerne und machen Menschen damit eine Freude.</p>
         <p class="lead">Was mit gemeinsamem Kochen, Ausprobieren und Essen für Freunde und Familie angefangen hat, wurde mit der Zeit zu einer echten Leidenschaft. Vieles haben wir uns selbst beigebracht, immer wieder getestet und Schritt für Schritt verbessert.</p>
@@ -1225,61 +1211,12 @@ const events = termine.events
       border-radius: 24px;
     }
   }
-  /* Laufband */
-  .ticker {
-    overflow: hidden;
-    margin: clamp(8px, 2vw, 20px) -2vw clamp(28px, 4vw, 48px);
-    padding: 12px 0;
-    background: var(--accent);
-    color: #fff;
-    transform: rotate(-1.2deg);
-  }
-  .tickerTrack {
-    display: flex;
-    width: max-content;
-    animation: tickerRun 38s linear infinite;
-  }
-  .tickerSet {
-    display: flex;
-  }
-  .tickerItem {
-    display: inline-flex;
-    align-items: center;
-    gap: 22px;
-    padding-right: 22px;
-    font-family: var(--font-display);
-    font-size: clamp(20px, 2.2vw, 28px);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    white-space: nowrap;
-  }
-  .tickerStar {
-    font-size: 0.7em;
-  }
-  @keyframes tickerRun {
-    to {
-      transform: translateX(-50%);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .tickerTrack {
-      animation: none;
-    }
-  }
-
   /* Teamfoto bei «über uns» */
   .teamPhoto {
     width: 100%;
     height: auto;
     margin-bottom: clamp(22px, 3vw, 32px);
     border-radius: var(--radius-sm);
-  }
-  @media (max-width: 620px) {
-    .teamPhoto {
-      aspect-ratio: 3 / 2;
-      object-fit: cover;
-      object-position: 48% 50%;
-    }
   }
 
   /* Zutaten: eine Zeile zum seitlichen Scrollen, mit Pfeilen wie bei den Kundenstimmen */
