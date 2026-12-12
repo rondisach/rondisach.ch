@@ -341,55 +341,130 @@ const events = termine.events
       <Faq items={faq.catering} />
     </div>
   </section>
-  <!-- 09 Anfrage: ganz unten, als Abschluss -->
+  <!-- 09 Anfrage: ganz unten, als Abschluss. Drei kurze Schritte; ohne JavaScript ist alles auf einmal sichtbar. -->
   <section class="section booking" id="anfrage">
     <div class="wrap bookingBox">
       <div class="bookingGrid">
-        <div>
+        <div class="bookingIntro">
           <div class="kicker">09 · anfrage</div>
           <h2 class="bookingTitle">wann wird's rund?</h2>
-          <p>Habt ihr eine Frage oder schon einen Anlass im Kopf? Schreibt uns unverbindlich über das Formular oder meldet euch direkt bei uns. Wir antworten innert 2 Arbeitstagen.</p>
-          <div class="quick">
-            <a class="quickMain" href={`https://wa.me/${kontakt.whatsapp}`} target="_blank" rel="noopener" data-umami-event="WhatsApp geklickt">auf WhatsApp schreiben</a>
-            <a href={`mailto:${kontakt.email}`} data-umami-event="E-Mail geklickt">e-mail schreiben</a>
-            <a href={`tel:${kontakt.phone.replace(/\s/g, '')}`} data-umami-event="Telefon geklickt">{kontakt.phoneDisplay}</a>
-          </div>
+          <p>Drei kurze Schritte, unverbindlich. Wir melden uns innert 2 Arbeitstagen mit einer persönlichen Offerte.</p>
+          <a class="bookingRating" href="#stimmen"><span class="brStars" aria-hidden="true">★★★★★</span><span><strong>{rezensionen.rating.toFixed(1).replace('.', ',')}</strong> auf Google · {rezensionen.count} Bewertungen</span></a>
         </div>
-        <form action={`https://formsubmit.co/${kontakt.email}`} method="POST" class="form">
+
+        <form action={`https://formsubmit.co/${kontakt.email}`} method="POST" class="inquiry">
           <input type="hidden" name="_subject" value="Neue Catering-Anfrage über rondisach.ch" />
           <input type="hidden" name="_template" value="table" />
           <input type="hidden" name="_next" value="https://rondisach.ch/?anfrage=gesendet#anfrage" />
           <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
-          <label class="mFull">Name<input name="name" placeholder="Vor- und Nachname" autocomplete="name" required /></label>
-          <label class="mFull">E-Mail<input name="email" type="email" placeholder="name@beispiel.ch" autocomplete="email" required /></label>
-          <label>Telefon<input name="phone" type="tel" placeholder="+41 …" autocomplete="tel" /></label>
-          <label>Ort<input name="place" placeholder="Ort / Location" required /></label>
-          <label>Datum<input name="date" type="date" required /></label>
-          <label>Gäste<input name="people" type="number" inputmode="numeric" min={preise.minGuests} placeholder={`ab ${preise.minGuests}`} required /></label>
-          <label class="full">Gewünschter Umfang
-            <select name="package">
-              <option>Pizza à discrétion</option>
-              <option>Rundum – auf Anfrage</option>
-              <option>Noch offen / beraten lassen</option>
-            </select>
-          </label>
-          <label class="mFull">Ernährung &amp; Allergien<input name="allergien" placeholder="z. B. 3× vegan, 1× glutenfrei" autocomplete="off" /></label>
-          <label class="mFull">Wie habt ihr uns gefunden?
-            <select name="quelle">
-              <option value="">Bitte wählen</option>
-              <option>Google</option>
-              <option>Instagram</option>
-              <option>Empfehlung</option>
-              <option>An einem Anlass oder Markt</option>
-              <option>Anderes</option>
-            </select>
-          </label>
-          <label class="full">Was plant ihr?<textarea name="message" placeholder="Anlass, ungefährer Zeitplan, Wünsche, Besonderheiten …"></textarea></label>
-          <label class="check full"><input type="checkbox" name="datenschutz" value="gelesen" required /><span>Ich habe die <a href="/datenschutz.html">Datenschutzerklärung</a> zur Kenntnis genommen.</span></label>
-          <button class="btn btn--light full" type="submit">unverbindliche anfrage senden</button>
-          <p class="formHint full">Das Formular ist noch keine Buchung. Verbindlich wird ein Auftrag erst nach schriftlicher Bestätigung bzw. Annahme unserer Offerte. Es gelten unsere <a href="/agb.html">AGB</a>.</p>
-          <p class="done full" id="done" hidden role="status">Danke! Eure Anfrage wurde erfolgreich gesendet. Wir melden uns innert 2 Arbeitstagen.</p>
+
+          <div class="qTop" aria-hidden="true">
+            <div class="qProg"><span class="on"></span><span></span><span></span></div>
+            <span class="qCount">schritt <b class="qNow">1</b> von 3</span>
+          </div>
+
+          <fieldset class="qStep" data-step="1">
+            <legend class="qTitle" tabindex="-1">wann &amp; wo?</legend>
+            <div class="qBody">
+              <div class="qGrid">
+                <label class="qField"><span>Datum</span><input name="date" type="date" required /></label>
+                <label class="qField"><span>Ort</span><input name="place" placeholder="z. B. Kriens" required /></label>
+              </div>
+              <div class="qField">
+                <label for="q-people">Gäste <span class="qOpt">ab {preise.minGuests}</span></label>
+                <div class="qStepper">
+                  <button type="button" class="qMinus" aria-label="5 Gäste weniger">−</button>
+                  <input id="q-people" name="people" type="number" inputmode="numeric" min={preise.minGuests} placeholder="z. B. 40" required />
+                  <button type="button" class="qPlus" aria-label="5 Gäste mehr">+</button>
+                </div>
+              </div>
+              <div class="qEst" data-price={preisAb} data-min-order={preise.minOrder} aria-live="polite" hidden>
+                <span class="qEstLabel">richtwert pizza à discrétion</span>
+                <strong class="qEstSum"></strong>
+                <span class="qEstNote"></span>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="qStep" data-step="2">
+            <legend class="qTitle" tabindex="-1">was ist geplant?</legend>
+            <div class="qBody">
+              <div class="qGroup" role="radiogroup" aria-labelledby="q-l-anlass">
+                <span class="qLabel" id="q-l-anlass">Anlass</span>
+                <div class="qChips">
+                  {['Firmenanlass', 'Geburtstag', 'Familienfest', 'Gartenparty', 'Verein / Quartier', 'Anderes'].map((v) => (
+                    <label class="qChip"><input type="radio" name="anlass" value={v} /><span>{v}</span></label>
+                  ))}
+                </div>
+              </div>
+              <div class="qGroup" role="radiogroup" aria-labelledby="q-l-umfang">
+                <span class="qLabel" id="q-l-umfang">Umfang</span>
+                <div class="qChips">
+                  {[
+                    { v: 'Pizza à discrétion', c: true },
+                    { v: 'Rundum – mit Ergänzungen', c: false },
+                    { v: 'Noch offen', c: false },
+                  ].map((o) => (
+                    <label class="qChip"><input type="radio" name="package" value={o.v} checked={o.c} /><span>{o.v}</span></label>
+                  ))}
+                </div>
+              </div>
+              <div class="qGroup" role="group" aria-labelledby="q-l-diet">
+                <span class="qLabel" id="q-l-diet">Ernährung <span class="qOpt">falls nötig</span></span>
+                <div class="qChips">
+                  {['vegetarisch', 'vegan', 'glutenfrei', 'laktosefrei'].map((v) => (
+                    <label class="qChip"><input type="checkbox" class="qDiet" name="ernaehrung" value={v} /><span>{v}</span></label>
+                  ))}
+                </div>
+              </div>
+              <label class="qField"><span>Was plant ihr? <span class="qOpt">optional</span></span>
+                <textarea name="message" rows="3" placeholder="Zeitplan, Wünsche, Allergien …"></textarea>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="qStep" data-step="3">
+            <legend class="qTitle" tabindex="-1">wie erreichen wir euch?</legend>
+            <div class="qBody">
+              <label class="qField"><span>Name</span><input name="name" placeholder="Vor- und Nachname" autocomplete="name" required /></label>
+              <div class="qGrid">
+                <label class="qField"><span>E-Mail</span><input name="email" type="email" placeholder="name@beispiel.ch" autocomplete="email" required /></label>
+                <label class="qField"><span>Telefon <span class="qOpt">optional</span></span><input name="phone" type="tel" placeholder="+41 …" autocomplete="tel" /></label>
+              </div>
+              <div class="qGroup" role="radiogroup" aria-labelledby="q-l-quelle">
+                <span class="qLabel" id="q-l-quelle">Wie habt ihr uns gefunden? <span class="qOpt">optional</span></span>
+                <div class="qChips">
+                  {['Google', 'Instagram', 'Empfehlung', 'Anlass oder Markt', 'Anderes'].map((v) => (
+                    <label class="qChip"><input type="radio" name="quelle" value={v} /><span>{v}</span></label>
+                  ))}
+                </div>
+              </div>
+              <label class="qCheck"><input type="checkbox" name="datenschutz" value="gelesen" required /><span>Ich habe die <a href="/datenschutz.html">Datenschutzerklärung</a> zur Kenntnis genommen.</span></label>
+            </div>
+          </fieldset>
+
+          <div class="qNav">
+            <button type="button" class="qBack" hidden>zurück</button>
+            <button type="button" class="btn qNext">weiter <span class="qArrow" set:html={arrowRight} /></button>
+            <button type="submit" class="btn qSend">anfrage senden</button>
+          </div>
+          <p class="qHint">Das Formular ist noch keine Buchung. Verbindlich wird ein Auftrag erst nach schriftlicher Bestätigung bzw. Annahme unserer Offerte. Es gelten unsere <a href="/agb.html">AGB</a>.</p>
+
+          <div class="qDone" id="done" hidden role="status">
+            <span class="qDoneIcon" aria-hidden="true">✓</span>
+            <h3>danke!</h3>
+            <p>Eure Anfrage ist bei uns angekommen. Wir melden uns innert 2 Arbeitstagen.</p>
+          </div>
         </form>
+
+        <div class="quick">
+          <span class="quickLabel">lieber direkt?</span>
+          <div class="quickLinks">
+            <a class="quickMain" href={`https://wa.me/${kontakt.whatsapp}`} target="_blank" rel="noopener" data-umami-event="WhatsApp geklickt">WhatsApp</a>
+            <a href={`mailto:${kontakt.email}`} data-umami-event="E-Mail geklickt">E-Mail</a>
+            <a href={`tel:${kontakt.phone.replace(/\s/g, '')}`} data-umami-event="Telefon geklickt">{kontakt.phoneDisplay}</a>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -465,16 +540,118 @@ const events = termine.events
     if (el.classList.contains('eventCount')) el.closest('.event')?.remove();
   });
 
-  document.querySelectorAll<HTMLInputElement>('.form input[type="date"]').forEach((dateField) => {
-    const now = new Date();
-    dateField.min = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  });
+  // Anfrage in drei Schritten. Ohne JavaScript bleibt das Formular auf einer Seite und wird normal geprüft.
+  const inquiry = document.querySelector<HTMLFormElement>('.inquiry');
+  if (inquiry) {
+    const steps = [...inquiry.querySelectorAll<HTMLFieldSetElement>('.qStep')];
+    const bars = [...inquiry.querySelectorAll<HTMLElement>('.qProg span')];
+    const now = inquiry.querySelector<HTMLElement>('.qNow');
+    const back = inquiry.querySelector<HTMLButtonElement>('.qBack')!;
+    const next = inquiry.querySelector<HTMLButtonElement>('.qNext')!;
+    let cur = 0;
+
+    const show = (i: number, focus = true) => {
+      cur = i;
+      steps.forEach((s, k) => (s.hidden = k !== i));
+      bars.forEach((b, k) => b.classList.toggle('on', k <= i));
+      if (now) now.textContent = String(i + 1);
+      back.hidden = i === 0;
+      inquiry.dataset.step = String(i + 1);
+      if (!focus) return;
+      // Kartenanfang sichtbar halten und den Schritt-Titel für Screenreader fokussieren (öffnet keine Tastatur)
+      const top = inquiry.getBoundingClientRect().top;
+      if (top < 0 || top > innerHeight * 0.6) inquiry.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      steps[i].querySelector<HTMLElement>('.qTitle')?.focus({ preventScroll: true });
+    };
+    // Erstes ungültiges Feld eines Schritts melden
+    const firstInvalid = (i: number) =>
+      [...steps[i].querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')].find((f) => !f.checkValidity());
+    const goNext = () => {
+      const bad = firstInvalid(cur);
+      if (bad) return bad.reportValidity();
+      show(cur + 1);
+      track(`Anfrage Schritt ${cur + 1}`);
+    };
+
+    inquiry.noValidate = true;
+    inquiry.classList.add('is-js');
+    next.addEventListener('click', goNext);
+    back.addEventListener('click', () => show(cur - 1));
+    inquiry.addEventListener('submit', (e) => {
+      // Enter in einem Feld führt zum nächsten Schritt statt direkt zum Senden
+      if (cur < steps.length - 1) {
+        e.preventDefault();
+        goNext();
+        return;
+      }
+      for (let i = 0; i < steps.length; i++) {
+        const bad = firstInvalid(i);
+        if (bad) {
+          e.preventDefault();
+          show(i);
+          bad.reportValidity();
+          return;
+        }
+      }
+      // Ernährung als eine Zeile in der Mail statt mehrfacher Felder
+      const diet = [...inquiry.querySelectorAll<HTMLInputElement>('.qDiet')];
+      let field = inquiry.querySelector<HTMLInputElement>('input[type="hidden"][name="ernaehrung"]');
+      if (!field) {
+        field = Object.assign(document.createElement('input'), { type: 'hidden', name: 'ernaehrung' });
+        inquiry.append(field);
+      }
+      field.value = diet.filter((d) => d.checked).map((d) => d.value).join(', ');
+      diet.forEach((d) => d.removeAttribute('name'));
+    });
+
+    // Gäste: Plus/Minus in Fünferschritten und Richtwert (Preis pro Person, mindestens Mindestauftragswert)
+    const people = inquiry.querySelector<HTMLInputElement>('input[name="people"]')!;
+    const est = inquiry.querySelector<HTMLElement>('.qEst');
+    const minGuests = Number(people.min) || 1;
+    const price = Number(est?.dataset.price) || 0;
+    const minOrder = Number(est?.dataset.minOrder) || 0;
+    const fmt = (n: number) => `CHF ${n.toLocaleString('de-CH')}`;
+    const updateEstimate = () => {
+      if (!est) return;
+      const n = parseInt(people.value, 10);
+      if (!price || !n || n < minGuests) {
+        est.hidden = true;
+        return;
+      }
+      const below = n * price < minOrder;
+      est.hidden = false;
+      est.querySelector('.qEstSum')!.textContent = `ab ${fmt(Math.max(n * price, minOrder))}`;
+      est.querySelector('.qEstNote')!.textContent = below
+        ? `Mindestauftragswert · exkl. Anfahrt`
+        : `${n} × ${fmt(price)} · exkl. Anfahrt`;
+    };
+    const stepBy = (d: number) => {
+      const n = parseInt(people.value, 10);
+      people.value = String(isNaN(n) ? (d > 0 ? 20 : minGuests) : Math.max(minGuests, n + d));
+      updateEstimate();
+    };
+    inquiry.querySelector('.qPlus')?.addEventListener('click', () => stepBy(5));
+    inquiry.querySelector('.qMinus')?.addEventListener('click', () => stepBy(-5));
+    people.addEventListener('input', updateEstimate);
+
+    // Kein Datum in der Vergangenheit
+    const dateField = inquiry.querySelector<HTMLInputElement>('input[type="date"]');
+    if (dateField) {
+      const t = new Date();
+      dateField.min = new Date(t.getTime() - t.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    }
+
+    show(0, false);
+    updateEstimate();
+  }
+
   const params = new URLSearchParams(location.search);
   if (params.get('anfrage') === 'gesendet') {
     track('Catering-Anfrage gesendet');
     trackPage('/anfrage-gesendet', 'Catering · Anfrage gesendet');
     const done = document.getElementById('done');
     if (done) {
+      inquiry?.classList.add('is-sent');
       done.hidden = false;
       done.scrollIntoView({ block: 'center' });
     }
@@ -1288,7 +1465,7 @@ const events = termine.events
     }
   }
 
-  /* Anfrage */
+  /* Anfrage: Einleitung links auf Rot, Formular als helle Karte in drei Schritten */
   .bookingBox {
     background: var(--accent);
     color: #fff;
@@ -1297,30 +1474,63 @@ const events = termine.events
   }
   .bookingGrid {
     display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: clamp(28px, 4vw, 48px);
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'intro form'
+      'quick form';
+    gap: 32px clamp(28px, 5vw, 64px);
+  }
+  .bookingIntro {
+    grid-area: intro;
   }
   .bookingTitle {
     font-size: clamp(46px, 6vw, 78px);
     line-height: 0.9;
     margin: 12px 0 18px;
   }
-  .bookingGrid p {
+  .bookingIntro p {
     color: var(--accent-ink);
-    max-width: 44ch;
+    max-width: 38ch;
     margin: 0;
   }
+  .bookingRating {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 22px;
+    font-size: 14px;
+    color: #fff;
+    text-decoration: none;
+  }
+  .brStars {
+    letter-spacing: 2px;
+  }
   .quick {
+    grid-area: quick;
+    align-self: end;
+    padding-top: 20px;
+    border-top: 1px solid rgb(255 255 255 / 0.25);
+  }
+  .quickLabel {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+  }
+  .quickLinks {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-top: 24px;
   }
   .quick a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    padding: 0 16px;
+    padding: 0 18px;
     border: 1.5px solid #fff;
     border-radius: 999px;
     font-size: 14px;
@@ -1337,22 +1547,437 @@ const events = termine.events
     background: transparent;
     color: #fff;
   }
-  .bookingGrid .done {
+
+  .inquiry {
+    grid-area: form;
+    align-self: start;
+    background: var(--cream);
+    color: var(--ink);
+    border-radius: 26px;
+    padding: clamp(22px, 3vw, 36px);
+    box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.45);
+  }
+  .qTop {
+    display: none;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .qProg {
+    display: flex;
+    flex: 1;
+    gap: 6px;
+  }
+  .qProg span {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: rgb(18 18 18 / 0.12);
+    transition: background-color 0.3s ease;
+  }
+  .qProg span.on {
+    background: var(--accent);
+  }
+  .qCount {
+    font-size: 12px;
     font-weight: 700;
-    color: #fff;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .qStep {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .qStep[hidden] {
+    display: none;
+  }
+  /* Ohne JavaScript stehen alle Schritte untereinander */
+  .inquiry:not(.is-js) .qStep + .qStep {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .qTitle {
+    float: left;
+    width: 100%;
+    margin: 0 0 20px;
+    padding: 0;
+    font-family: var(--font-display);
+    font-size: clamp(28px, 3vw, 36px);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    outline: none;
+  }
+  .qBody {
+    clear: both;
+    display: grid;
+    gap: 18px;
+  }
+  .qGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .qField,
+  .qLabel {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .qLabel {
+    display: block;
+  }
+  .qOpt {
+    margin-left: 4px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--muted);
+  }
+  .inquiry input:not([type='checkbox']):not([type='radio']),
+  .inquiry textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 52px;
+    padding: 0 16px;
+    border: 1px solid rgb(18 18 18 / 0.18);
+    border-radius: 14px;
+    background: #fffdf9;
+    color: var(--ink);
+    font: 400 16px/1.4 var(--font-body);
+    letter-spacing: 0;
+    text-transform: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .inquiry textarea {
+    min-height: 100px;
+    padding: 13px 16px;
+    resize: vertical;
+  }
+  .inquiry input:focus,
+  .inquiry textarea:focus {
+    outline: none;
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgb(18 18 18 / 0.1);
+  }
+  .inquiry ::placeholder {
+    color: #9b9389;
+  }
+  /* Safari auf dem iPhone gibt dem Datumsfeld sonst eine feste Mindestbreite */
+  .inquiry input[type='date'] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    line-height: 50px;
+  }
+  .inquiry input[type='date']::-webkit-date-and-time-value {
+    text-align: left;
+  }
+  .inquiry input[type='number'] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  .inquiry input[type='number']::-webkit-inner-spin-button,
+  .inquiry input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .qStepper {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) 56px;
+    border: 1px solid rgb(18 18 18 / 0.18);
+    border-radius: 14px;
+    background: #fffdf9;
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .qStepper:focus-within {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgb(18 18 18 / 0.1);
+  }
+  .inquiry .qStepper input[type='number'] {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .qStepper button {
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-size: 24px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  @media (hover: hover) {
+    .qStepper button:hover {
+      background: rgb(18 18 18 / 0.06);
+    }
+    .qChip:hover span {
+      border-color: var(--ink);
+    }
+  }
+  .qStepper button:active {
+    background: rgb(18 18 18 / 0.1);
+  }
+  .qEst {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    gap: 4px 16px;
+    padding: 16px 18px;
+    border-radius: 16px;
+    background: var(--panel);
+  }
+  .qEst[hidden] {
+    display: none;
+  }
+  .qEstLabel {
+    grid-column: 1 / -1;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .qEstSum {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .qEstNote {
+    font-size: 13px;
+    color: var(--muted);
+    text-align: right;
+  }
+  .qGroup {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+  }
+  .qChips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .qChip {
+    position: relative;
+  }
+  .qChip input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .qChip span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 0 16px;
+    border: 1.5px solid rgb(18 18 18 / 0.2);
+    border-radius: 999px;
+    background: #fffdf9;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .qChip input:checked + span {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--cream);
+  }
+  .qChip input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .qCheck {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .qCheck input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 1px 0 0;
+    accent-color: var(--ink);
+  }
+  .qCheck a,
+  .qHint a {
+    color: inherit;
+    text-decoration: underline;
+  }
+  .qNav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 26px;
+  }
+  .qBack,
+  .qNext {
+    display: none;
+  }
+  .qBack {
+    margin-right: auto;
+    padding: 12px 4px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: 700 15px var(--font-body);
+    cursor: pointer;
+  }
+  .qBack:hover {
+    color: var(--ink);
+  }
+  .qArrow {
+    display: inline-flex;
+  }
+  .qArrow :global(svg) {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .qSend {
+    width: 100%;
+  }
+  .inquiry.is-js .qTop {
+    display: flex;
+  }
+  .inquiry.is-js .qBack:not([hidden]) {
+    display: inline-flex;
+  }
+  .inquiry.is-js .qNext {
+    display: inline-flex;
+    min-width: 150px;
+  }
+  .inquiry.is-js .qSend {
+    display: none;
+    width: auto;
+    min-width: 190px;
+  }
+  .inquiry.is-js[data-step='3'] .qNext {
+    display: none;
+  }
+  .inquiry.is-js[data-step='3'] .qSend {
+    display: inline-flex;
+  }
+  .qHint {
+    margin: 18px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .qDone {
+    padding: 36px 8px;
+    text-align: center;
+  }
+  .qDoneIcon {
+    display: inline-grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 16px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--cream);
+    font-size: 24px;
+  }
+  .qDone h3 {
+    font-size: 34px;
+    margin-bottom: 8px;
+  }
+  .qDone p {
+    margin: 0;
+    color: var(--muted);
+  }
+  .inquiry.is-sent > :not(.qDone) {
+    display: none !important;
+  }
+  @keyframes qIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .inquiry.is-js .qStep:not([hidden]) {
+    animation: qIn 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .inquiry.is-js .qStep:not([hidden]) {
+      animation: none;
+    }
   }
   @media (max-width: 920px) {
     .bookingGrid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      grid-template-areas: 'intro' 'form' 'quick';
     }
   }
   @media (max-width: 620px) {
+    .bookingBox {
+      border-radius: 24px;
+      padding: 26px 12px 12px;
+    }
+    .bookingIntro,
+    .quick {
+      margin: 0 8px;
+    }
+    .quick {
+      margin-bottom: 14px;
+    }
+    .inquiry {
+      border-radius: 18px;
+      padding: 20px 16px;
+    }
+    .qGrid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .qEst {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .qEstNote {
+      text-align: left;
+    }
+    .qNav .btn {
+      flex: 1;
+    }
     .quick .quickMain {
       flex-basis: 100%;
       justify-content: center;
-    }
-    .bookingBox {
-      border-radius: 24px;
     }
   }
   /* Zutaten: ruhiges Raster. Ein Produkt wird beim Darüberfahren (Computer) oder Antippen (Handy) grösser. */
