@@ -1701,12 +1701,13 @@ const events = termine.events
   .inquiry ::placeholder {
     color: #9b9389;
   }
-  /* Safari auf dem iPhone gibt dem Datumsfeld sonst eine feste Mindestbreite */
+  /* Datumsfeld: «appearance: none» gegen die feste Mindestbreite auf dem iPhone.
+     Flex statt block, damit Safari am Mac das Datum senkrecht mittig setzt (wie sein eigenes Standard-Layout). */
   .inquiry input[type='date'] {
     -webkit-appearance: none;
     appearance: none;
-    display: block;
-    line-height: 50px;
+    display: flex;
+    align-items: center;
   }
   .inquiry input[type='date']::-webkit-date-and-time-value {
     text-align: left;
