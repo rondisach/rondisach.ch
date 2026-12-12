@@ -1,4 +1,5 @@
 // Low-Poly-Garten zur goldenen Stunde: Himmel, Wiese, Bäume, Berge, Lichterketten, Tische und Gäste.
+import logoSvg from '../../assets/brand/logo-wordmark.svg?raw';
 import {
   BackSide,
   AdditiveBlending,
@@ -878,6 +879,20 @@ function labelTexture(w: number, h: number, draw: (ctx: CanvasRenderingContext2D
 
 const DISPLAY_FONT = '"Bricolage Grotesque Variable", "Arial Black", sans-serif';
 
+// Das echte, handgezeichnete rondisach-Logo als Form (aus src/assets/brand/logo-wordmark.svg),
+// direkt auf die Textur gezeichnet – so steht auf dem Stand dasselbe Logo wie auf der Website.
+const [, , LOGO_W, LOGO_H] = (logoSvg.match(/viewBox="([^"]+)"/)?.[1] ?? '0 0 432 157').split(' ').map(Number);
+const LOGO_PATH = new Path2D(logoSvg.match(/ d="([^"]+)"/)?.[1] ?? '');
+function drawLogo(ctx: CanvasRenderingContext2D, cx: number, cy: number, height: number, color: string) {
+  const s = height / LOGO_H;
+  ctx.save();
+  ctx.translate(cx - (LOGO_W * s) / 2, cy - height / 2);
+  ctx.scale(s, s);
+  ctx.fillStyle = color;
+  ctx.fill(LOGO_PATH, 'evenodd');
+  ctx.restore();
+}
+
 /** Grosser Stand mit Markise, Schild «rondisach», Zutaten und Gasflasche. Der Ofen wird separat daraufgestellt. */
 export function buildStand() {
   const g = new Group();
@@ -896,10 +911,9 @@ export function buildStand() {
     ctx.fillStyle = '#f3eee4';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `800 190px ${DISPLAY_FONT}`;
-    ctx.fillText('rondisach', 800, 150);
+    drawLogo(ctx, 800, 138, 220, '#f3eee4');
     ctx.font = `700 54px ${DISPLAY_FONT}`;
-    ctx.fillText('P I Z Z A   C A T E R I N G', 800, 290);
+    ctx.fillText('P I Z Z A   C A T E R I N G', 800, 300);
   });
   const front = new Mesh(new BoxGeometry(W, 0.84, 0.04), [
     flat(0xb83c2e), flat(0xb83c2e), flat(0xb83c2e), flat(0xb83c2e),
@@ -951,8 +965,7 @@ export function buildStand() {
     ctx.fillStyle = '#f3eee4';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `800 230px ${DISPLAY_FONT}`;
-    ctx.fillText('rondisach', 700, 170);
+    drawLogo(ctx, 700, 180, 270, '#f3eee4');
   });
   // Massives Brett, deutlich über der höchsten Stelle der Markise, mit zwei Haltern
   const signY = backH + 0.5;
