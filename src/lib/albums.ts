@@ -4,6 +4,8 @@ export interface Album {
   date?: string;
   guests?: number;
   description?: string;
+  /** Kurze Zahlen zum Anlass, z. B. { value: '2', label: 'Öfen' } */
+  facts?: { value: string; label: string }[];
   quote?: string;
   quoteBy?: string;
   photos: { image: string; alt?: string }[];

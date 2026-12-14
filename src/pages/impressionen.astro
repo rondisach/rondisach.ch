@@ -9,6 +9,8 @@ import rezensionen from '../data/rezensionen.json';
 const prepared = albums.map((album) => ({
   ...album,
   month: formatMonth(album.date),
+  // Zahlen zum Anlass: Gäste automatisch zuerst, dann die Zahlen aus dem CMS
+  stats: [...(album.guests ? [{ value: String(album.guests), label: 'Gäste' }] : []), ...(album.facts ?? [])].filter((f) => f.value && f.label),
   photos: album.photos
     .map((p) => ({ ...p, src: upload(p.image) }))
     .filter((p) => p.src)
@@ -57,17 +59,17 @@ const pad = (n: number) => String(n).padStart(2, '0');
     {
       prepared.length > 0 ? (
         <>
-          <h1 class="statement">Kein Anlass ist wie der andere. Was immer gleich bleibt: frischer Teig, ein heisser Ofen und Pizza, bis alle satt sind.</h1>
-          <p class="facts">
-            <span>{prepared.length} {prepared.length === 1 ? 'Anlass' : 'Anlässe'}</span>
-            <span>{photoCount} Bilder</span>
-            {rezensionen.count > 0 && <span>{rezensionen.rating.toFixed(1).replace('.', ',')} auf Google · {rezensionen.count} Bewertungen</span>}
-          </p>
+          <h1 class="statement">Jedes Fest ist anders. Die Pizza bleibt gleich gut.</h1>
+          <ul class="metaRow">
+            <li>{prepared.length} {prepared.length === 1 ? 'Anlass' : 'Anlässe'}</li>
+            <li>{photoCount} Bilder</li>
+            {rezensionen.count > 0 && <li>{rezensionen.rating.toFixed(1).replace('.', ',')} auf Google · {rezensionen.count} Bewertungen</li>}
+          </ul>
         </>
       ) : (
         <>
           <h1 class="title">so war's bei euch.</h1>
-          <p class="lead">Hier zeigen wir bald Bilder von unseren Anlässen – vom Aufbau über den ersten Teig bis zur letzten Pizza. Wir sind gerade dabei, die schönsten Momente zusammenzustellen. Schaut also bald wieder vorbei!</p>
+          <p class="intro">Bald zeigen wir hier Bilder von unseren Anlässen. Schaut wieder vorbei!</p>
         </>
       )
     }
@@ -82,10 +84,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
             <section class:list={['album', { flip: n % 2 === 1 }]} id={album.slug} aria-labelledby={`${album.slug}-title`}>
               <header class="albumHead">
                 <span class="refNo" aria-hidden="true">{pad(n + 1)}</span>
-                <h2 id={`${album.slug}-title`}>
-                  {album.title}
-                  {album.guests ? <span class="guests"> – {album.guests} Gäste</span> : null}
-                </h2>
+                <h2 id={`${album.slug}-title`}>{album.title}</h2>
                 {album.month && <p class="meta">{album.month}</p>}
               </header>
               <div class="refMain">
@@ -95,6 +94,16 @@ const pad = (n: number) => String(n).padStart(2, '0');
                   </div>
                 )}
                 <div class="refText">
+                  {album.stats.length > 0 && (
+                    <dl class="stats">
+                      {album.stats.map((f) => (
+                        <div>
+                          <dt>{f.label}</dt>
+                          <dd>{f.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
                   {album.description && <p class="story">{album.description}</p>}
                   {album.quote && (
                     <blockquote class="refQuote">
@@ -102,7 +111,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
                       {album.quoteBy && <cite>{album.quoteBy}</cite>}
                     </blockquote>
                   )}
-                  <p class="count">{album.photos.length} Bilder</p>
                 </div>
               </div>
               {rest.length > 0 && (
@@ -165,31 +173,16 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .pageHead {
     padding-block: clamp(48px, 8vw, 104px) clamp(40px, 6vw, 72px);
   }
-  .pageHead .lead {
-    margin-top: 20px;
-  }
   /* Grosser Satz statt Einleitung */
   .statement {
-    max-width: 21em;
+    max-width: 16em;
+    text-wrap: balance;
     margin: 18px 0 0;
     font-family: var(--font-display);
     font-size: clamp(30px, 4.3vw, 58px);
     font-weight: 700;
     line-height: 1.05;
     letter-spacing: -0.02em;
-  }
-  .facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 28px;
-    margin: clamp(24px, 3vw, 36px) 0 0;
-    padding-top: 18px;
-    border-top: 1px solid var(--line);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--muted);
   }
 
   .albums {
@@ -234,9 +227,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
     line-height: 1;
     margin: 0;
   }
-  .guests {
-    color: var(--muted);
-  }
   .meta {
     margin: 0;
     font-size: 12px;
@@ -245,9 +235,44 @@ const pad = (n: number) => String(n).padStart(2, '0');
     text-transform: uppercase;
     color: var(--muted);
   }
+  /* Zahlen zum Anlass: gross, mit feiner Linie darüber – wie die Fakten auf der Startseite */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+    gap: 0 20px;
+    margin: 0 0 clamp(20px, 2.6vw, 28px);
+  }
+  /* Zahl oben, Beschriftung darunter – alle Zahlen auf einer Höhe, auch bei zweizeiliger Beschriftung */
+  .stats div {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    align-content: start;
+    gap: 6px;
+    padding-top: 14px;
+    border-top: 2px solid var(--ink);
+  }
+  .stats dd {
+    grid-row: 1;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(36px, 4vw, 52px);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+  }
+  .stats dt {
+    grid-row: 2;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
   .story {
     margin: 0;
-    max-width: 34em;
+    max-width: 32em;
+    font-size: clamp(17px, 1.5vw, 19px);
+    line-height: 1.5;
   }
   .refQuote {
     margin: 24px 0 0;
@@ -266,11 +291,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
     margin-top: 8px;
     font-size: 13px;
     font-style: normal;
-    color: var(--muted);
-  }
-  .count {
-    margin: 24px 0 0;
-    font-size: 13px;
     color: var(--muted);
   }
 

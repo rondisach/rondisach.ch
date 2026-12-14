@@ -1,7 +1,7 @@
 ---
 title: "Im Garten"
 guests: 25
-description: "Ein Sommerabend im Garten mit 25 Gästen: Wir haben vor Ort Teig ausgezogen, belegt und gebacken, während die Sonne hinter den Bergen unterging. Dazu gab es Apéro, Salate vom Buffet und zum Dessert Lemon Posset."
+description: "Pizza frisch vom Ofen, während die Sonne hinter den Bergen unterging. Dazu Apéro, Salate vom Buffet und Lemon Posset zum Dessert."
 photos:
   - image: "/src/assets/uploads/event-edited-01.webp"
     alt: "Pizza Catering beim Backen im Garten am Abend"

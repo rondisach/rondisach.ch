@@ -7,7 +7,7 @@
       "metaDescription": "Pizza Catering für Firmenanlässe, Teamevents und Sommerfeste in Luzern und der Zentralschweiz: neapolitanische Pizza frisch vor Ort, ab {preis} pro Person.",
       "kicker": "firmenanlässe · luzern & zentralschweiz",
       "heading": "pizza catering für firmenanlässe.",
-      "lead": "Sommerfest, Teamevent, Jubiläum oder Kundenanlass: Wir bringen unsere Öfen mit und backen neapolitanische Pizza frisch vor Ort – so viel euer Team mag. Ihr kümmert euch um eure Gäste, wir uns um die Pizza.",
+      "lead": "Wir bringen die Öfen mit und backen frisch vor Ort. Ihr kümmert euch um eure Gäste – wir uns um die Pizza.",
       "image": "",
       "imageAlt": "",
       "reasonsTitle": "darum pizza.",
@@ -31,7 +31,20 @@
       ],
       "occasionsTitle": "passt zu eurem anlass.",
       "occasions": ["Sommerfest", "Teamevent", "Firmenjubiläum", "Kunden- und Partneranlass", "Eröffnung", "Tag der offenen Tür", "Feierabend-Apéro", "Weihnachtsessen"],
-      "occasionsNote": "Als Pizza-Buffet zum Selbstbedienen oder als Stand, an dem eure Gäste bestellen – so wie bei uns am Weihnachtsmarkt im Bellpark. Die Öfen stehen draussen, das Buffet darf auch drinnen sein. So klappt's das ganze Jahr.",
+      "formats": [
+        {
+          "title": "als buffet.",
+          "text": "Wir backen laufend, eure Gäste bedienen sich selbst."
+        },
+        {
+          "title": "als stand.",
+          "text": "Eure Gäste bestellen direkt am Ofen – wie bei uns am Weihnachtsmarkt im Bellpark."
+        },
+        {
+          "title": "das ganze jahr.",
+          "text": "Die Öfen stehen draussen, das Buffet darf auch drinnen sein."
+        }
+      ],
       "reviews": ["Lino B.", "Jan G.", "Tim K."],
       "faq": [
         {
@@ -44,7 +57,7 @@
         },
         {
           "question": "Gibt es auch Apéro, Salat oder Dessert?",
-          "answer": "Unser Fokus liegt auf Pizza à discrétion. Apéro, Salat oder Dessert besprechen wir gerne auf Anfrage – je nach Anlass und Kapazität."
+          "answer": "Unser Fokus ist Pizza à discrétion. Apéro, Salat oder Dessert besprechen wir gern auf Anfrage – je nach Anlass und Verfügbarkeit."
         },
         {
           "question": "Wie früh sollten wir buchen?",
@@ -60,7 +73,7 @@
       "metaDescription": "Pizza Catering für Geburtstage, Gartenpartys und Familienfeste in Luzern und der Zentralschweiz: Pizza à discrétion frisch aus dem Ofen, ab {preis} pro Person.",
       "kicker": "private feste · luzern & zentralschweiz",
       "heading": "pizza catering für private feste.",
-      "lead": "Geburtstag, Gartenparty, Familienfest oder Jubiläum: Wir backen bei euch vor Ort, ihr feiert mit euren Gästen. Es kommt laufend frische Pizza aus dem Ofen – bis alle satt sind.",
+      "lead": "Ihr feiert mit euren Gästen, wir stehen am Ofen. Frische Pizza, bis alle satt sind.",
       "image": "",
       "imageAlt": "",
       "reasonsTitle": "darum pizza.",
@@ -84,7 +97,16 @@
       ],
       "occasionsTitle": "passt zu eurem fest.",
       "occasions": ["Geburtstag", "Gartenparty", "Familienfest", "Jubiläum", "Polterabend", "Hauseinweihung", "Quartierfest", "Vereinsanlass"],
-      "occasionsNote": "Die Öfen stehen draussen, das Buffet darf auch drinnen sein – so wie an einer Geburtstagsparty mit 25 Gästen im November. Bilder davon findet ihr bei den Impressionen.",
+      "formats": [
+        {
+          "title": "als buffet.",
+          "text": "Wir backen laufend, eure Gäste bedienen sich selbst."
+        },
+        {
+          "title": "auch im winter.",
+          "text": "Die Öfen stehen draussen, das Buffet darf auch drinnen sein – wie an einer Geburtstagsparty mit 25 Gästen im November."
+        }
+      ],
       "reviews": ["Nayara E.", "Ursula R.", "Giulia R."],
       "faq": [
         {

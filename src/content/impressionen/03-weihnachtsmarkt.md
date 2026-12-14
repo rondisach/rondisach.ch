@@ -1,7 +1,14 @@
 ---
 title: "Weihnachtsmarkt im Bellpark"
 date: "2026-12-05"
-description: "Vier Tage mit eigenem Stand am Weihnachtsmarkt im Bellpark Kriens: zwei Öfen auf über 480 °C, sieben Pizzen auf der Karte und Pera e Gorgonzola als Weihnachts-Special. Am Abend stand man unter den Lichterketten Schlange."
+description: "Eigener Stand im Bellpark Kriens, mit Pera e Gorgonzola als Weihnachts-Special. Am Abend stand man unter den Lichterketten Schlange."
+facts:
+  - value: "4"
+    label: "Tage"
+  - value: "2"
+    label: "Öfen"
+  - value: "7"
+    label: "Sorten"
 photos:
   - image: "/src/assets/uploads/weihnachtsmarkt-team-abend.webp"
     alt: "Das rondisach Team zu dritt im Stand unter dem PIZZA-Schild am Abend"

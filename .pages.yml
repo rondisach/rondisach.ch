@@ -51,7 +51,7 @@ content:
     path: src/data/preise.json
     format: json
     fields:
-      - { name: lead, label: Einleitung, type: text }
+      - { name: highlights, label: Kurze Punkte unter dem Titel, type: string, list: true, description: "2–4 Stichworte statt Einleitungstext, z. B. «so viel ihr mögt»" }
       - name: packages
         label: Pakete
         type: object
@@ -129,7 +129,15 @@ content:
       - { name: title, label: Titel, type: string, required: true }
       - { name: date, label: Datum, type: date }
       - { name: guests, label: Anzahl Gäste, type: number }
-      - { name: description, label: Geschichte zum Anlass (2–3 Sätze), type: text }
+      - { name: description, label: Kurzer Text zum Anlass (1–2 Sätze), type: text }
+      - name: facts
+        label: Zahlen zum Anlass (optional)
+        type: object
+        list: true
+        description: "z. B. «2» + «Öfen». Die Anzahl Gäste wird automatisch gezeigt."
+        fields:
+          - { name: value, label: Zahl, type: string }
+          - { name: label, label: Wofür, type: string }
       - { name: quote, label: Zitat von Gastgeber/in (ohne Anführungszeichen), type: text }
       - { name: quoteBy, label: Zitat von (z. B. «Sandra, Gastgeberin»), type: string }
       - name: photos
@@ -146,7 +154,7 @@ content:
     path: src/data/produkte.json
     format: json
     fields:
-      - { name: lead, label: Titel über den Zutaten, type: text, description: "Ein kurzer Satz, z. B. «Gute Pizza braucht nicht viel – aber das Richtige.»" }
+      - { name: lead, label: Titel über den Zutaten, type: text, description: "Kurz, klein geschrieben, mit Punkt – wie die anderen Titel, z. B. «nicht viel. aber das richtige.»" }
       - name: items
         label: Produkte
         type: object
@@ -174,7 +182,7 @@ content:
           - { name: metaDescription, label: Beschreibung bei Google, type: text, description: "Etwa 150 Zeichen. {preis} wird automatisch durch den aktuellen Preis ersetzt." }
           - { name: kicker, label: Kleine Zeile über dem Titel, type: string }
           - { name: heading, label: Titel, type: string }
-          - { name: lead, label: Einleitung, type: text }
+          - { name: lead, label: Einstieg unter dem Titel, type: text, description: "1–2 kurze Sätze, wird gross gezeigt." }
           - { name: image, label: Bild, type: image }
           - { name: imageAlt, label: Bildbeschreibung, type: string }
           - { name: reasonsTitle, label: Titel Gründe, type: string }
@@ -187,7 +195,13 @@ content:
               - { name: text, label: Text, type: text, description: "{preis} wird automatisch durch den aktuellen Preis ersetzt." }
           - { name: occasionsTitle, label: Titel Anlässe, type: string }
           - { name: occasions, label: Anlässe, type: string, list: true }
-          - { name: occasionsNote, label: Text unter den Anlässen, type: text }
+          - name: formats
+            label: So geht's (kurze Punkte unter den Anlässen)
+            type: object
+            list: true
+            fields:
+              - { name: title, label: Titel, type: string, description: "klein geschrieben, mit Punkt, z. B. «als buffet.»" }
+              - { name: text, label: Text (ein Satz), type: text }
           - { name: reviews, label: Rezensionen (Namen genau wie unter «Rezensionen»), type: string, list: true }
           - name: faq
             label: Fragen

@@ -63,12 +63,12 @@ const serviceLd = {
   <header class="wrap pageHead">
     <div class="kicker">{seite.kicker}</div>
     <h1 class="title">{seite.heading}</h1>
-    <p class="lead">{fill(seite.lead)}</p>
-    <p class="facts">
-      {preis && <span>ab {chf(preis)} / Person</span>}
-      <span>ab {preise.minGuests} Personen</span>
-      {rezensionen.count > 0 && <span>{rating} auf Google · {rezensionen.count} Bewertungen</span>}
-    </p>
+    <p class="intro">{fill(seite.lead)}</p>
+    <ul class="metaRow">
+      {preis && <li>ab {chf(preis)} / Person</li>}
+      <li>ab {preise.minGuests} Personen</li>
+      {rezensionen.count > 0 && <li>{rating} auf Google · {rezensionen.count} Bewertungen</li>}
+    </ul>
     <div class="actions heroActions">
       <a class="btn" href="/#anfrage" data-umami-event={`Anlass-Seite: anfragen (${seite.slug})`}>pizza anfragen</a>
       <a class="btn btn--outline" href="/#preise">unser angebot</a>
@@ -85,8 +85,10 @@ const serviceLd = {
 
   <section class="section">
     <div class="wrap">
-      <div class="kicker">warum</div>
-      <h2 class="title">{seite.reasonsTitle}</h2>
+      <header class="secHead">
+        <div class="kicker">warum</div>
+        <h2 class="title">{seite.reasonsTitle}</h2>
+      </header>
       <ul class="reasons">
         {
           seite.reasons.map((r) => (
@@ -105,7 +107,18 @@ const serviceLd = {
       <div class="kicker">anlässe</div>
       <h2 class="title">{seite.occasionsTitle}</h2>
       <ul class="chips">{seite.occasions.map((o) => <li>{o}</li>)}</ul>
-      <p class="lead darkLead">{fill(seite.occasionsNote)}</p>
+      {
+        seite.formats.length > 0 && (
+          <ul class="formats">
+            {seite.formats.map((f) => (
+              <li>
+                <h3>{f.title}</h3>
+                <p>{fill(f.text)}</p>
+              </li>
+            ))}
+          </ul>
+        )
+      }
       <a class="btn btn--light" href="/impressionen.html">impressionen ansehen →</a>
     </div>
   </section>
@@ -147,11 +160,14 @@ const serviceLd = {
     reviews.length > 0 && (
       <section class="section reviews">
         <div class="wrap">
-          <div class="kicker">rezensionen</div>
-          <h2 class="title">das sagen unsere gäste.</h2>
-          <p class="lead">
-            {rating} von 5 Sternen bei {rezensionen.count} Bewertungen auf Google.
-          </p>
+          <header class="secHead">
+            <div class="kicker">rezensionen</div>
+            <h2 class="title">das sagen unsere gäste.</h2>
+            <ul class="metaRow">
+              <li>{rating} von 5 Sternen auf Google</li>
+              <li>{rezensionen.count} Bewertungen</li>
+            </ul>
+          </header>
           <ul class="reviewGrid">
             {reviews.map((r) => (
               <li class="review">
@@ -175,16 +191,18 @@ const serviceLd = {
     faqItems.length > 0 && (
       <section class="section">
         <div class="wrap">
-          <div class="split splitEnd">
-            <div>
-              <div class="kicker">fragen</div>
-              <h2 class="title">gut zu wissen.</h2>
-            </div>
-            <p class="lead">
-              Weitere Antworten findet ihr <a class="textLink" href="/#fragen">auf der Startseite</a> – oder ihr schreibt uns einfach.
-            </p>
-          </div>
+          <header class="secHead">
+            <div class="kicker">fragen</div>
+            <h2 class="title">gut zu wissen.</h2>
+          </header>
           <Faq items={faqItems} />
+          <div class="askMore">
+            <p>noch mehr fragen?</p>
+            <div>
+              <a class="btn btn--outline" href="/#fragen">alle antworten</a>
+              <a class="btn" href={`https://wa.me/${kontakt.whatsapp}`} target="_blank" rel="noopener" data-umami-event="WhatsApp geklickt">WhatsApp</a>
+            </div>
+          </div>
         </div>
       </section>
     )
@@ -228,22 +246,6 @@ const serviceLd = {
     hyphens: auto;
     overflow-wrap: break-word;
   }
-  .pageHead .lead {
-    margin-top: 22px;
-  }
-  .facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 28px;
-    margin: clamp(22px, 3vw, 32px) 0 0;
-    padding-top: 18px;
-    border-top: 1px solid var(--line);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
   .actions {
     display: flex;
     flex-wrap: wrap;
@@ -262,7 +264,7 @@ const serviceLd = {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 18px;
-    margin: clamp(28px, 4vw, 48px) 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
@@ -306,8 +308,26 @@ const serviceLd = {
     border-radius: 999px;
     font-weight: 700;
   }
-  .darkLead {
-    margin: 28px 0 30px;
+  /* So geht's: kurze Punkte mit feiner Linie, statt eines Textabschnitts */
+  .formats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0 clamp(20px, 3vw, 36px);
+    margin: clamp(36px, 5vw, 56px) 0 clamp(28px, 4vw, 40px);
+    padding: 0;
+    list-style: none;
+  }
+  .formats li {
+    padding: 18px 0 20px;
+    border-top: 1px solid rgb(243 238 228 / 0.3);
+  }
+  .formats h3 {
+    font-size: clamp(22px, 2.2vw, 28px);
+    line-height: 1.05;
+    margin-bottom: 8px;
+  }
+  .formats p {
+    margin: 0;
     color: #cbc3b7;
   }
 
@@ -343,14 +363,11 @@ const serviceLd = {
   .reviews {
     background: var(--panel);
   }
-  .reviews .lead {
-    margin-top: 16px;
-  }
   .reviewGrid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 18px;
-    margin: clamp(28px, 4vw, 44px) 0 28px;
+    margin: 0 0 28px;
     padding: 0;
     list-style: none;
   }
@@ -371,11 +388,6 @@ const serviceLd = {
   }
   .stars {
     letter-spacing: 0.1em;
-  }
-
-  .splitEnd {
-    align-items: end;
-    margin-bottom: clamp(24px, 3vw, 36px);
   }
 
   .cta {
