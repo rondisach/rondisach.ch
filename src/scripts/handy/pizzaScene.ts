@@ -193,6 +193,11 @@ export function createPizzaScene(canvas: HTMLCanvasElement, srcs: string[], onCh
   let index = 0;
   let swap = 0; // 0..1..0: Pizza kippt kurz weg und kommt mit der neuen Sorte zurück
   let swapping = false;
+  // Bis das Bild der ersten Pizza geladen ist, wird nichts gezeichnet (sonst wäre kurz der braune Boden ohne Belag
+  // zu sehen). «born» ist der Zeitpunkt des ersten gezeichneten Bildes mit Pizza: Ab dann kommt sie von oben herein.
+  let loaded = false;
+  let born = 0;
+  let firstDrawn: (() => void) | null = null;
   const show = async (i: number) => {
     const { tex, geo } = await prepare(i);
     surface.geometry = geo;
@@ -200,11 +205,16 @@ export function createPizzaScene(canvas: HTMLCanvasElement, srcs: string[], onCh
     top.needsUpdate = true;
     surface.visible = true;
     index = i;
+    loaded = true;
     onChange?.(i);
     // Die nächste schon vorbereiten
     if (srcs.length > 1) prepare((i + 1) % srcs.length);
   };
-  show(0);
+  // Erfüllt nach dem ersten gezeichneten Bild mit Pizza; schlägt fehl, wenn ihr Bild nicht geladen werden kann.
+  const ready = new Promise<void>((resolve, reject) => {
+    firstDrawn = resolve;
+    show(0).catch(reject);
+  });
 
   const next = () => {
     if (swapping || srcs.length < 2) return;
@@ -258,7 +268,6 @@ export function createPizzaScene(canvas: HTMLCanvasElement, srcs: string[], onCh
   addEventListener('pointercancel', () => (dragging = false));
 
   let scroll = 0;
-  const born = performance.now();
   let raf = 0;
   let last = performance.now();
   let running = false;
@@ -283,6 +292,8 @@ export function createPizzaScene(canvas: HTMLCanvasElement, srcs: string[], onCh
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+    if (!loaded) return;
+    if (!born) born = now;
     const t = now / 1000;
     // Schwung klingt aus, bis wieder die ruhige Grunddrehung erreicht ist
     if (!dragging) {
@@ -298,9 +309,15 @@ export function createPizzaScene(canvas: HTMLCanvasElement, srcs: string[], onCh
     tilt.scale.setScalar((0.9 + enter * 0.1) * (1 - swap * 0.12));
     (shadow.material as MeshBasicMaterial).opacity = enter * (1 - swap * 0.4);
     renderer.render(scene, camera);
+    if (firstDrawn) {
+      firstDrawn();
+      firstDrawn = null;
+    }
   };
 
   return {
+    /** Erfüllt nach dem ersten gezeichneten Bild mit Pizza; schlägt fehl, wenn ihr Bild nicht geladen werden kann. */
+    ready,
     /** 0 = Einstieg ganz sichtbar, 1 = weggescrollt */
     setScroll(v: number) {
       scroll = clamp(v);

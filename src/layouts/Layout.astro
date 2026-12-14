@@ -9,6 +9,10 @@ import analytics from '../data/analytics.json';
 import preise from '../data/preise.json';
 import anlaesse from '../data/anlaesse.json';
 import { BUSINESS_ID, MAPS_URL, SITE, areaServed } from '../lib/seo';
+// Die zwei Schriften (nur der lateinische Teil, reicht für Deutsch) gleich zu Beginn laden.
+// Sonst erscheinen Titel und Text beim Öffnen kurz in einer Ersatzschrift und springen dann um.
+import schriftTitel from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
+import schriftText from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -100,6 +104,8 @@ const jsonLd = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    <link rel="preload" href={schriftTitel} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={schriftText} as="font" type="font/woff2" crossorigin />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f3eee4" />
     <link rel="canonical" href={canonical.href} />
@@ -199,9 +205,11 @@ const jsonLd = {
         <span>eifach e rondi sach.</span>
       </div>
     </footer>
-    <a class="mobileCta btn" href="/#anfrage">anfragen</a>
+    {/* Die schwebenden Knöpfe starten versteckt («away») und erscheinen erst, wenn klar ist, dass sie nichts verdecken.
+        Sonst sind sie auf dem Handy beim Öffnen kurz da und verschwinden gleich wieder. */}
+    <a class="mobileCta btn away" href="/#anfrage">anfragen</a>
     <a
-      class="waFloat"
+      class="waFloat away"
       href={`https://wa.me/${kontakt.whatsapp}?text=${encodeURIComponent('Hoi rondisach! ')}`}
       target="_blank"
       rel="noopener"

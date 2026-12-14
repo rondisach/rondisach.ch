@@ -1,6 +1,27 @@
 @import '@fontsource-variable/bricolage-grotesque';
 @import '@fontsource-variable/inter';
 
+/* Die lateinischen Zeichen (alles, was auf der Seite vorkommt) nochmals, aber mit «font-display: fallback» statt «swap»:
+   Beim Öffnen wartet der Text ganz kurz (höchstens 0,1 s) auf die richtige Schrift, statt zuerst in einer Ersatzschrift
+   zu erscheinen und dann umzuspringen. Die später definierte Regel gilt; es sind dieselben Dateien wie oben
+   (werden also nur einmal geladen und im Layout schon vorab angefordert). */
+@font-face {
+  font-family: 'Bricolage Grotesque Variable';
+  font-style: normal;
+  font-display: fallback;
+  font-weight: 200 800;
+  src: url(../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: fallback;
+  font-weight: 100 900;
+  src: url(../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   --cream: #f3eee4;
   --panel: #e9e1d5;
