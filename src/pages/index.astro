@@ -36,10 +36,11 @@ const pillars = [
   { title: 'von hand gemacht.', text: 'Den Teig setzen wir selbst an und lassen ihn 48 Stunden reifen. Jede Pizza ziehen wir von Hand aus.' },
   { title: 'ohne schnickschnack.', text: 'Ehrliches Essen, frisch gemacht – mit viel Freude an dem, was wir tun.' },
 ];
-// Kurze Fakten unter dem Pizza-Titel (Anzahl kommt aus dem CMS)
+// Kurze Fakten unter dem Pizza-Titel. Auf der Website stehen nur einige Favoriten,
+// im Catering gibt es mehr Sorten – darum hier bewusst keine Anzahl.
 const pizzaTags = new Set(pizzen.pizzas.flatMap((p) => ('tags' in p && p.tags) || []));
 const pizzaFacts = [
-  `${pizzen.pizzas.length} Sorten zur Wahl`,
+  'viele Sorten zur Wahl',
   pizzaTags.has('vegan') ? 'vegi & vegan' : pizzaTags.has('vegi') ? 'auch vegi' : null,
   'glutenfrei auf Anfrage',
   'Wunschpizza möglich',
