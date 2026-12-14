@@ -61,7 +61,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
         <>
           <h1 class="statement">Jedes Fest ist anders. Die Pizza bleibt gleich gut.</h1>
           <ul class="metaRow">
-            <li>{prepared.length} {prepared.length === 1 ? 'Anlass' : 'Anlässe'}</li>
+            {/* Hier stehen nur einige Anlässe als Album – darum keine Anzahl */}
+            <li>Auswahl unserer Anlässe</li>
             <li>{photoCount} Bilder</li>
             {rezensionen.count > 0 && <li>{rezensionen.rating.toFixed(1).replace('.', ',')} auf Google · {rezensionen.count} Bewertungen</li>}
           </ul>
