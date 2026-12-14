@@ -46,5 +46,26 @@
       "alt": "Pizza Salsiccia mit roten Zwiebeln und Ricotta"
     }
   ],
-  "weitere": "Prosciutto · Prosciutto Funghi · Rucola, Speck & Mascarpone"
+  "weitere": "Margherita con Burrata · Diavola · Prosciutto · Rustica",
+  "saison": {
+    "active": true,
+    "title": "Winter-Specials",
+    "label": "nur im winter",
+    "pizzas": [
+      {
+        "name": "Funghi e Tartufo",
+        "ingredients": "Pizza bianca · Fior di Latte · gemischte Pilze · Trüffelcrème · Pecorino · Petersilie",
+        "tags": [
+          "vegi"
+        ]
+      },
+      {
+        "name": "Zucca e Ricotta",
+        "ingredients": "Kürbiscrème · Fior di Latte · Ricotta · Salbei · Pecorino",
+        "tags": [
+          "vegi"
+        ]
+      }
+    ]
+  }
 }

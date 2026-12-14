@@ -15,10 +15,14 @@ interface Props {
   pizzas: Pizza[];
   /** Weitere Sorten ohne Bild (aus pizzen.json), im letzten Feld der Karte */
   weitere?: string;
+  /** Saison-Specials (z. B. Winter), hervorgehoben vor «Noch mehr Sorten» */
+  saison?: { active?: boolean; title?: string; label?: string; pizzas?: { name: string; ingredients: string; tags?: string[] }[] };
 }
-const { pizzas, weitere } = Astro.props;
+const { pizzas, weitere, saison } = Astro.props;
+const special = saison?.active && saison.pizzas?.length ? saison : null;
 const list = pizzas.filter((p) => p.src);
 const no = (i: number) => String(i + 1).padStart(2, '0');
+const wishNo = list.length + (special ? 1 : 0);
 const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favorit: 'favorit', scharf: 'scharf' };
 ---
 
@@ -41,9 +45,31 @@ const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favori
         </li>
       ))
     }
+    {
+      special && (
+        <li class="season">
+          <div class="seasonHead">
+            <span class="no">{no(list.length)}</span>
+            <span class="name">{special.title}</span>
+            {special.label && <span class="seasonLabel">❄ {special.label}</span>}
+          </div>
+          <ul>
+            {special.pizzas!.map((p) => (
+              <li>
+                <span class="sName">
+                  {p.name}
+                  {p.tags?.map((t) => <span class={`tag tag--${t}`}>{TAG_LABEL[t] ?? t}</span>)}
+                </span>
+                <span class="ingr">{p.ingredients}</span>
+              </li>
+            ))}
+          </ul>
+        </li>
+      )
+    }
     <li>
       <a class="item item--wish" href="#anfrage">
-        <span class="no">{no(list.length)}</span>
+        <span class="no">{no(wishNo)}</span>
         <span class="body">
           <span class="name">Noch mehr Sorten</span>
           <span class="ingr">
@@ -89,15 +115,30 @@ const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favori
         </article>
       ))
     }
+    {
+      special && (
+        <article class="slide slide--season">
+          <span class="no">{no(list.length)}</span>
+          {special.label && <span class="seasonLabel">❄ {special.label}</span>}
+          <h3>{special.title}</h3>
+          {special.pizzas!.map((p) => (
+            <div class="sItem">
+              <strong>{p.name}</strong>
+              <p>{p.ingredients}</p>
+            </div>
+          ))}
+        </article>
+      )
+    }
     <a class="slide slide--wish" href="#anfrage">
-      <span class="no">{no(list.length)}</span>
+      <span class="no">{no(wishNo)}</span>
       <h3>Noch mehr Sorten</h3>
       <p>Das ist nur eine Auswahl.{weitere && <> Dazu z. B. {weitere}.</>} Oder sagt uns eure Wunschpizza – wir stellen die Sorten mit euch zusammen.</p>
       <span class="btn">anfragen →</span>
     </a>
   </div>
   <div class="dots" aria-hidden="true">
-    {[...list, null].map((_, i) => <span class:list={{ on: i === 0 }} />)}
+    {[...list, ...(special ? [null] : []), null].map((_, i) => <span class:list={{ on: i === 0 }} />)}
   </div>
 </div>
 
@@ -199,6 +240,58 @@ const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favori
   }
   .item--wish .name {
     color: var(--accent);
+  }
+  /* Saison-Specials: hervorgehoben, aber ohne grosses Bild */
+  .season {
+    margin: 10px 0;
+    padding: 18px 18px 14px;
+    border-radius: var(--radius);
+    background: #dfe8ee;
+    color: #13324a;
+  }
+  .seasonHead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+  }
+  .season .no {
+    color: #3f6f93;
+    padding-top: 0;
+  }
+  .seasonLabel {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #13324a;
+    color: #fff;
+  }
+  .season ul {
+    display: grid;
+    gap: 12px;
+    margin: 14px 0 0;
+    padding: 0 0 0 42px;
+    list-style: none;
+  }
+  .season li {
+    display: grid;
+    gap: 2px;
+  }
+  .sName {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .season .ingr {
+    color: #3d5568;
   }
   .tag {
     font-family: var(--font-body);
@@ -343,6 +436,29 @@ const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favori
       margin: 0;
       font-size: 15px;
       color: var(--ink-2);
+    }
+    .slide--season {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      background: #dfe8ee;
+      color: #13324a;
+    }
+    .slide--season .seasonLabel {
+      align-self: flex-start;
+      margin-top: 6px;
+    }
+    .slide--season .sItem {
+      margin-top: 10px;
+    }
+    .slide--season .sItem strong {
+      font-family: var(--font-display);
+      font-size: 22px;
+      letter-spacing: -0.03em;
+    }
+    .slide--season .sItem p {
+      color: #3d5568;
     }
     .slide--wish {
       display: flex;

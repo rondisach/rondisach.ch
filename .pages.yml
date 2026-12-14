@@ -99,6 +99,26 @@ content:
             options:
               values: [vegi, vegan, favorit, scharf]
       - { name: weitere, label: Weitere Sorten (ohne Bild), type: string, description: "Steht im letzten Feld der Karte unter «noch mehr sorten», mit · trennen. Leer lassen = nur der Hinweis auf die Wunschpizza" }
+      - name: saison
+        label: Saison-Specials (hervorgehoben)
+        type: object
+        fields:
+          - { name: active, label: Anzeigen, type: boolean, description: "Ausschalten, wenn die Saison vorbei ist" }
+          - { name: title, label: Titel, type: string, description: "z. B. «Winter-Specials»" }
+          - { name: label, label: Kleines Schild, type: string, description: "z. B. «nur im winter»" }
+          - name: pizzas
+            label: Sorten
+            type: object
+            list: true
+            fields:
+              - { name: name, label: Name, type: string }
+              - { name: ingredients, label: Zutaten, type: string, description: "mit · trennen" }
+              - name: tags
+                label: Kennzeichnung
+                type: select
+                list: true
+                options:
+                  values: [vegi, vegan, favorit, scharf]
 
   - name: instagram
     label: Instagram-Posts
