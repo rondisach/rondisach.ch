@@ -13,8 +13,10 @@ interface Pizza {
 }
 interface Props {
   pizzas: Pizza[];
+  /** Weitere Sorten ohne Bild (aus pizzen.json), im letzten Feld der Karte */
+  weitere?: string;
 }
-const { pizzas } = Astro.props;
+const { pizzas, weitere } = Astro.props;
 const list = pizzas.filter((p) => p.src);
 const no = (i: number) => String(i + 1).padStart(2, '0');
 const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favorit: 'favorit', scharf: 'scharf' };
@@ -43,8 +45,10 @@ const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favori
       <a class="item item--wish" href="#anfrage">
         <span class="no">{no(list.length)}</span>
         <span class="body">
-          <span class="name">Eure Wunschpizza?</span>
-          <span class="ingr">Sagt uns, worauf ihr Lust habt – wir stellen die Auswahl für euren Anlass zusammen. →</span>
+          <span class="name">Noch mehr Sorten</span>
+          <span class="ingr">
+            Das ist nur eine Auswahl.{weitere && <> Dazu z. B. {weitere}.</>} Oder sagt uns eure Wunschpizza – wir stellen die Sorten für euren Anlass mit euch zusammen. →
+          </span>
         </span>
       </a>
     </li>
@@ -87,8 +91,8 @@ const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favori
     }
     <a class="slide slide--wish" href="#anfrage">
       <span class="no">{no(list.length)}</span>
-      <h3>Eure Wunschpizza?</h3>
-      <p>Sagt uns, worauf ihr Lust habt – wir stellen die Auswahl für euren Anlass zusammen.</p>
+      <h3>Noch mehr Sorten</h3>
+      <p>Das ist nur eine Auswahl.{weitere && <> Dazu z. B. {weitere}.</>} Oder sagt uns eure Wunschpizza – wir stellen die Sorten mit euch zusammen.</p>
       <span class="btn">anfragen →</span>
     </a>
   </div>

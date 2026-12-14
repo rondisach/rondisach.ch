@@ -61,8 +61,8 @@ content:
           - { name: description, label: Beschreibung, type: text }
           - { name: price, label: Preis ab (CHF pro Person), type: number, description: "Leer lassen = auf Anfrage" }
           - { name: highlight, label: Dunkel hervorheben, type: boolean }
-          - { name: badge, label: Sticker beim Preis, type: string, description: "Kurz und ehrlich, z. B. «fixpreis – dazu kommt nur die anfahrt». Leer lassen = kein Sticker" }
-          - { name: badgeNote, label: Zusatz unter dem Sticker, type: string, description: "Klein, z. B. was nur auf Wunsch dazukommt. Leer lassen = nichts" }
+          - { name: badge, label: Sticker beim Preis, type: string, description: "Runder Sticker oben rechts. Vor dem Gedankenstrich gross, danach klein, z. B. «fixpreis – nur anfahrt extra». Leer lassen = kein Sticker" }
+          - { name: badgeNote, label: Hinweis unter dem Preis, type: string, description: "Klein, z. B. was nur auf Wunsch dazukommt. Leer lassen = nichts" }
           - { name: features, label: Punkte, type: string, list: true }
       - { name: included, label: Im Preis drin, type: string, list: true, description: "Liste unter den Paketen" }
       - { name: extras, label: Kommt dazu (nicht im Preis), type: string, list: true, description: "Rechte Spalte neben «im Preis drin»" }
@@ -98,6 +98,7 @@ content:
             list: true
             options:
               values: [vegi, vegan, favorit, scharf]
+      - { name: weitere, label: Weitere Sorten (ohne Bild), type: string, description: "Steht im letzten Feld der Karte unter «noch mehr sorten», mit · trennen. Leer lassen = nur der Hinweis auf die Wunschpizza" }
 
   - name: instagram
     label: Instagram-Posts

@@ -40,7 +40,7 @@ const pillars = [
 // im Catering gibt es mehr Sorten – darum hier bewusst keine Anzahl.
 const pizzaTags = new Set(pizzen.pizzas.flatMap((p) => ('tags' in p && p.tags) || []));
 const pizzaFacts = [
-  'viele Sorten zur Wahl',
+  'hier eine Auswahl – es gibt mehr',
   pizzaTags.has('vegan') ? 'vegi & vegan' : pizzaTags.has('vegi') ? 'auch vegi' : null,
   'glutenfrei auf Anfrage',
   'Wunschpizza möglich',
@@ -206,7 +206,7 @@ const events = termine.events
         <h2 class="title">was kommt auf<br />euren teller?</h2>
         <ul class="metaRow">{pizzaFacts.map((f) => <li>{f}</li>)}</ul>
       </header>
-      <PizzaMenu pizzas={pizzas} />
+      <PizzaMenu pizzas={pizzas} weitere={pizzen.weitere} />
     </div>
   </section>
 
@@ -244,7 +244,14 @@ const events = termine.events
 
       <div class="packages swipeRow" aria-label="Unser Angebot, seitlich wischen">
         {preise.packages.map((pk) => (
-          <article class:list={['package', { 'package--dark': pk.highlight }]}>
+          <article class:list={['package', { 'package--dark': pk.highlight, 'package--badge': pk.badge }]}>
+            {pk.badge && (
+              // Runder Sticker oben rechts: vor dem Gedankenstrich gross, danach klein
+              <div class="sticker" aria-label={pk.badge}>
+                <strong>{pk.badge.split(/\s+[–-]\s+/)[0]}</strong>
+                {pk.badge.split(/\s+[–-]\s+/)[1] && <span>{pk.badge.split(/\s+[–-]\s+/).slice(1).join(' – ')}</span>}
+              </div>
+            )}
             <h3>{pk.name}</h3>
             <p class="pkDesc">{pk.description}</p>
             {typeof pk.price === 'number' ? (
@@ -252,15 +259,7 @@ const events = termine.events
             ) : (
               <div class="price price--request">auf Anfrage</div>
             )}
-            {pk.badge && (
-              <div class="pkBadge">
-                <span class="sticker">
-                  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                  {pk.badge}
-                </span>
-                {pk.badgeNote && <small>{pk.badgeNote}</small>}
-              </div>
-            )}
+            {pk.badgeNote && <p class="pkNote">{pk.badgeNote}</p>}
             <ul class="ticks">{pk.features.map((f) => <li>{f}</li>)}</ul>
           </article>
         ))}
@@ -1087,37 +1086,75 @@ const events = termine.events
     line-height: 1;
     margin-bottom: 24px;
   }
-  /* Sticker beim Preis: beantwortet die Frage «kommt da noch etwas dazu?» */
-  .pkBadge {
-    display: grid;
-    justify-items: start;
-    gap: 8px;
-    margin: -8px 0 24px;
+  /* Runder Sticker oben rechts: beantwortet die Frage «kommt da noch etwas dazu?» */
+  .package {
+    position: relative;
+  }
+  .package--badge h3,
+  .package--badge .pkDesc {
+    padding-right: 118px;
   }
   .sticker {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 16px 9px 12px;
-    border: 2px solid currentColor;
-    border-radius: 999px;
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 112px;
+    height: 112px;
+    display: grid;
+    place-content: center;
+    gap: 3px;
+    padding: 12px;
+    border: 2px dashed rgb(255 255 255 / 0.55);
+    border-radius: 50%;
+    outline: 4px solid var(--accent);
+    outline-offset: -1px;
     background: var(--accent);
     color: #fff;
-    font-size: 14px;
+    text-align: center;
+    line-height: 1.1;
+    transform: rotate(10deg);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+  }
+  .sticker strong {
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .sticker span {
+    font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.02em;
-    transform: rotate(-2deg);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
-  .package--dark .sticker {
-    border-color: var(--cream);
-  }
-  .pkBadge small {
+  .pkNote {
+    margin: -12px 0 22px;
     font-size: 13px;
     color: var(--muted);
   }
-  .package--dark .pkBadge small {
+  .package--dark .pkNote {
     color: #cbc3b7;
+  }
+  @media (max-width: 620px) {
+    .sticker {
+      top: 12px;
+      right: 12px;
+      width: 92px;
+      height: 92px;
+      padding: 8px;
+    }
+    .sticker strong {
+      font-size: 17px;
+    }
+    .sticker span {
+      font-size: 9.5px;
+    }
+    .package--badge h3 {
+      padding-right: 92px;
+    }
+    .package--badge .pkDesc {
+      padding-right: 0;
+    }
   }
   .price--request {
     font-size: clamp(32px, 4vw, 44px);
