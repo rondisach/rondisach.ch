@@ -26,8 +26,11 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
     <div class="veil" aria-hidden="true"></div>
     <div class="wrap heroGrid">
       <div class="heroText">
-        <div class="kicker">pizza catering · luzern &amp; zentralschweiz</div>
-        <h1>eifach<br />e rondi sach.</h1>
+        {/* Die Zeile darüber gehört zur Hauptüberschrift: So steht «Pizza Catering Luzern» in der h1, die Google stark gewichtet. Aussehen wie bisher. */}
+        <h1>
+          <span class="kicker">pizza catering · luzern &amp; zentralschweiz</span>
+          <span class="slogan">eifach<br />e rondi sach.</span>
+        </h1>
         <p class="heroLead">Das könnte euer nächster Anlass sein: handgemachte Pizza, direkt vor euren Gästen gebacken.</p>
         <div class="heroActions">
           <a class="btn" href="#anfrage">pizza anfragen</a>
@@ -184,10 +187,19 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
     align-items: center;
   }
   h1 {
+    margin: 0 0 26px;
+  }
+  h1 .kicker {
+    display: block;
+    font-family: var(--font-body);
+    line-height: normal;
+  }
+  .slogan {
+    display: block;
+    margin-top: 16px;
     font-size: clamp(56px, 9vw, 124px);
     line-height: 0.84;
     letter-spacing: -0.07em;
-    margin: 16px 0 26px;
   }
   .heroLead {
     font-size: clamp(18px, 2vw, 23px);
@@ -471,7 +483,7 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
     .hero[data-mode='3d'] {
       height: 256vh;
     }
-    .hero[data-mode='3d'] h1 {
+    .hero[data-mode='3d'] .slogan {
       font-size: clamp(48px, 13vw, 84px);
     }
     .hero[data-mode='3d'] .heroLead {
@@ -487,7 +499,10 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
       padding-block: 24px 8px;
     }
     h1 {
-      margin: 12px 0 18px;
+      margin: 0 0 18px;
+    }
+    .slogan {
+      margin-top: 12px;
     }
     .heroLead {
       font-size: 17px;

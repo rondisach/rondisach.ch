@@ -28,8 +28,9 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
       if (window.WebGLRenderingContext && matchMedia('(max-width: 760px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) hp.classList.add('live');
     })();
   </script>
+  {/* Auf der Seite gibt es nur eine h1 (im 3D-Einstieg); hier dieselbe Optik ohne zweite h1 */}
   <div class="kicker">pizza catering · luzern</div>
-  <h1>eifach e <span class="red">rondi</span> sach.</h1>
+  <p class="hpTitle">eifach e <span class="red">rondi</span> sach.</p>
 
   <div class="stage">
     <canvas class="cv" aria-hidden="true"></canvas>
@@ -159,7 +160,9 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
       text-transform: uppercase;
       color: var(--muted);
     }
-    h1 {
+    .hpTitle {
+      font-family: var(--font-display);
+      font-weight: 800;
       margin: 8px 0 0;
       font-size: clamp(46px, 14vw, 76px);
       line-height: 0.9;
