@@ -138,7 +138,8 @@ function shadowTexture() {
 
 export function createPizzaScene(canvas: HTMLCanvasElement, srcs: string[], onChange?: (i: number) => void) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  // Bis zur dreifachen Pixeldichte (aktuelle iPhones), sonst wird die Pizza hochgerechnet und wirkt weich
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 3));
   renderer.outputColorSpace = SRGBColorSpace;
   const scene = new Scene();
   const camera = new PerspectiveCamera(30, 1, 0.1, 50);

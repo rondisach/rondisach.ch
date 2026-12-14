@@ -10,7 +10,8 @@ import rezensionen from '../data/rezensionen.json';
 import { upload } from '../lib/images';
 
 const sorten = pizzen.pizzas.map((p) => ({ name: p.name, img: upload(p.image) })).filter((s) => s.img);
-const bilder = await Promise.all(sorten.map((s) => getImage({ src: s.img!, width: 768, format: 'webp' })));
+// 1200 px: So gross wird die Pizza auf dem Handy wirklich gezeichnet (volle Breite, dreifache Pixeldichte) – sonst wirkt sie unscharf.
+const bilder = await Promise.all(sorten.map((s) => getImage({ src: s.img!, width: 1200, format: 'webp' })));
 const srcs = bilder.map((b) => b.src);
 const erste = sorten[0];
 const ersteBild = bilder[0];
