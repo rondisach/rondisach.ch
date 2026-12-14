@@ -252,6 +252,15 @@ const events = termine.events
             ) : (
               <div class="price price--request">auf Anfrage</div>
             )}
+            {pk.badge && (
+              <div class="pkBadge">
+                <span class="sticker">
+                  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                  {pk.badge}
+                </span>
+                {pk.badgeNote && <small>{pk.badgeNote}</small>}
+              </div>
+            )}
             <ul class="ticks">{pk.features.map((f) => <li>{f}</li>)}</ul>
           </article>
         ))}
@@ -1077,6 +1086,38 @@ const events = termine.events
     letter-spacing: -0.06em;
     line-height: 1;
     margin-bottom: 24px;
+  }
+  /* Sticker beim Preis: beantwortet die Frage «kommt da noch etwas dazu?» */
+  .pkBadge {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+    margin: -8px 0 24px;
+  }
+  .sticker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px 9px 12px;
+    border: 2px solid currentColor;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    transform: rotate(-2deg);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  }
+  .package--dark .sticker {
+    border-color: var(--cream);
+  }
+  .pkBadge small {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .package--dark .pkBadge small {
+    color: #cbc3b7;
   }
   .price--request {
     font-size: clamp(32px, 4vw, 44px);

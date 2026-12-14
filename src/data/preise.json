@@ -9,6 +9,8 @@
       "name": "pizza à discrétion.",
       "description": "Wir bringen die Öfen mit und backen laufend frisch. Eure Gäste bedienen sich am Buffet.",
       "price": 28,
+      "badge": "fixpreis – dazu kommt nur die anfahrt",
+      "badgeNote": "Geschirr und längerer Service nur, wenn ihr das wollt.",
       "highlight": true,
       "features": [
         "Ab 15 Personen · Mindestauftragswert CHF 600",
@@ -21,6 +23,8 @@
       "name": "rundum.",
       "description": "Apéro, Salat oder Dessert dazu? Sagt uns, was ihr euch vorstellt – wir schauen, was für euren Anlass drinliegt.",
       "price": null,
+      "badge": "",
+      "badgeNote": "",
       "highlight": false,
       "features": [
         "Apéro, Beilagen oder Dessert",
