@@ -393,7 +393,24 @@ const events = termine.events
             <legend class="qTitle" tabindex="-1">wann &amp; wo?</legend>
             <div class="qBody">
               <div class="qGrid">
-                <label class="qField"><span>Datum</span><input name="date" type="date" required /></label>
+                <!-- Datum: eigener Kalender; ohne JavaScript bleibt das normale Datumsfeld -->
+                <div class="qField qDate">
+                  <label for="q-date">Datum</label>
+                  <input id="q-date" name="date" type="date" required />
+                  <button type="button" class="qDateBtn" id="q-date-btn" aria-haspopup="dialog" aria-expanded="false" hidden>
+                    <span class="qDateVal">Datum wählen</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>
+                  </button>
+                  <div class="qCal" role="dialog" aria-label="Datum wählen" hidden>
+                    <div class="qCalHead">
+                      <button type="button" class="qCalNav" data-d="-1" aria-label="Vorheriger Monat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+                      <strong class="qCalMonth" aria-live="polite"></strong>
+                      <button type="button" class="qCalNav" data-d="1" aria-label="Nächster Monat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+                    </div>
+                    <div class="qCalWeek" aria-hidden="true"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
+                    <div class="qCalDays"></div>
+                  </div>
+                </div>
                 <label class="qField"><span>Ort</span><input name="place" placeholder="z. B. Kriens" required /></label>
               </div>
               <div class="qField">
@@ -579,6 +596,126 @@ const events = termine.events
     const err = inquiry.querySelector<HTMLElement>('.qError');
     let cur = 0;
 
+    // Kalender fürs Datum: Das echte Datumsfeld bleibt (für Formular und Prüfung), wird aber durch einen Knopf mit Kalender ersetzt.
+    const dateField = inquiry.querySelector<HTMLInputElement>('#q-date')!;
+    const dateBtn = inquiry.querySelector<HTMLButtonElement>('.qDateBtn')!;
+    const dateVal = dateBtn.querySelector<HTMLElement>('.qDateVal')!;
+    const cal = inquiry.querySelector<HTMLElement>('.qCal')!;
+    const calMonth = cal.querySelector<HTMLElement>('.qCalMonth')!;
+    const calDays = cal.querySelector<HTMLElement>('.qCalDays')!;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const isoOf = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const dateOf = (iso: string) => {
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    };
+    const heuteIso = isoOf(new Date());
+    dateField.min = heuteIso; // kein Datum in der Vergangenheit
+    let view = new Date(); // angezeigter Monat
+    let focusIso = heuteIso; // Tag, der mit den Pfeiltasten angesteuert wird
+    view.setDate(1);
+
+    const renderCal = () => {
+      const y = view.getFullYear();
+      const m = view.getMonth();
+      calMonth.textContent = view.toLocaleDateString('de-CH', { month: 'long', year: 'numeric' });
+      cal.querySelector<HTMLButtonElement>('.qCalNav[data-d="-1"]')!.disabled = isoOf(view) <= heuteIso.slice(0, 8) + '01';
+      const offset = (new Date(y, m, 1).getDay() + 6) % 7; // Woche beginnt am Montag
+      const count = new Date(y, m + 1, 0).getDate();
+      const html: string[] = [];
+      for (let i = 0; i < offset; i++) html.push('<span></span>');
+      for (let d = 1; d <= count; d++) {
+        const day = new Date(y, m, d);
+        const iso = isoOf(day);
+        const cls = ['qDay', iso === heuteIso && 'is-today', iso === dateField.value && 'is-on', day.getDay() % 6 === 0 && 'is-we'].filter(Boolean).join(' ');
+        const label = day.toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        html.push(
+          `<button type="button" class="${cls}" data-iso="${iso}" aria-label="${label}"${iso === dateField.value ? ' aria-pressed="true"' : ''}${iso < heuteIso ? ' disabled' : ''} tabindex="${iso === focusIso ? 0 : -1}">${d}</button>`,
+        );
+      }
+      calDays.innerHTML = html.join('');
+    };
+    const showValue = () => {
+      dateBtn.classList.toggle('has-value', !!dateField.value);
+      dateVal.textContent = dateField.value
+        ? dateOf(dateField.value).toLocaleDateString('de-CH', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })
+        : 'Datum wählen';
+    };
+    const focusDay = () => calDays.querySelector<HTMLButtonElement>(`[data-iso="${focusIso}"]`)?.focus();
+    const openCal = () => {
+      focusIso = dateField.value || heuteIso;
+      view = dateOf(focusIso);
+      view.setDate(1);
+      renderCal();
+      cal.hidden = false;
+      dateBtn.setAttribute('aria-expanded', 'true');
+      focusDay();
+      // Ragt der Kalender unten aus dem Fenster, sanft so weit scrollen, dass er ganz sichtbar ist
+      const r = cal.getBoundingClientRect();
+      if (r.bottom > innerHeight - 12) scrollBy({ top: r.bottom - innerHeight + 24, behavior: 'smooth' });
+    };
+    const closeCal = (refocus = true) => {
+      if (cal.hidden) return;
+      cal.hidden = true;
+      dateBtn.setAttribute('aria-expanded', 'false');
+      if (refocus) dateBtn.focus();
+    };
+    const moveFocus = (iso: string) => {
+      if (iso < heuteIso) iso = heuteIso;
+      focusIso = iso;
+      const d = dateOf(iso);
+      if (d.getMonth() !== view.getMonth() || d.getFullYear() !== view.getFullYear()) {
+        view = new Date(d.getFullYear(), d.getMonth(), 1);
+      }
+      renderCal();
+      focusDay();
+    };
+
+    dateField.tabIndex = -1;
+    dateField.setAttribute('aria-hidden', 'true');
+    inquiry.querySelector<HTMLLabelElement>('label[for="q-date"]')!.htmlFor = 'q-date-btn';
+    dateBtn.hidden = false;
+    inquiry.querySelector('.qDate')!.classList.add('is-js');
+    showValue();
+    dateBtn.addEventListener('click', () => (cal.hidden ? openCal() : closeCal()));
+    cal.querySelectorAll<HTMLButtonElement>('.qCalNav').forEach((b) =>
+      b.addEventListener('click', () => {
+        view = new Date(view.getFullYear(), view.getMonth() + Number(b.dataset.d), 1);
+        const last = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+        focusIso = isoOf(new Date(view.getFullYear(), view.getMonth(), Math.min(dateOf(focusIso).getDate(), last)));
+        if (focusIso < heuteIso) focusIso = heuteIso;
+        renderCal();
+      }),
+    );
+    calDays.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.qDay');
+      if (!b || b.disabled) return;
+      dateField.value = b.dataset.iso!;
+      dateField.dispatchEvent(new Event('input', { bubbles: true }));
+      dateField.dispatchEvent(new Event('change', { bubbles: true }));
+      showValue();
+      closeCal();
+    });
+    cal.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        return closeCal();
+      }
+      const steps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.qDay');
+      if (!b) return;
+      const d = dateOf(b.dataset.iso!);
+      if (e.key in steps) d.setDate(d.getDate() + steps[e.key]);
+      else if (e.key === 'PageUp' || e.key === 'PageDown') d.setMonth(d.getMonth() + (e.key === 'PageUp' ? -1 : 1));
+      else return;
+      e.preventDefault();
+      moveFocus(isoOf(d));
+    });
+    // Klick oder Tippen ausserhalb schliesst den Kalender
+    document.addEventListener('pointerdown', (e) => {
+      if (!cal.hidden && !(e.target as HTMLElement).closest('.qDate')) closeCal(false);
+    });
+
     const show = (i: number, focus = true) => {
       cur = i;
       steps.forEach((s, k) => (s.hidden = k !== i));
@@ -605,6 +742,7 @@ const events = termine.events
     };
     const complain = (f: HTMLInputElement | HTMLTextAreaElement) => {
       if (err) err.hidden = false;
+      if (f === dateField) return openCal(); // statt der Browser-Meldung gleich den Kalender öffnen
       f.focus();
       f.reportValidity();
     };
@@ -740,13 +878,6 @@ const events = termine.events
     inquiry.querySelector('.qPlus')?.addEventListener('click', () => stepBy(5));
     inquiry.querySelector('.qMinus')?.addEventListener('click', () => stepBy(-5));
     people.addEventListener('input', updateEstimate);
-
-    // Kein Datum in der Vergangenheit
-    const dateField = inquiry.querySelector<HTMLInputElement>('input[type="date"]');
-    if (dateField) {
-      const t = new Date();
-      dateField.min = new Date(t.getTime() - t.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-    }
 
     show(0, false);
     updateEstimate();
@@ -1886,6 +2017,193 @@ const events = termine.events
   }
   .inquiry input[type='date']::-webkit-date-and-time-value {
     text-align: left;
+  }
+  /* Kalender fürs Datum (nur mit JavaScript; sonst bleibt das normale Datumsfeld) */
+  .qDate {
+    position: relative;
+  }
+  .inquiry .qDate.is-js input {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    min-height: 0;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .qDateBtn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-height: 52px;
+    padding: 0 14px 0 16px;
+    border: 1px solid rgb(18 18 18 / 0.18);
+    border-radius: 14px;
+    background: #fffdf9;
+    color: #9b9389;
+    font: 400 16px/1.4 var(--font-body);
+    letter-spacing: 0;
+    text-transform: none;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .qDateBtn[hidden] {
+    display: none;
+  }
+  .qDateBtn.has-value {
+    color: var(--ink);
+  }
+  .qDateVal {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .qDateBtn svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+  .qDateBtn:focus-visible,
+  .qDateBtn[aria-expanded='true'] {
+    outline: none;
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgb(18 18 18 / 0.1);
+  }
+  .qDate:has(input[aria-invalid='true']) .qDateBtn {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgb(184 60 46 / 0.16);
+  }
+  .qCal {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 30;
+    width: 316px;
+    padding: 16px 14px 14px;
+    border: 1px solid rgb(18 18 18 / 0.1);
+    border-radius: 22px;
+    background: #fffdf9;
+    box-shadow: 0 24px 48px -20px rgb(0 0 0 / 0.35), 0 2px 6px rgb(0 0 0 / 0.06);
+    letter-spacing: 0;
+    text-transform: none;
+    animation: qCalIn 0.16s ease-out;
+  }
+  .qCal[hidden] {
+    display: none;
+  }
+  @keyframes qCalIn {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  .qCalHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .qCalMonth {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    text-transform: lowercase;
+    color: var(--ink);
+  }
+  .qCalNav {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--panel);
+    color: var(--ink);
+    cursor: pointer;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+  }
+  .qCalNav svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .qCalNav:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+  .qCalWeek,
+  .qCalDays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+  .qCalWeek span {
+    padding: 6px 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--muted);
+  }
+  .qCalDays :global(.qDay) {
+    aspect-ratio: 1;
+    width: 100%;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    font: 500 15px/1 var(--font-body);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+  }
+  .qCalDays :global(.qDay.is-we) {
+    color: var(--accent);
+  }
+  .qCalDays :global(.qDay.is-today) {
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+  .qCalDays :global(.qDay:disabled) {
+    color: rgb(18 18 18 / 0.22);
+    cursor: default;
+  }
+  .qCalDays :global(.qDay:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .qCalDays :global(.qDay.is-on) {
+    background: var(--ink);
+    color: var(--cream);
+    font-weight: 700;
+  }
+  @media (hover: hover) {
+    .qCalNav:not(:disabled):hover {
+      background: var(--soft);
+    }
+    .qCalDays :global(.qDay:not(:disabled):not(.is-on):hover) {
+      background: var(--panel);
+    }
+  }
+  @media (max-width: 760px) {
+    .qCal {
+      width: 100%;
+    }
   }
   .inquiry input[type='number'] {
     -moz-appearance: textfield;
