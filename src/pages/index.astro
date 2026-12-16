@@ -23,7 +23,7 @@ const preisAb = preise.packages.find((p) => typeof p.price === 'number')?.price;
 const facts = [
   { value: '100 %', label: 'Handarbeit' },
   { value: '48 h', label: 'Teigruhe' },
-  { value: '500 °C', label: 'Ofentemperatur' },
+  { value: '500 °C', label: 'Ofentemperatur', short: 'Ofen' },
   { value: '~90 Sek.', label: 'Backzeit' },
 ];
 const steps = [
@@ -95,7 +95,7 @@ const events = termine.events
   <Hero />
 
   <div class="wrap factbar" aria-label="Unsere wichtigsten Fakten">
-    {facts.map((f) => <div class="fact"><strong>{f.value}</strong><span>{f.label}</span></div>)}
+    {facts.map((f) => <div class="fact"><strong>{f.value}</strong><span class="fLong">{f.label}</span>{'short' in f && <span class="fShort">{f.short}</span>}</div>)}
   </div>
 
   {
@@ -151,7 +151,7 @@ const events = termine.events
   <section class="section" id="wir">
     <div class="wrap split">
       <div class="sticky">
-        <div class="kicker">01 · über uns</div>
+        <div class="kicker"><span class="kNo">01</span>über uns</div>
         <h2 class="title">zwei jungs.<br />eine gemeinsame leidenschaft.</h2>
       </div>
       <div>
@@ -172,7 +172,7 @@ const events = termine.events
   <section class="section process" id="ablauf">
     <div class="wrap">
       <header class="secHead processHead">
-        <div class="kicker">02 · so läuft's</div>
+        <div class="kicker"><span class="kNo">02</span>so läuft's</div>
         <h2 class="title">ihr feiert.<br />wir machen pizza.</h2>
       </header>
       <ol class="steps">
@@ -204,7 +204,7 @@ const events = termine.events
   <section class="section" id="pizzen">
     <div class="wrap">
       <header class="secHead">
-        <div class="kicker">03 · unsere pizzen</div>
+        <div class="kicker"><span class="kNo">03</span>unsere pizzen</div>
         <h2 class="title">was kommt auf<br />euren teller?</h2>
         <ul class="metaRow">{pizzaFacts.map((f) => <li>{f}</li>)}</ul>
       </header>
@@ -216,10 +216,10 @@ const events = termine.events
   <section class="section produkte" id="zutaten">
     <div class="wrap">
       <header class="secHead ingHead">
-        <div class="kicker">04 · zutaten</div>
+        <div class="kicker"><span class="kNo">04</span>zutaten</div>
         <h2 class="title">{produkte.lead.split(/(?<=\.)\s+/).map((part, i) => <>{i > 0 && <br />}{part}</>)}</h2>
       </header>
-      <ul class="ingGrid swipeRow" aria-label="Unsere Zutaten">
+      <ul class="ingGrid" aria-label="Unsere Zutaten">
         {products.map((it) => (
           <li class="ing">
             <div class="ingImg">
@@ -231,7 +231,10 @@ const events = termine.events
           </li>
         ))}
       </ul>
-      <div class="swipeDots" aria-hidden="true"></div>
+      {/* Handy: Text zum angetippten Produkt (das Skript füllt ihn, ohne Skript steht der erste) */}
+      {products.length > 0 && (
+        <p class="ingInfo" aria-live="polite"><strong>{products[0].name}</strong> {products[0].text}</p>
+      )}
     </div>
   </section>
 
@@ -239,12 +242,12 @@ const events = termine.events
   <section class="section" id="preise">
     <div class="wrap">
       <header class="secHead">
-        <div class="kicker">05 · unser angebot</div>
+        <div class="kicker"><span class="kNo">05</span>unser angebot</div>
         <h2 class="title">pizza für<br />euren anlass.</h2>
         {preise.highlights.length > 0 && <ul class="metaRow">{preise.highlights.map((h) => <li>{h}</li>)}</ul>}
       </header>
 
-      <div class="packages swipeRow" aria-label="Unser Angebot, seitlich wischen">
+      <div class="packages" aria-label="Unser Angebot">
         {preise.packages.map((pk) => (
           <article class:list={['package', { 'package--dark': pk.highlight, 'package--badge': pk.badge }]}>
             {pk.badge && (
@@ -266,7 +269,6 @@ const events = termine.events
           </article>
         ))}
       </div>
-      <div class="swipeDots" aria-hidden="true"></div>
 
       <div class="incl">
         <div>
@@ -292,7 +294,7 @@ const events = termine.events
   <!-- 06 Rezensionen: zentriert -->
   <section class="section reviews" id="stimmen">
     <div class="wrap reviewsIn">
-      <div class="kicker">06 · rezensionen</div>
+      <div class="kicker"><span class="kNo">06</span>rezensionen</div>
       <h2 class="title">das sagen unsere gäste.</h2>
       <div class="ratingCard">
         <div class="ratingScore">{rezensionen.rating.toFixed(1).replace('.', ',')}</div>
@@ -328,7 +330,7 @@ const events = termine.events
   <section class="section insta" id="instagram">
     <div class="wrap split instaSplit">
       <div class="instaText">
-        <div class="kicker">07 · instagram</div>
+        <div class="kicker"><span class="kNo">07</span>instagram</div>
         <h2 class="title">frisch aus<br />dem ofen.</h2>
         <ul class="metaRow">
           <li>neue Pizzen</li>
@@ -351,7 +353,7 @@ const events = termine.events
   <section class="section" id="fragen">
     <div class="wrap">
       <header class="secHead">
-        <div class="kicker">08 · fragen</div>
+        <div class="kicker"><span class="kNo">08</span>fragen</div>
         <h2 class="title">gut zu wissen.</h2>
       </header>
       <Faq items={faq.catering} />
@@ -369,7 +371,7 @@ const events = termine.events
     <div class="wrap bookingBox">
       <div class="bookingGrid">
         <div class="bookingIntro">
-          <div class="kicker">09 · anfrage</div>
+          <div class="kicker"><span class="kNo">09</span>anfrage</div>
           <h2 class="bookingTitle">wann wird's rund?</h2>
           <ul class="bookingPoints">
             <li>3 kurze Schritte</li>
@@ -561,16 +563,28 @@ const events = termine.events
   });
 
   // Zutaten: Am Computer wird ein Produkt beim Darüberfahren grösser, auf dem Handy beim Antippen.
-  // Nochmals antippen macht es wieder klein; beim seitlichen Wischen passiert nichts.
-  const ings = document.querySelectorAll<HTMLElement>('.ing');
+  // Auf dem Handy ist immer eines ausgewählt (zuerst das erste); sein Text steht unter dem Raster.
+  const ings = Array.from(document.querySelectorAll<HTMLElement>('.ing'));
+  const ingInfo = document.querySelector<HTMLElement>('.ingInfo');
+  const handy = matchMedia('(max-width: 620px)');
+  const pickIng = (el: HTMLElement) => {
+    ings.forEach((x) => x.classList.toggle('on', x === el));
+    if (ingInfo) {
+      const name = el.querySelector('h3')?.textContent ?? '';
+      const text = el.querySelector('p')?.textContent ?? '';
+      ingInfo.replaceChildren(Object.assign(document.createElement('strong'), { textContent: name }), ` ${text}`);
+    }
+  };
+  if (ings[0] && handy.matches) ings[0].classList.add('on');
   ings.forEach((el) => {
-    el.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse') return;
+    el.addEventListener('click', (e) => {
+      if (handy.matches) return pickIng(el);
+      if ((e as PointerEvent).pointerType === 'mouse') return;
+      // Computer/Tablet mit Touch: nochmals antippen macht es wieder klein
       const was = el.classList.contains('on');
       ings.forEach((x) => x.classList.remove('on'));
       if (!was) el.classList.add('on');
     });
-    el.addEventListener('pointercancel', () => el.classList.remove('on'));
   });
 
   // Vergangene Termine ausblenden (die Seite wird nicht jeden Tag neu gebaut)
@@ -2644,6 +2658,414 @@ const events = termine.events
   @media (max-width: 920px) {
     .instaSplit {
       grid-template-columns: 1fr;
+    }
+  }
+
+  /* Kicker-Nummer: am Computer «01 · über uns», auf dem Handy eine kleine rote Zahl */
+  .kNo::after {
+    content: ' · ';
+    white-space: pre;
+  }
+  .fShort,
+  .ingInfo {
+    display: none;
+  }
+
+  /* ================= Handy: ruhig und einheitlich =================
+     Ein Raster, eine Linienstärke, keine seitlichen Karussells ausser bei den Rezensionen.
+     Alles links ausgerichtet; Karten nur dort, wo sie etwas zusammenfassen. */
+  @media (max-width: 620px) {
+    .kNo {
+      margin-right: 10px;
+      color: var(--accent);
+    }
+    .kNo::after {
+      content: none;
+    }
+    .process .kNo {
+      color: #e8907f;
+    }
+    .bookingBox .kNo {
+      color: inherit;
+      opacity: 0.7;
+    }
+    .secHead {
+      margin-bottom: 28px;
+    }
+
+    /* Fakten: eine Zeile, feine Linien */
+    .factbar {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 4px;
+      border-block: 1px solid var(--line);
+    }
+    .fact:nth-child(n) {
+      padding: 16px 2px 14px;
+      text-align: center;
+      border-right: 1px solid var(--line);
+      border-bottom: 0;
+    }
+    .fact:last-child {
+      border-right: 0;
+    }
+    .fact strong {
+      font-size: 20px;
+      letter-spacing: -0.045em;
+    }
+    .fact span {
+      display: block;
+      margin-top: 2px;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+    .fact:has(.fShort) .fLong {
+      display: none;
+    }
+    .fShort {
+      display: block;
+    }
+
+    /* Über uns: ein Titel, ein normaler Einleitungssatz, drei kurze Punkte */
+    .story {
+      margin: 0 0 22px;
+      font-family: var(--font-body);
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1.5;
+      letter-spacing: 0;
+      color: var(--ink-2);
+    }
+    .pillars li {
+      gap: 4px;
+      padding: 16px 0;
+    }
+    .pillars h3 {
+      font-size: 20px;
+    }
+    .pillars p {
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    /* Ablauf: Schritte als Zeitstrahl, Anlässe als zwei Fotokacheln nebeneinander */
+    .processHead {
+      margin-bottom: 32px;
+    }
+    .step {
+      position: relative;
+      grid-template-columns: 32px minmax(0, 1fr);
+      column-gap: 16px;
+      padding: 0 0 24px;
+      border-top: 0;
+    }
+    .step:last-child {
+      padding-bottom: 0;
+    }
+    .step::before {
+      content: '';
+      position: absolute;
+      left: 16px;
+      top: 32px;
+      bottom: 0;
+      width: 1px;
+      background: rgb(243 238 228 / 0.18);
+    }
+    .step:last-child::before {
+      content: none;
+    }
+    .stepNo {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 1px solid rgb(232 144 127 / 0.55);
+      border-radius: 50%;
+      font-size: 12px;
+      letter-spacing: 0;
+    }
+    .step h3 {
+      margin: 3px 0 4px;
+      font-size: 21px;
+    }
+    .step p {
+      font-size: 15px;
+    }
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 40px;
+    }
+    .aCard {
+      aspect-ratio: 3 / 4;
+      border-radius: 18px;
+    }
+    .aCardShade {
+      background: linear-gradient(180deg, rgb(0 0 0 / 0) 42%, rgb(0 0 0 / 0.66) 100%);
+    }
+    .aCardText {
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      gap: 3px;
+    }
+    .aCardKicker {
+      font-size: 9.5px;
+      letter-spacing: 0.12em;
+    }
+    .aCardTitle {
+      font-size: 21px;
+      letter-spacing: -0.045em;
+    }
+    .aCardArrow {
+      top: 12px;
+      right: 12px;
+      bottom: auto;
+      width: 34px;
+      height: 34px;
+      transform: rotate(-45deg);
+    }
+    .aCardArrow :global(svg) {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Kurze Fakten unter den Titeln: kleine Pillen statt Grossbuchstaben-Liste */
+    .metaRow {
+      gap: 8px;
+      margin-top: 20px;
+      padding: 0;
+      border-top: 0;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--ink-2);
+    }
+    .metaRow li {
+      padding: 6px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+    }
+    .metaRow li::before {
+      content: none;
+    }
+
+    /* Zutaten: drei Kacheln pro Reihe, angetippte wird grösser, ihr Text steht darunter */
+    .ingHead {
+      padding-top: 44px;
+    }
+    .ingGrid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px 10px;
+    }
+    .ing {
+      cursor: pointer;
+    }
+    .ingImg {
+      border-radius: 14px;
+      transition: box-shadow 0.2s ease;
+    }
+    .ing:global(.on) .ingImg {
+      box-shadow: inset 0 0 0 2px var(--ink);
+    }
+    .ingCat,
+    .ing p {
+      display: none;
+    }
+    .ing h3 {
+      margin: 8px 0 0;
+      font-size: 14px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .ingInfo {
+      display: block;
+      min-height: 128px;
+      margin: 22px 0 0;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: var(--panel);
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--ink-2);
+    }
+    .ingInfo :global(strong) {
+      display: block;
+      margin-bottom: 2px;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+    }
+
+    /* Angebot: Karten untereinander, feine Rahmen, «im Preis drin» als ruhige Fläche */
+    .packages {
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .package {
+      padding: 24px 20px;
+      border-width: 1px;
+      border-color: var(--line);
+      border-radius: 22px;
+    }
+    .package--dark {
+      border-color: var(--ink);
+    }
+    .package h3 {
+      font-size: 30px;
+      line-height: 1.05;
+    }
+    /* Sticker sitzt wie aufgeklebt über der Kartenecke, damit er keinen Text verdeckt */
+    .packages {
+      margin-top: 30px;
+    }
+    .sticker {
+      top: -22px;
+      right: 2px;
+      width: 88px;
+      height: 88px;
+    }
+    .package--badge h3 {
+      padding-right: 84px;
+    }
+    .pkDesc {
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    .price {
+      font-size: 40px;
+      margin-bottom: 20px;
+    }
+    .price small {
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .ticks {
+      gap: 8px;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    .incl {
+      gap: 24px;
+      margin-bottom: 0;
+      padding: 24px 20px;
+      border: 0;
+      border-radius: 22px;
+      background: var(--panel);
+    }
+    .inclTitle {
+      font-size: 21px;
+      margin-bottom: 10px;
+    }
+    .fold--box > summary {
+      margin-top: 8px;
+      padding: 18px 2px;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      border-radius: 0;
+    }
+    .fold--box[open] > summary {
+      margin-bottom: 0;
+    }
+    .travelBox {
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+
+    /* Rezensionen: links ausgerichtet wie alles andere, Bewertung als schlichte Zeile */
+    .reviewsIn {
+      align-items: stretch;
+      text-align: left;
+    }
+    .reviewsIn .title {
+      margin-bottom: 24px;
+    }
+    .ratingCard {
+      gap: 14px;
+      margin-bottom: 20px;
+      padding: 0 0 20px;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      border-radius: 0;
+      background: none;
+    }
+    .ratingScore {
+      font-size: 52px;
+    }
+    .ratingCard .stars {
+      font-size: 18px;
+    }
+    .ratingMeta {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .reviewScroll {
+      margin-bottom: 20px;
+    }
+    .reviewList {
+      align-items: flex-start;
+    }
+    .reviewList > .review {
+      flex-basis: 82%;
+      padding: 20px;
+      border-radius: 20px;
+    }
+    .review .stars {
+      font-size: 14px;
+    }
+    .review blockquote {
+      margin: 8px 0 12px;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .reviewActions {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 2px;
+    }
+    .reviewActions .btn--outline {
+      border-color: transparent;
+      background: none;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .bookingRating {
+      gap: 8px;
+      font-size: 13px;
+    }
+    .brStars {
+      letter-spacing: 1px;
+    }
+
+    /* Instagram: Titel, Bilder, darunter der Knopf */
+    .instaSplit {
+      gap: 0;
+    }
+    .instaText {
+      display: contents;
+    }
+    .instaText .metaRow {
+      display: none;
+    }
+    .instaText .title {
+      margin-bottom: 28px;
+    }
+    .instaGrid {
+      order: 1;
+      gap: 6px;
+    }
+    .instaText .btn {
+      order: 2;
+      margin-top: 16px;
+      background: transparent;
+      color: var(--ink);
     }
   }
 </style>

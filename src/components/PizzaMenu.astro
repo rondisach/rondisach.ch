@@ -1,6 +1,6 @@
 ---
 // Pizzakarte: links die Karte wie im Restaurant, rechts eine grosse, langsam drehende Pizza.
-// Auf dem Handy: grosse Pizzen zum Wischen.
+// Auf dem Handy: dieselbe Karte als ruhige Liste mit runden Pizzabildern.
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
@@ -96,49 +96,54 @@ const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favori
     }
   </div>
 
-  <!-- Zum Wischen (Handy) -->
-  <div class="swipe" tabindex="0" aria-label="Unsere Pizzen, seitlich wischen">
-    {
-      list.map((p, i) => (
-        <article class="slide">
-          <div class="slideImg">
-              <Image src={p.src!} alt={p.alt} widths={[360, 560, 800, 1080]} sizes="80vw" />
-          </div>
-          <div class="slideText">
-            <span class="no">{no(i)}</span>
-            <h3>
-              {p.name}
-              {p.tags?.map((t) => <span class={`tag tag--${t}`}>{TAG_LABEL[t] ?? t}</span>)}
-            </h3>
-            <p>{p.ingredients}</p>
-          </div>
-        </article>
-      ))
-    }
+  <!-- Handy: Karte als Liste mit runden Pizzabildern -->
+  <div class="mobile">
+    <ul class="mList">
+      {
+        list.map((p) => (
+          <li class="mItem">
+            <div class="mImg">
+              <Image src={p.src!} alt={p.alt} widths={[200, 300]} sizes="96px" loading="lazy" />
+            </div>
+            <div class="mText">
+              <h3 class="mName">
+                {p.name}
+                {p.tags?.map((t) => <span class={`tag tag--${t}`}>{TAG_LABEL[t] ?? t}</span>)}
+              </h3>
+              <p class="ingr">{p.ingredients}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
     {
       special && (
-        <article class="slide slide--season">
-          <span class="no">{no(list.length)}</span>
-          {special.label && <span class="seasonLabel">❄ {special.label}</span>}
-          <h3>{special.title}</h3>
-          {special.pizzas!.map((p) => (
-            <div class="sItem">
-              <strong>{p.name}</strong>
-              <p>{p.ingredients}</p>
-            </div>
-          ))}
-        </article>
+        <div class="mSeason">
+          <div class="mSeasonHead">
+            <h3>{special.title}</h3>
+            {special.label && <span class="seasonLabel">❄ {special.label}</span>}
+          </div>
+          <ul>
+            {special.pizzas!.map((p) => (
+              <li>
+                <span class="sName">
+                  {p.name}
+                  {p.tags?.map((t) => <span class={`tag tag--${t}`}>{TAG_LABEL[t] ?? t}</span>)}
+                </span>
+                <span class="ingr">{p.ingredients}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )
     }
-    <a class="slide slide--wish" href="#anfrage">
-      <span class="no">{no(wishNo)}</span>
-      <h3>Noch mehr Sorten</h3>
-      <p>Das ist nur eine Auswahl.{weitere && <> Dazu z. B. {weitere}.</>} Oder sagt uns eure Wunschpizza – wir stellen die Sorten mit euch zusammen.</p>
-      <span class="btn">anfragen →</span>
+    <a class="mWish" href="#anfrage">
+      <span class="mWishText">
+        <strong>Noch mehr Sorten</strong>
+        <span>Das ist nur eine Auswahl.{weitere && <> Dazu z. B. {weitere}.</>} Oder sagt uns eure Wunschpizza.</span>
+      </span>
+      <span class="mWishArrow" aria-hidden="true">→</span>
     </a>
-  </div>
-  <div class="dots" aria-hidden="true">
-    {[...list, ...(special ? [null] : []), null].map((_, i) => <span class:list={{ on: i === 0 }} />)}
   </div>
 </div>
 
@@ -158,19 +163,6 @@ const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favori
       b.addEventListener('click', () => select(i));
     });
 
-    // Punkte unter dem Wisch-Karussell
-    const swipe = menu.querySelector<HTMLElement>('.swipe')!;
-    const dots = Array.from(menu.querySelectorAll<HTMLElement>('.dots span'));
-    swipe.addEventListener(
-      'scroll',
-      () => {
-        const slide = swipe.firstElementChild as HTMLElement | null;
-        if (!slide) return;
-        const i = Math.round(swipe.scrollLeft / (slide.offsetWidth + 14));
-        dots.forEach((d, k) => d.classList.toggle('on', k === i));
-      },
-      { passive: true },
-    );
   });
 </script>
 
@@ -373,9 +365,8 @@ const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favori
     font-size: 13px;
   }
 
-  /* ---------- Handy: wischen ---------- */
-  .swipe,
-  .dots {
+  /* ---------- Handy: Liste ---------- */
+  .mobile {
     display: none;
   }
   @media (max-width: 760px) {
@@ -386,114 +377,124 @@ const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favori
     .stage {
       display: none;
     }
-    .swipe {
-      display: flex;
-      gap: 14px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scrollbar-width: none;
-      margin-inline: calc(-1 * var(--gutter));
-      padding: 4px var(--gutter) 8px;
-      scroll-padding-inline: var(--gutter);
+    .mobile {
+      display: block;
     }
-    .swipe::-webkit-scrollbar {
-      display: none;
+    .mList {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--line);
     }
-    .slide {
-      flex: 0 0 82%;
-      scroll-snap-align: start;
-      border-radius: var(--radius);
-      background: #e9e1d5;
-      padding: 18px 18px 22px;
-      color: var(--ink);
-      text-decoration: none;
-    }
-    .slideImg {
-      position: relative;
-      aspect-ratio: 1;
+    .mItem {
       display: grid;
-      place-items: center;
+      grid-template-columns: 88px minmax(0, 1fr);
+      align-items: center;
+      gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
     }
-    .slideImg img {
-      position: relative;
-      width: 82%;
-      height: auto;
-      filter: drop-shadow(0 3px 12px rgba(32, 25, 18, 0.14));
+    .mImg img {
+      width: 88px;
+      height: 88px;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 8px rgba(32, 25, 18, 0.16));
     }
-    .slideText {
-      margin-top: 10px;
-    }
-    .slide h3 {
+    .mName {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px 10px;
-      font-size: 28px;
+      gap: 4px 8px;
+      font-size: 22px;
       line-height: 1.05;
-      margin: 2px 0 6px;
+      letter-spacing: -0.04em;
     }
-    .slide p {
-      margin: 0;
-      font-size: 15px;
-      color: var(--ink-2);
+    .mText .ingr {
+      display: block;
+      margin: 5px 0 0;
+      font-size: 14px;
+      line-height: 1.45;
     }
-    .slide--season {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 6px;
+    .tag {
+      font-size: 10px;
+      padding: 3px 8px;
+    }
+    /* Winter-Specials: gleiche Liste, nur hellblau hinterlegt */
+    .mSeason {
+      margin-top: 20px;
+      padding: 20px 18px;
+      border-radius: 20px;
       background: #dfe8ee;
       color: #13324a;
     }
-    .slide--season .seasonLabel {
-      align-self: flex-start;
-      margin-top: 6px;
-    }
-    .slide--season .sItem {
-      margin-top: 10px;
-    }
-    .slide--season .sItem strong {
-      font-family: var(--font-display);
-      font-size: 22px;
-      letter-spacing: -0.03em;
-    }
-    .slide--season .sItem p {
-      color: #3d5568;
-    }
-    .slide--wish {
+    .mSeasonHead {
       display: flex;
-      flex-direction: column;
-      justify-content: center;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .mSeasonHead h3 {
+      font-size: 24px;
+      letter-spacing: -0.04em;
+    }
+    .mSeason ul {
+      display: grid;
+      gap: 12px;
+      margin: 14px 0 0;
+      padding: 14px 0 0;
+      list-style: none;
+      border-top: 1px solid rgb(19 50 74 / 0.15);
+    }
+    .mSeason li {
+      display: grid;
+      gap: 2px;
+    }
+    .mSeason .sName {
+      font-size: 19px;
+    }
+    .mSeason .ingr {
+      font-size: 14px;
+    }
+    /* Noch mehr Sorten: eine Zeile mit Pfeil zur Anfrage */
+    .mWish {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 12px;
+      padding: 18px 18px 18px 20px;
+      border-radius: 20px;
       background: var(--ink);
       color: var(--cream);
+      text-decoration: none;
     }
-    .slide--wish p {
+    .mWishText {
+      display: grid;
+      gap: 4px;
+    }
+    .mWishText strong {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+    }
+    .mWishText span {
+      font-size: 14px;
+      line-height: 1.45;
       color: #cfc8bd;
-      margin-bottom: 20px;
     }
-    .slide--wish .btn {
-      align-self: flex-start;
+    .mWishArrow {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      margin-left: auto;
+      border-radius: 50%;
       background: var(--cream);
       color: var(--ink);
-      border-color: var(--cream);
-    }
-    .dots {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 14px;
-    }
-    .dots span {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--soft);
-      transition: background-color 0.2s ease, width 0.2s ease;
-    }
-    .dots span.on {
-      width: 20px;
-      border-radius: 4px;
-      background: var(--ink);
+      font-weight: 700;
     }
   }
   @media (prefers-reduced-motion: reduce) {

@@ -43,6 +43,13 @@
   --radius-sm: 16px;
 }
 
+/* Handy: etwas mehr Rand links und rechts, damit nichts am Bildschirmrand klebt */
+@media (max-width: 620px) {
+  :root {
+    --gutter: 20px;
+  }
+}
+
 *,
 *::before,
 *::after {

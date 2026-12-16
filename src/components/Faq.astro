@@ -84,4 +84,22 @@ const jsonLd = {
     color: var(--ink);
     font-weight: 600;
   }
+  /* Handy: gleiche feine Linie wie bei der Pizzakarte, etwas kompakter */
+  @media (max-width: 620px) {
+    .faq {
+      border-top: 1px solid var(--line);
+    }
+    .faqItem summary {
+      padding: 17px 0;
+      font-size: 16px;
+      line-height: 1.35;
+    }
+    .faqItem summary::after {
+      font-size: 22px;
+    }
+    .faqItem p {
+      font-size: 15px;
+      line-height: 1.55;
+    }
+  }
 </style>

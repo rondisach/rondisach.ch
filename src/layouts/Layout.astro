@@ -207,7 +207,7 @@ const jsonLd = {
     </footer>
     {/* Die schwebenden Knöpfe starten versteckt («away») und erscheinen erst, wenn klar ist, dass sie nichts verdecken.
         Sonst sind sie auf dem Handy beim Öffnen kurz da und verschwinden gleich wieder. */}
-    <a class="mobileCta btn away" href="/#anfrage">anfragen</a>
+    <a class="mobileCta btn away" href="/#anfrage">pizza anfragen</a>
     <a
       class="waFloat away"
       href={`https://wa.me/${kontakt.whatsapp}?text=${encodeURIComponent('Hoi rondisach! ')}`}
@@ -439,9 +439,16 @@ const jsonLd = {
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
       transition: opacity 0.25s ease, transform 0.25s ease;
     }
+    /* WhatsApp sitzt direkt links neben «pizza anfragen»: eine Gruppe unten rechts statt zwei Ecken */
+    .mobileCta {
+      min-height: 52px;
+      width: 164px;
+      padding: 0 12px;
+      font-size: 16px;
+      white-space: nowrap;
+    }
     .waFloat {
-      right: auto;
-      left: 16px;
+      right: calc(16px + 164px + 8px);
       bottom: calc(16px + env(safe-area-inset-bottom));
       width: 52px;
       height: 52px;
