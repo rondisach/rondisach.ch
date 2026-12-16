@@ -1,6 +1,6 @@
 ---
 // Handy-Einstieg (bis 760px Breite) statt des grossen 3D-Gartens.
-// Titel, darunter eure echten Pizzen (freigestellte Fotos aus der Pizzakarte) wie Instagram-Stories:
+// Titel, darunter eure echten Pizzen (freigestellte Fotos aus der Pizzakarte, frei auf dem hellen Grund) wie Instagram-Stories:
 // Oben füllen sich Balken, alle paar Sekunden rollt die nächste Pizza herein. Antippen rechts = nächste,
 // links = vorherige, Wischen geht auch. Beim Scrollen dreht sich die Pizza leicht mit.
 // Ohne JavaScript oder bei «reduzierter Bewegung» steht die erste Pizza still da (Antippen wechselt trotzdem).
@@ -28,7 +28,6 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
     </div>
 
     <div class="wheel">
-      <span class="disc" aria-hidden="true"></span>
       {
         list.map((p, i) => (
           <figure class:list={['pz', { on: i === 0 }]} data-i={i} aria-hidden={i === 0 ? undefined : 'true'}>
@@ -238,13 +237,6 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
       width: min(78vw, 340px);
       aspect-ratio: 1;
       margin: 22px auto 0;
-    }
-    /* Roter Teller hinter der Pizza, leicht versetzt wie ein Stempel */
-    .disc {
-      position: absolute;
-      inset: 4% -6% -4% 6%;
-      border-radius: 50%;
-      background: var(--accent);
     }
     .pz {
       position: absolute;
