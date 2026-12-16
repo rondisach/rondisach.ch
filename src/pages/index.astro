@@ -58,6 +58,14 @@ const anlassCards = anlaesse.seiten.map((s) => ({
   src: upload(s.image) ?? upload(CARD_FALLBACK[s.slug] ?? '/src/assets/uploads/event-edited-01.webp'),
   alt: s.imageAlt || `Pizza Catering für ${s.navLabel}`,
 }));
+// Handy: klebende Leiste mit den Abschnitten (höchstens fünf, damit sie auf eine Zeile passt)
+const secLinks = [
+  { id: 'ablauf', label: 'ablauf' },
+  { id: 'pizzen', label: 'pizzen' },
+  { id: 'preise', label: 'angebot' },
+  { id: 'stimmen', label: 'rezensionen' },
+  { id: 'fragen', label: 'fragen' },
+];
 const arrowRight = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const products = produkte.items.map((it) => ({ ...it, src: upload(it.image) }));
 const pizzas = pizzen.pizzas.map((p) => ({ ...p, src: upload(p.image) }));
@@ -146,6 +154,13 @@ const events = termine.events
       </section>
     )
   }
+
+  <!-- Handy: Abschnittsleiste, bleibt beim Scrollen oben kleben und zeigt, wo man gerade ist -->
+  <nav class="secNav" aria-label="Abschnitte">
+    <div class="secNavIn">
+      {secLinks.map((l) => <a href={`#${l.id}`} data-sec={l.id}>{l.label}</a>)}
+    </div>
+  </nav>
 
   <!-- 01 Über uns -->
   <section class="section" id="wir">
@@ -357,6 +372,9 @@ const events = termine.events
         <h2 class="title">gut zu wissen.</h2>
       </header>
       <Faq items={faq.catering} />
+      {faq.catering.length > 5 && (
+        <button class="faqMore" type="button">alle {faq.catering.length} fragen anzeigen</button>
+      )}
       <div class="askMore">
         <p>eure frage ist nicht dabei?</p>
         <div>
@@ -586,6 +604,63 @@ const events = termine.events
       if (!was) el.classList.add('on');
     });
   });
+
+  // Handy: Abschnittsleiste. Markiert den Abschnitt, in dem man gerade ist, und blendet beim
+  // Runterscrollen die Kopfzeile mit dem Logo aus (beim Hochscrollen kommt sie zurück).
+  const secNav = document.querySelector<HTMLElement>('.secNav');
+  if (secNav && handy.matches) {
+    const row = secNav.querySelector<HTMLElement>('.secNavIn')!;
+    const links = Array.from(secNav.querySelectorAll<HTMLAnchorElement>('a[data-sec]'));
+    const targets = links.map((a) => document.getElementById(a.dataset.sec!));
+    const end = document.getElementById('anfrage');
+    const facts = document.querySelector<HTMLElement>('.factbar');
+    let active = -1;
+    let lastY = scrollY;
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const y = scrollY;
+      const line = 170;
+      let i = -1;
+      targets.forEach((t, k) => {
+        if (t && t.getBoundingClientRect().top <= line) i = k;
+      });
+      if (end && end.getBoundingClientRect().top <= line) i = -1;
+      if (i !== active) {
+        active = i;
+        links.forEach((a, k) => a.classList.toggle('on', k === i));
+        const a = links[i];
+        if (a) row.scrollTo({ left: a.offsetLeft - 20, behavior: 'smooth' });
+      }
+      const past = facts ? facts.getBoundingClientRect().bottom < 0 : y > 600;
+      const menuOpen = document.body.classList.contains('menuOpen');
+      if (!past || menuOpen || y < lastY - 6) document.body.classList.remove('navHidden');
+      else if (y > lastY + 6) document.body.classList.add('navHidden');
+      lastY = y;
+    };
+    addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true },
+    );
+    update();
+  }
+
+  // Handy: Bei den Fragen zuerst nur fünf zeigen, der Rest kommt per Knopf
+  const fragen = document.getElementById('fragen');
+  const faqMore = fragen?.querySelector<HTMLButtonElement>('.faqMore');
+  if (fragen && faqMore) {
+    fragen.classList.add('faqShort');
+    faqMore.addEventListener('click', () => {
+      fragen.classList.remove('faqShort');
+      faqMore.remove();
+    });
+  }
 
   // Vergangene Termine ausblenden (die Seite wird nicht jeden Tag neu gebaut)
   const todayIso = new Date().toISOString().slice(0, 10);
@@ -3066,6 +3141,91 @@ const events = termine.events
       margin-top: 16px;
       background: transparent;
       color: var(--ink);
+    }
+  }
+
+  /* Abschnittsleiste und «alle Fragen» gibt es nur auf dem Handy */
+  .secNav,
+  .faqMore {
+    display: none;
+  }
+  @media (max-width: 620px) {
+    /* Etwas weniger Luft zwischen den Abschnitten */
+    .section.section {
+      --section-pad: 56px;
+    }
+    :global(html:has(.secNav)) {
+      scroll-padding-top: calc(var(--nav-h) + 52px);
+    }
+    .secNav {
+      display: block;
+      position: sticky;
+      top: var(--nav-h);
+      z-index: 35;
+      background: rgb(243 238 228 / 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      transition: top 0.3s ease;
+    }
+    :global(body.navHidden) .secNav {
+      top: 0;
+    }
+    .secNavIn {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 8px var(--gutter);
+    }
+    .secNavIn::-webkit-scrollbar {
+      display: none;
+    }
+    .secNav a {
+      flex: none;
+      padding: 7px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--ink-2);
+      text-decoration: none;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .secNav a:global(.on) {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--cream);
+    }
+
+    /* Fragen: zuerst fünf, der Rest per Knopf (ohne JavaScript stehen alle da) */
+    #fragen:global(.faqShort) :global(.faqItem:nth-child(n + 6)) {
+      display: none;
+    }
+    #fragen:global(.faqShort) .faqMore {
+      display: flex;
+    }
+    .faqMore {
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 48px;
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink);
+      font: 700 15px var(--font-body);
+      cursor: pointer;
+    }
+
+    /* Instagram: ohne grossen Titel, nur Bilder und Knopf */
+    .instaText .title {
+      display: none;
+    }
+    .instaText .kicker {
+      margin-bottom: 16px;
     }
   }
 </style>

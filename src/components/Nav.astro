@@ -196,4 +196,13 @@ const current = Astro.url.pathname;
   :global(body.menuOpen) {
     overflow: hidden;
   }
+  /* Handy, Startseite: Beim Runterscrollen macht die Kopfzeile Platz für die Abschnittsleiste */
+  @media (max-width: 620px) {
+    .nav {
+      transition: transform 0.3s ease;
+    }
+    :global(body.navHidden) .nav {
+      transform: translateY(-100%);
+    }
+  }
 </style>

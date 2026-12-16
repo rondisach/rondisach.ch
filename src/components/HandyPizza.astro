@@ -1,16 +1,19 @@
 ---
-// Handy-Einstieg (bis 760px Breite) statt des grossen 3D-Gartens: ruhig und einfach.
-// Titel, darunter eine kleine Animation in Schleife: Zwei vom rondisach-Team stehen am Pizzaofen,
-// sie belegt eine Pizza, er schiebt sie mit der Schaufel in den Ofen. Darunter der Anfrage-Knopf.
-// Die Animation ist ein animiertes WebP (public/assets/handy/ofen.webp, rund 360 KB); kein JavaScript, kein 3D.
-// Bei «reduzierter Bewegung» zeigt der Browser stattdessen ein Standbild (ofen-still.webp).
-// Wie die Animation entsteht: animation/handy-ofen/LIESMICH.md
+// Handy-Einstieg (bis 760px Breite) statt des grossen 3D-Gartens.
+// Titel, darunter eure echten Pizzen (freigestellte Fotos aus der Pizzakarte) wie Instagram-Stories:
+// Oben füllen sich Balken, alle paar Sekunden rollt die nächste Pizza herein. Antippen rechts = nächste,
+// links = vorherige, Wischen geht auch. Beim Scrollen dreht sich die Pizza leicht mit.
+// Ohne JavaScript oder bei «reduzierter Bewegung» steht die erste Pizza still da (Antippen wechselt trotzdem).
+// Die Pizzen kommen aus pizzen.json – neue Sorte mit Bild im CMS = automatisch auch hier.
+import { Image } from 'astro:assets';
 import rezensionen from '../data/rezensionen.json';
+import pizzen from '../data/pizzen.json';
+import { upload } from '../lib/images';
 
-const OFEN = '/assets/handy/ofen.webp';
-const OFEN_STILL = '/assets/handy/ofen-still.webp';
-// Leeres Mini-Bild für den Computer, wo dieser Einstieg ausgeblendet ist (dort muss die Animation nicht geladen werden)
-const LEER = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favorit: 'favorit', scharf: 'scharf' };
+const list = pizzen.pizzas
+  .map((p) => ({ ...p, src: upload(p.image), tags: ('tags' in p && p.tags) || [] }))
+  .filter((p) => p.src);
 const rating = rezensionen.rating.toFixed(1).replace('.', ',');
 ---
 
@@ -19,24 +22,48 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
   <div class="kicker">pizza catering · luzern</div>
   <p class="hpTitle">eifach e <span class="red">rondi</span> sach.</p>
 
-  <div class="stage">
-    <picture>
-      <source media="(min-width: 761px)" srcset={LEER} />
-      <source media="(prefers-reduced-motion: reduce)" srcset={OFEN_STILL} />
-      <img
-        class="ofen"
-        src={OFEN}
-        width="720"
-        height="560"
-        alt="Zwei vom rondisach-Team am Pizzaofen: Sie belegt eine Pizza, er schiebt eine Pizza mit der Schaufel in den Ofen."
-        loading="eager"
-        fetchpriority="high"
-        decoding="async"
-      />
-    </picture>
+  <div class="show" data-i="0">
+    <div class="bars" aria-hidden="true">
+      {list.map((_, i) => <span class:list={{ on: i === 0 }}><i /></span>)}
+    </div>
+
+    <div class="wheel">
+      <span class="disc" aria-hidden="true"></span>
+      {
+        list.map((p, i) => (
+          <figure class:list={['pz', { on: i === 0 }]} data-i={i} aria-hidden={i === 0 ? undefined : 'true'}>
+            <div class="spin">
+              <Image
+                src={p.src!}
+                alt={p.alt}
+                widths={[360, 560, 760]}
+                sizes="78vw"
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : undefined}
+              />
+            </div>
+          </figure>
+        ))
+      }
+      <button class="tap tapPrev" type="button" aria-label="Vorherige Pizza"></button>
+      <button class="tap tapNext" type="button" aria-label="Nächste Pizza"></button>
+    </div>
+
+    <div class="caps" aria-live="polite">
+      {
+        list.map((p, i) => (
+          <div class:list={['cap', { on: i === 0 }]} data-i={i}>
+            <span class="cName">
+              {p.name}
+              {p.tags.map((t) => <span class={`tag tag--${t}`}>{TAG_LABEL[t] ?? t}</span>)}
+            </span>
+            <span class="cIng">{p.ingredients}</span>
+          </div>
+        ))
+      }
+    </div>
   </div>
 
-  <p class="lead">Handgemachte Pizza, frisch bei euch vor Ort gebacken.</p>
   <a class="btn handyCta" href="#anfrage" data-umami-event="Handy Pizza: anfragen">pizza anfragen</a>
   {
     rezensionen.count > 0 && (
@@ -47,6 +74,82 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
     )
   }
 </section>
+
+<script>
+  const show = document.querySelector<HTMLElement>('.hp .show');
+  if (show && matchMedia('(max-width: 760px)').matches) {
+    const pzs = Array.from(show.querySelectorAll<HTMLElement>('.pz'));
+    const caps = Array.from(show.querySelectorAll<HTMLElement>('.cap'));
+    const bars = Array.from(show.querySelectorAll<HTMLElement>('.bars span'));
+    const wheel = show.querySelector<HTMLElement>('.wheel')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cur = 0;
+    let paused = false;
+
+    const go = (next: number, dir: 1 | -1) => {
+      const n = (next + pzs.length) % pzs.length;
+      if (n === cur) return;
+      show.dataset.dir = dir > 0 ? 'next' : 'prev';
+      pzs.forEach((p, k) => {
+        p.classList.toggle('on', k === n);
+        p.classList.toggle('out', k === cur);
+        p.toggleAttribute('aria-hidden', k !== n);
+      });
+      caps.forEach((c, k) => c.classList.toggle('on', k === n));
+      bars.forEach((b, k) => {
+        b.classList.toggle('done', k < n);
+        b.classList.remove('on');
+      });
+      // Balken neu starten (Animation zurücksetzen)
+      void bars[n].offsetWidth;
+      bars[n].classList.add('on');
+      cur = n;
+    };
+
+    // Automatisch weiter, sobald der Balken voll ist
+    if (still) show.classList.add('still');
+    bars.forEach((b) => b.addEventListener('animationend', () => !paused && !still && go(cur + 1, 1)));
+
+    show.querySelector('.tapNext')!.addEventListener('click', () => go(cur + 1, 1));
+    show.querySelector('.tapPrev')!.addEventListener('click', () => go(cur - 1, -1));
+
+    // Wischen
+    let x0: number | null = null;
+    wheel.addEventListener('touchstart', (e) => (x0 = e.touches[0].clientX), { passive: true });
+    wheel.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      x0 = null;
+      if (Math.abs(dx) > 40) {
+        e.preventDefault();
+        go(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+      }
+    });
+
+    // Nur laufen, solange der Einstieg zu sehen ist
+    new IntersectionObserver(([en]) => {
+      paused = !en.isIntersecting;
+      show.classList.toggle('paused', paused);
+    }).observe(show);
+
+    // Beim Scrollen dreht sich die Pizza leicht mit (eine Stil-Änderung pro Bild, nur oben auf der Seite)
+    if (!still) {
+      let ticking = false;
+      addEventListener(
+        'scroll',
+        () => {
+          if (ticking || paused) return;
+          ticking = true;
+          requestAnimationFrame(() => {
+            wheel.style.setProperty('--roll', `${Math.round(scrollY * 0.35)}deg`);
+            ticking = false;
+          });
+        },
+        { passive: true },
+      );
+    }
+  }
+</script>
 
 <style>
   .hp {
@@ -62,13 +165,14 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 22px var(--gutter) 36px;
+      padding: 20px var(--gutter) 32px;
       text-align: center;
+      overflow: hidden;
     }
     .kicker {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--muted);
     }
@@ -84,29 +188,186 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
       color: var(--accent);
     }
 
-    .stage {
-      width: calc(100% + var(--gutter) * 2);
-      margin-top: 10px;
+    /* ---------- Pizza-Stories ---------- */
+    .show {
+      width: 100%;
+      margin-top: 22px;
     }
-    .ofen {
+    .bars {
+      display: flex;
+      gap: 4px;
+    }
+    .bars span {
+      flex: 1;
+      height: 3px;
+      border-radius: 2px;
+      background: rgb(18 18 18 / 0.12);
+      overflow: hidden;
+    }
+    .bars i {
       display: block;
       width: 100%;
-      height: auto;
-      aspect-ratio: 720 / 560;
-      /* Die Ränder weich in den Seitenhintergrund auslaufen lassen, damit keine Bildkante zu sehen ist */
-      -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 62%, transparent 100%);
-      mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 62%, transparent 100%);
+      height: 100%;
+      background: var(--ink);
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+    .bars span.done i {
+      transform: none;
+    }
+    .bars span.on i {
+      animation: fill 3.4s linear forwards;
+    }
+    .show.paused .bars span.on i {
+      animation-play-state: paused;
+    }
+    /* Ohne Bewegung: aktueller Balken voll, kein automatisches Weiterschalten */
+    .show.still .bars span.on i {
+      animation: none;
+      transform: none;
+    }
+    @keyframes fill {
+      to {
+        transform: scaleX(1);
+      }
     }
 
-    .lead {
-      margin: 8px 0 20px;
-      font-size: 17px;
-      line-height: 1.45;
-      color: var(--ink-2);
+    .wheel {
+      --roll: 0deg;
+      position: relative;
+      width: min(78vw, 340px);
+      aspect-ratio: 1;
+      margin: 22px auto 0;
     }
+    /* Roter Teller hinter der Pizza, leicht versetzt wie ein Stempel */
+    .disc {
+      position: absolute;
+      inset: 4% -6% -4% 6%;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .pz {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      opacity: 0;
+      /* Kommt von rechts hereingerollt (Abrollweg passt zur Drehung) */
+      transform: translateX(105%) rotate(150deg) scale(0.85);
+      transition:
+        transform 0.85s cubic-bezier(0.2, 0.8, 0.2, 1),
+        opacity 0.25s ease;
+      pointer-events: none;
+    }
+    .pz.on {
+      opacity: 1;
+      transform: none;
+    }
+    .pz.out {
+      opacity: 0;
+      transform: translateX(-105%) rotate(-150deg) scale(0.85);
+    }
+    /* Rückwärts: von links herein, nach rechts hinaus */
+    .show[data-dir='prev'] .pz:not(.on):not(.out) {
+      transform: translateX(-105%) rotate(-150deg) scale(0.85);
+    }
+    .show[data-dir='prev'] .pz.out {
+      transform: translateX(105%) rotate(150deg) scale(0.85);
+    }
+    .spin {
+      width: 100%;
+      height: 100%;
+      transform: rotate(var(--roll));
+    }
+    .spin :global(img) {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 14px 22px rgb(60 20 10 / 0.28));
+      animation: turn 50s linear infinite;
+    }
+    @keyframes turn {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    .tap {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      z-index: 2;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tapPrev {
+      left: -8%;
+      width: 40%;
+    }
+    .tapNext {
+      right: -8%;
+      width: 76%;
+    }
+
+    .caps {
+      display: grid;
+      margin-top: 22px;
+    }
+    .cap {
+      grid-area: 1 / 1;
+      display: grid;
+      justify-items: center;
+      gap: 4px;
+      opacity: 0;
+      transform: translateY(6px);
+      transition:
+        opacity 0.35s ease,
+        transform 0.35s ease;
+      pointer-events: none;
+    }
+    .cap.on {
+      opacity: 1;
+      transform: none;
+      transition-delay: 0.15s;
+    }
+    .cName {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      line-height: 1.05;
+    }
+    .cIng {
+      max-width: 32ch;
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .tag {
+      font-family: var(--font-body);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1.5px solid currentColor;
+      color: #4e7a2e;
+    }
+    .tag--vegan {
+      color: #2f6b2a;
+      background: #e3ecd3;
+      border-color: #e3ecd3;
+    }
+
     .btn {
       width: 100%;
       min-height: 56px;
+      margin-top: 22px;
       font-size: 17px;
     }
     /* Google-Bewertung unter dem Knopf */
@@ -114,7 +375,7 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      margin-top: 16px;
+      margin-top: 14px;
       font-size: 14px;
       color: var(--muted);
       text-decoration: none;
@@ -127,6 +388,15 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
       color: var(--accent);
       font-size: 14px;
       letter-spacing: 1px;
+    }
+  }
+  @media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+    .pz,
+    .cap {
+      transition: none;
+    }
+    .spin :global(img) {
+      animation: none;
     }
   }
 </style>
