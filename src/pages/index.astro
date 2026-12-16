@@ -16,6 +16,8 @@ import anlaesse from '../data/anlaesse.json';
 import instagram from '../data/instagram.json';
 import { Image } from 'astro:assets';
 
+// Anfrageformular: Formspree schickt jede Anfrage per Mail und speichert sie im Formspree-Konto
+const formEndpoint = 'https://formspree.io/f/mrpklpyn';
 const chf = (n: number) => `CHF ${n.toLocaleString('de-CH')}`;
 const preisAb = preise.packages.find((p) => typeof p.price === 'number')?.price;
 const facts = [
@@ -377,11 +379,10 @@ const events = termine.events
           <a class="bookingRating" href="#stimmen"><span class="brStars" aria-hidden="true">★★★★★</span><span><strong>{rezensionen.rating.toFixed(1).replace('.', ',')}</strong> auf Google · {rezensionen.count} Bewertungen</span></a>
         </div>
 
-        <form action={`https://formsubmit.co/${kontakt.email}`} method="POST" class="inquiry">
+        <form action={formEndpoint} method="POST" class="inquiry">
           <input type="hidden" name="_subject" value="Neue Catering-Anfrage über rondisach.ch" />
-          <input type="hidden" name="_template" value="table" />
           <input type="hidden" name="_next" value="https://rondisach.ch/?anfrage=gesendet#anfrage" />
-          <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
+          <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" />
 
           <div class="qTop" aria-hidden="true">
             <div class="qProg"><span class="on"></span><span></span><span></span></div>
@@ -469,6 +470,7 @@ const events = termine.events
           </fieldset>
 
           <p class="qError" role="alert" hidden>Bitte füllt die rot markierten Felder aus.</p>
+          <p class="qError qFail" role="alert" hidden>Das Senden hat gerade nicht geklappt. Schickt uns eure Anfrage bitte direkt per <a class="qFailWa" data-umami-event="Anfrage nach Fehler per WhatsApp" href={`https://wa.me/${kontakt.whatsapp}`} target="_blank" rel="noopener">WhatsApp</a> oder <a class="qFailMail" data-umami-event="Anfrage nach Fehler per E-Mail" href={`mailto:${kontakt.email}`}>E-Mail</a>, eure Angaben sind dort schon eingefüllt. Oder versucht es in ein paar Minuten nochmals.</p>
           <div class="qNav">
             <button type="button" class="qBack" hidden>zurück</button>
             <button type="button" class="btn qNext">weiter <span class="qArrow" set:html={arrowRight} /></button>
@@ -654,7 +656,60 @@ const events = termine.events
         else field.remove();
       }
       diet.forEach((d) => d.removeAttribute('name'));
+
+      // Im Hintergrund senden: Bei einer Störung von Formspree landen Kunden so nicht auf
+      // einer Fehlerseite, sondern sehen einen Hinweis mit WhatsApp und E-Mail als Ausweg.
+      e.preventDefault();
+      sendInquiry();
     });
+
+    const sendBtn = inquiry.querySelector<HTMLButtonElement>('.qSend')!;
+    const sendLabel = sendBtn.textContent;
+    const fail = inquiry.querySelector<HTMLElement>('.qFail');
+    const sendInquiry = async () => {
+      if (sendBtn.disabled) return;
+      sendBtn.disabled = true;
+      sendBtn.textContent = 'wird gesendet …';
+      if (fail) fail.hidden = true;
+      const stop = new AbortController();
+      const timer = setTimeout(() => stop.abort(), 20000);
+      try {
+        const res = await fetch(inquiry.action, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: new FormData(inquiry),
+          signal: stop.signal,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.ok === false) throw new Error(JSON.stringify(data.errors ?? data) || `Status ${res.status}`);
+        showSent();
+      } catch (error) {
+        console.warn('Anfrage nicht gesendet:', error);
+        track('Anfrage fehlgeschlagen');
+        // Angaben als Text in WhatsApp und E-Mail vorausfüllen, damit keine Anfrage verloren geht
+        const labels: Record<string, string> = {
+          date: 'Datum', place: 'Ort', people: 'Gäste', anlass: 'Anlass', package: 'Umfang', ernaehrung: 'Ernährung',
+          message: 'Was wir planen', name: 'Name', email: 'E-Mail', phone: 'Telefon', quelle: 'Gefunden über',
+        };
+        const lines = [...new FormData(inquiry)]
+          .filter(([k, v]) => labels[k] && String(v).trim())
+          .map(([k, v]) => `${labels[k]}: ${String(v).trim()}`);
+        const text = `Catering-Anfrage\n\n${lines.join('\n')}`;
+        const wa = inquiry.querySelector<HTMLAnchorElement>('.qFailWa');
+        const mail = inquiry.querySelector<HTMLAnchorElement>('.qFailMail');
+        if (wa) wa.href = `${wa.href.split('?')[0]}?text=${encodeURIComponent(text)}`;
+        if (mail)
+          mail.href = `${mail.href.split('?')[0]}?subject=${encodeURIComponent('Catering-Anfrage über rondisach.ch')}&body=${encodeURIComponent(text)}`;
+        if (fail) {
+          fail.hidden = false;
+          fail.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      } finally {
+        clearTimeout(timer);
+        sendBtn.disabled = false;
+        sendBtn.textContent = sendLabel;
+      }
+    };
 
     // Gäste: Plus/Minus in Fünferschritten und Richtwert (Preis pro Person, mindestens Mindestauftragswert)
     const people = inquiry.querySelector<HTMLInputElement>('input[name="people"]')!;
@@ -697,8 +752,8 @@ const events = termine.events
     updateEstimate();
   }
 
-  const params = new URLSearchParams(location.search);
-  if (params.get('anfrage') === 'gesendet') {
+  // Danke anzeigen und zählen: nach dem Senden im Hintergrund oder (ohne JavaScript) nach der Rückleitung von Formspree
+  function showSent() {
     track('Catering-Anfrage gesendet');
     trackPage('/anfrage-gesendet', 'Catering · Anfrage gesendet');
     const done = document.getElementById('done');
@@ -707,6 +762,10 @@ const events = termine.events
       done.hidden = false;
       done.scrollIntoView({ block: 'center' });
     }
+  }
+  const params = new URLSearchParams(location.search);
+  if (params.get('anfrage') === 'gesendet') {
+    showSent();
     history.replaceState({}, document.title, location.pathname + '#anfrage');
   }
 </script>

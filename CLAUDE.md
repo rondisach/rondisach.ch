@@ -28,7 +28,7 @@ Content is edited by non-developers through Pages CMS (app.pagescms.org), config
 - `src/data/*.json`: all copy, prices, pizzas, FAQ, dates, banner, contact data and the Umami ID. Pages import these JSON files directly.
 - `src/content/impressionen/*.md`: event photo albums (frontmatter only). They are loaded via `import.meta.glob` in `src/lib/albums.ts`, not through Astro content collections.
 - `src/assets/uploads/`: CMS uploads. Data files store images as path strings (`/src/assets/uploads/x.webp`); `upload()` in `src/lib/images.ts` resolves them to `ImageMetadata` for `astro:assets` and warns when a file is missing.
-- `src/data/kontakt.json` `email` is also the recipient of the enquiry form (posted to formsubmit.co in `src/pages/index.astro`).
+- The enquiry form posts to Formspree (`formEndpoint` in `src/pages/index.astro`; the recipient address is set in the Formspree account, not in `kontakt.json`). JavaScript sends it in the background; on failure the form shows WhatsApp and e-mail links prefilled with the entered data.
 - Past entries in `termine.json` are hidden automatically at build time.
 
 ## Pages and layout
