@@ -1,62 +1,40 @@
 ---
 // Handy-Einstieg (bis 760px Breite) statt des grossen 3D-Gartens: ruhig und einfach.
-// Titel, darunter eine Pizza in 3D – aus dem Foto berechnet, mit aufgewölbtem Rand und Belag –, die sich langsam dreht.
-// Mit dem Finger lässt sie sich drehen, Antippen zeigt die nächste Sorte aus pizzen.json. Darunter der Anfrage-Knopf.
-// Szene: src/scripts/handy/pizzaScene.ts (wird nur auf dem Handy geladen).
-// Ohne WebGL oder bei reduzierter Bewegung: einfach das Foto der ersten Pizza.
-import { getImage } from 'astro:assets';
-import pizzen from '../data/pizzen.json';
+// Titel, darunter eine kleine Animation in Schleife: Zwei vom rondisach-Team stehen am Pizzaofen,
+// sie belegt eine Pizza, er schiebt sie mit der Schaufel in den Ofen. Darunter der Anfrage-Knopf.
+// Die Animation ist ein animiertes WebP (public/assets/handy/ofen.webp, rund 360 KB); kein JavaScript, kein 3D.
+// Bei «reduzierter Bewegung» zeigt der Browser stattdessen ein Standbild (ofen-still.webp).
+// Wie die Animation entsteht: animation/handy-ofen/LIESMICH.md
 import rezensionen from '../data/rezensionen.json';
-import { upload } from '../lib/images';
 
-const sorten = pizzen.pizzas.map((p) => ({ name: p.name, img: upload(p.image) })).filter((s) => s.img);
-// 1200 px: So gross wird die Pizza auf dem Handy wirklich gezeichnet (volle Breite, dreifache Pixeldichte) – sonst wirkt sie unscharf.
-const bilder = await Promise.all(sorten.map((s) => getImage({ src: s.img!, width: 1200, format: 'webp' })));
-const srcs = bilder.map((b) => b.src);
-const erste = sorten[0];
-const ersteBild = bilder[0];
-// Leeres Mini-Bild für den Computer, wo dieser Einstieg ausgeblendet ist (dort muss das Foto nicht geladen werden)
+const OFEN = '/assets/handy/ofen.webp';
+const OFEN_STILL = '/assets/handy/ofen-still.webp';
+// Leeres Mini-Bild für den Computer, wo dieser Einstieg ausgeblendet ist (dort muss die Animation nicht geladen werden)
 const LEER = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 const rating = rezensionen.rating.toFixed(1).replace('.', ',');
 ---
 
-<section class="hp" aria-label="Einleitung" data-srcs={JSON.stringify(srcs)} data-names={JSON.stringify(sorten.map((s) => s.name))}>
-  {/* Schon vor dem ersten Bild festlegen, ob die 3D-Pizza kommt. Sonst blitzt beim Öffnen kurz das flache Foto auf. */}
-  <script is:inline>
-    (function () {
-      var hp = document.currentScript.parentElement;
-      if (window.WebGLRenderingContext && matchMedia('(max-width: 760px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) hp.classList.add('live');
-    })();
-  </script>
+<section class="hp" aria-label="Einleitung">
   {/* Auf der Seite gibt es nur eine h1 (im 3D-Einstieg); hier dieselbe Optik ohne zweite h1 */}
   <div class="kicker">pizza catering · luzern</div>
   <p class="hpTitle">eifach e <span class="red">rondi</span> sach.</p>
 
   <div class="stage">
-    <canvas class="cv" aria-hidden="true"></canvas>
-    {/* Das Foto ist dasselbe Bild wie die erste 3D-Pizza: Es wird früh geladen und dann für die 3D-Pizza wiederverwendet.
-        Zu sehen ist es nur ohne 3D (kein WebGL, reduzierte Bewegung). */}
-    {
-      erste && ersteBild && (
-        <picture>
-          <source media="(min-width: 761px)" srcset={LEER} />
-          <img
-            class="still"
-            src={ersteBild.src}
-            width={ersteBild.attributes.width}
-            height={ersteBild.attributes.height}
-            alt={`Pizza ${erste.name}`}
-            loading="eager"
-            decoding="async"
-          />
-        </picture>
-      )
-    }
+    <picture>
+      <source media="(min-width: 761px)" srcset={LEER} />
+      <source media="(prefers-reduced-motion: reduce)" srcset={OFEN_STILL} />
+      <img
+        class="ofen"
+        src={OFEN}
+        width="720"
+        height="560"
+        alt="Zwei vom rondisach-Team am Pizzaofen: Sie belegt eine Pizza, er schiebt eine Pizza mit der Schaufel in den Ofen."
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </picture>
   </div>
-  <p class="label" aria-live="polite">
-    <span class="name">{erste?.name}</span>
-    <span class="hint">antippen für die nächste</span>
-  </p>
 
   <p class="lead">Handgemachte Pizza, frisch bei euch vor Ort gebacken.</p>
   <a class="btn handyCta" href="#anfrage" data-umami-event="Handy Pizza: anfragen">pizza anfragen</a>
@@ -69,72 +47,6 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
     )
   }
 </section>
-
-<script>
-  const root = document.querySelector<HTMLElement>('.hp');
-  const webglOk = () => {
-    try {
-      const c = document.createElement('canvas');
-      return !!(c.getContext('webgl2') || c.getContext('webgl'));
-    } catch {
-      return false;
-    }
-  };
-
-  // Die Klasse «live» (3D-Pizza statt Foto) setzt schon das kleine Skript oben in der Section, vor dem ersten Bild:
-  // nur auf dem Handy und ohne reduzierte Bewegung. Klappt es doch nicht, kommt das Foto zurück.
-  if (root?.classList.contains('live')) {
-    if (webglOk()) init(root).catch(() => root.classList.remove('live'));
-    else root.classList.remove('live');
-  }
-
-  async function init(root: HTMLElement) {
-    const { createPizzaScene } = await import('../scripts/handy/pizzaScene');
-    const srcs: string[] = JSON.parse(root.dataset.srcs || '[]');
-    const names: string[] = JSON.parse(root.dataset.names || '[]');
-    const canvas = root.querySelector<HTMLCanvasElement>('.cv')!;
-    const name = root.querySelector<HTMLElement>('.name')!;
-
-    const scene = createPizzaScene(canvas, srcs, (i) => {
-      if (name.textContent !== names[i]) {
-        name.textContent = names[i];
-        name.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'ease-out' });
-      }
-    });
-
-    // Beim Wegscrollen kippt die Pizza etwas (nur bei Änderung, über rAF gebündelt)
-    let ticking = false;
-    const update = () => {
-      ticking = false;
-      const rect = root.getBoundingClientRect();
-      scene.setScroll(-rect.top / Math.max(1, rect.height));
-    };
-    addEventListener(
-      'scroll',
-      () => {
-        if (!ticking) {
-          ticking = true;
-          requestAnimationFrame(update);
-        }
-      },
-      { passive: true },
-    );
-    update();
-
-    // Nur rendern, solange die Pizza sichtbar ist
-    new IntersectionObserver(([e]) => (e.isIntersecting ? scene.start() : scene.stop())).observe(canvas);
-
-    // Ist die erste Pizza da, blendet sie weich ein, während sie von oben hereinkommt.
-    // Lässt sich ihr Bild nicht laden, kommt das Foto zurück.
-    scene.ready.then(
-      () => requestAnimationFrame(() => root.classList.add('ready')),
-      () => {
-        scene.stop();
-        root.classList.remove('live');
-      },
-    );
-  }
-</script>
 
 <style>
   .hp {
@@ -173,64 +85,21 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
     }
 
     .stage {
-      position: relative;
       width: calc(100% + var(--gutter) * 2);
-      aspect-ratio: 1 / 0.86;
-      margin-top: 6px;
+      margin-top: 10px;
     }
-    .cv {
-      position: absolute;
-      inset: 0;
+    .ofen {
+      display: block;
       width: 100%;
-      height: 100%;
-      display: none;
-      /* Den Schatten unter der Pizza unten sanft auslaufen lassen,
-         sonst endet er als Kante und der Bereich darunter wirkt heller */
-      -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
-      mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
-      opacity: 0;
-      transition: opacity 0.5s ease;
-    }
-    .hp:global(.ready) .cv {
-      opacity: 1;
-    }
-    .still {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 78%;
-      transform: translate(-50%, -50%);
-      filter: drop-shadow(0 14px 16px rgba(60, 35, 20, 0.22));
-    }
-    .hp:global(.live) .cv {
-      display: block;
-    }
-    .hp:global(.live) .still {
-      display: none;
-    }
-
-    .label {
-      margin: -4px 0 0;
-      display: grid;
-      gap: 2px;
-    }
-    .name {
-      font-family: var(--font-display);
-      font-weight: 800;
-      font-size: 24px;
-      letter-spacing: -0.04em;
-    }
-    .hint {
-      display: none;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .hp:global(.live) .hint {
-      display: block;
+      height: auto;
+      aspect-ratio: 720 / 560;
+      /* Die Ränder weich in den Seitenhintergrund auslaufen lassen, damit keine Bildkante zu sehen ist */
+      -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 62%, transparent 100%);
+      mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 62%, transparent 100%);
     }
 
     .lead {
-      margin: 18px 0 20px;
+      margin: 8px 0 20px;
       font-size: 17px;
       line-height: 1.45;
       color: var(--ink-2);

@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>rondisach – zwei am Pizzaofen</title>
+<style>html,body{margin:0;background:#f3eee4;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<script type="module">
+// Zwei Leute am Pizzaofen, als Schleife (DUR Sekunden). Jede Bewegung ist eine Funktion der Phase, damit das Ende nahtlos in den Anfang übergeht.
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { clamp, lerp, seg, ss, eio, back, mulberry, track, TAU } from '/core/lib.js';
+
+const L = 6;                       // Länge der Schleife in Sekunden
+window.DUR = L;
+const W = innerWidth, H = innerHeight;
+const BG = 0xf3eee4;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.setClearColor(BG, 1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(26, W / H, 0.1, 60);
+const Q = new URLSearchParams(location.search);
+const CAM = (Q.get('cam') || '0.55,3.4,9.3').split(',').map(Number);
+const LOOK = (Q.get('look') || '-0.36,0.82,-0.2').split(',').map(Number);
+camera.position.set(...CAM);
+camera.lookAt(...LOOK);
+
+// Licht: weich und warm, ein Hauptlicht von links vorne oben mit weichem Schatten
+scene.add(new THREE.HemisphereLight(0xfff6ea, 0xe9d9c6, 1.55));
+const sun = new THREE.DirectionalLight(0xfff1e0, 1.9);
+sun.position.set(-3.5, 7, 5);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 });
+sun.shadow.radius = 9;
+sun.shadow.bias = -0.0008;
+sun.shadow.normalBias = 0.02;
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffe6d6, 0.45);
+fill.position.set(5, 2, 3);
+scene.add(fill);
+
+// Boden: nur der Schatten wird gezeichnet, sonst bleibt die Seitenfarbe
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ color: 0x6b4a32, opacity: 0.16 }));
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// weicher Kontaktschatten (radialer Verlauf) unter Dingen, die auf dem Boden stehen
+const blobTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, 'rgba(90,55,35,0.55)'); r.addColorStop(0.55, 'rgba(90,55,35,0.22)'); r.addColorStop(1, 'rgba(90,55,35,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+function blob(x, z, sx, sz, op = 1) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, opacity: op }));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, 0.003, z); m.scale.set(sx, sz, 1); scene.add(m); return m;
+}
+
+const mats = {};
+const mat = (hex, rough = 0.82) => (mats[hex + '/' + rough] ??= new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: 0 }));
+function mesh(geo, m, parent = scene, cast = true) {
+  const o = new THREE.Mesh(geo, typeof m === 'number' ? mat(m) : m);
+  o.castShadow = cast; o.receiveShadow = true; parent.add(o); return o;
+}
+const rbox = (w, h, d, r = 0.03, seg = 3) => new RoundedBoxGeometry(w, h, d, seg, r);
+
+const C = {
+  base: 0xfaf1df, slab: 0xf7f3ee, dome: 0xf4ae92, domeHi: 0xf8c3a8,
+  brick: [0xeeb77c, 0xee8573, 0xf3c993, 0xe99e7c], inside: 0x3e2330,
+  log: 0xa96d4a, logEnd: 0xd7a072, logRing: 0xb97d55, door: 0xa9bcd4, wood: 0xd9a676,
+  dough: 0xf2d7a3, rim: 0xe8bd85, sauce: 0xd75a43, cheese: 0xfff3d4, basil: 0x5f9f4f, baked: 0xd59258,
+};
+
+// ───────────────────────── Ofen ─────────────────────────
+const oven = new THREE.Group();
+oven.position.set(0.85, 0, -0.55);
+oven.rotation.y = -Math.PI / 4;   // Mund schaut nach links vorne, zum Tisch hin
+scene.add(oven);
+const BW = 2.0, BD = 1.8, BH = 1.0;            // Sockel
+mesh(rbox(BW, BH, BD, 0.06), C.base, oven).position.set(0, BH / 2, -0.1);
+const SL = 0.14;                                // Platte
+mesh(rbox(BW + 0.22, SL, BD + 0.2, 0.05), C.slab, oven).position.set(0, BH + SL / 2, -0.1);
+const TOP = BH + SL;
+
+// Bogenform: Rechteck (Höhe hr) mit Halbkreis (Radius r) obendrauf, unten offen
+function archShape(r, hr) {
+  const s = new THREE.Shape();
+  s.moveTo(-r, 0); s.lineTo(-r, hr); s.absarc(0, hr, r, Math.PI, 0, true); s.lineTo(r, 0); s.lineTo(-r, 0);
+  return s;
+}
+// Innenraum: ausgestülpte Bogenform, nur von innen gezeichnet (wie ein Raum), dunkel
+function niche(r, hr, depth, parent, x, y, zFront) {
+  const g = new THREE.ExtrudeGeometry(archShape(r, hr), { depth, bevelEnabled: false, curveSegments: 24 });
+  const m = new THREE.MeshStandardMaterial({ color: C.inside, roughness: 1, side: THREE.BackSide });
+  const o = new THREE.Mesh(g, m); o.position.set(x, y, zFront - depth); o.receiveShadow = false; parent.add(o); return o;
+}
+// Ziegel entlang eines Bogens; gibt die Liste zurück
+function brickArch(parent, x, y, z, r, hr, n, side = 2, seed = 1) {
+  const R = mulberry(seed), out = [];
+  const put = (px, py, ang, w, h) => {
+    const col = C.brick[Math.floor(R() * C.brick.length)];
+    const b = mesh(rbox(w, h, 0.07, 0.018), col, parent);
+    b.position.set(x + px, y + py, z); b.rotation.z = ang; out.push(b);
+  };
+  const rr = r + 0.05;
+  for (let i = 0; i < n; i++) {
+    const a = Math.PI * (i + 0.5) / n;
+    put(Math.cos(a) * rr, hr + Math.sin(a) * rr, a - Math.PI / 2, (Math.PI * rr / n) * 0.86, 0.1);
+  }
+  for (let k = 0; k < side; k++) {
+    const hy = hr * (k + 0.5) / side;
+    for (const sx of [-1, 1]) put(sx * rr, hy, Math.PI / 2, (hr / side) * 0.86, 0.1);
+  }
+  return out;
+}
+
+// Holzfach unten im Sockel
+const NR = 0.36, NH = 0.26, front = -0.1 + BD / 2;
+niche(NR, NH, 0.9, oven, 0, 0.0, front + 0.002);
+brickArch(oven, 0, 0.0, front + 0.02, NR, NH, 9, 2, 7);
+// Holzscheite im Fach, gestapelt 4-3-2-1
+const logGeo = new THREE.CylinderGeometry(1, 1, 1, 18);
+const ringGeo = new THREE.CircleGeometry(1, 18);
+function log(parent, x, y, z, r, len, rx = Math.PI / 2, ry = 0) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(rx, ry, 0); parent.add(g);
+  const c = mesh(logGeo, C.log, g); c.scale.set(r, len, r);
+  for (const s of [1, -1]) {
+    const e = mesh(ringGeo, C.logEnd, g, false); e.scale.set(r * 0.94, r * 0.94, 1); e.position.y = s * (len / 2 + 0.001); e.rotation.x = -s * Math.PI / 2;
+    const e2 = mesh(ringGeo, C.logRing, g, false); e2.scale.set(r * 0.45, r * 0.45, 1); e2.position.y = s * (len / 2 + 0.002); e2.rotation.x = -s * Math.PI / 2;
+  }
+  return g;
+}
+{
+  const r = 0.075, R = mulberry(3);
+  for (let row = 0; row < 4; row++) for (let i = 0; i < 4 - row; i++) {
+    const x = (i - (3 - row) / 2) * r * 2.05, y = r + row * r * 1.78;
+    log(oven, x, y, front - 0.25 + R() * 0.06, r, 0.62);
+  }
+}
+// kleine Tür seitlich am Sockel
+{
+  const s = new THREE.Shape(); s.moveTo(-0.2, 0); s.lineTo(-0.2, 0.2); s.absarc(0, 0.2, 0.2, Math.PI, 0, true); s.lineTo(0.2, 0); s.lineTo(-0.2, 0);
+  const g = new THREE.ExtrudeGeometry(s, { depth: 0.04, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 3, curveSegments: 20 });
+  const d = mesh(g, C.door, oven); d.rotation.y = Math.PI / 2; d.position.set(BW / 2 - 0.005, 0.12, 0.28);
+  const h = mesh(rbox(0.035, 0.035, 0.12, 0.012), 0x8a5a3c, oven); h.position.set(BW / 2 + 0.07, 0.34, 0.2);
+}
+
+// Kuppel
+const DR = 0.78, DZ = -0.15;
+const dome = mesh(new THREE.SphereGeometry(DR, 48, 24, 0, TAU, 0, Math.PI / 2), C.dome, oven);
+dome.position.set(0, TOP, DZ);
+// Ziegelband rund um den Kuppelfuss (vorne beim Mund ausgelassen)
+{
+  const R = mulberry(11), n = 30;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * TAU;
+    if (Math.abs(Math.atan2(Math.sin(a - Math.PI / 2), Math.cos(a - Math.PI / 2))) < 0.5) continue;
+    const b = mesh(rbox(0.15, 0.09, 0.09, 0.02), C.brick[Math.floor(R() * 4)], oven);
+    b.position.set(Math.cos(a) * (DR + 0.02), TOP + 0.045, DZ + Math.sin(a) * (DR + 0.02));
+    b.rotation.y = -a + Math.PI / 2;
+  }
+}
+// Mund: vorstehender Bogen in Kuppelfarbe, mit Ziegelkranz
+const MR = 0.3, MH = 0.14, MZ = 0.82;           // Radius, gerade Höhe, Vorderkante
+{
+  const outer = archShape(MR + 0.13, MH), inner = new THREE.Path();
+  inner.moveTo(-MR, 0); inner.lineTo(MR, 0); inner.lineTo(MR, MH); inner.absarc(0, MH, MR, 0, Math.PI, false); inner.lineTo(-MR, 0);
+  outer.holes.push(inner);
+  const g = new THREE.ExtrudeGeometry(outer, { depth: 0.62, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 3, curveSegments: 28 });
+  const c = mesh(g, C.dome, oven); c.position.set(0, TOP, MZ - 0.62 - 0.03);
+}
+// Innenraum: Tunnel (nur Wände), dahinter ein dunkler Kuppelraum mit Boden.
+// Die Kuppel bekommt per Stencil ein Loch in Form des Mundes, damit man hineinsieht.
+{
+  const dark = new THREE.MeshStandardMaterial({ color: C.inside, roughness: 1, side: THREE.BackSide });
+  const g = new THREE.ExtrudeGeometry(archShape(MR - 0.004, MH), { depth: 0.75, bevelEnabled: false, curveSegments: 24 });
+  const lining = new THREE.Mesh(g, [new THREE.MeshBasicMaterial({ visible: false }), dark]);
+  lining.position.set(0, TOP + 0.001, MZ + 0.01 - 0.75); oven.add(lining);
+  const room = new THREE.Mesh(new THREE.SphereGeometry(DR - 0.08, 40, 20, 0, TAU, 0, Math.PI / 2), dark);
+  room.position.set(0, TOP, DZ); oven.add(room);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(DR - 0.08, 40), new THREE.MeshStandardMaterial({ color: 0x8a5448, roughness: 1 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, TOP + 0.003, DZ); floor.receiveShadow = false; oven.add(floor);
+  const mask = new THREE.Mesh(new THREE.ShapeGeometry(archShape(MR, MH), 24), new THREE.MeshBasicMaterial({
+    colorWrite: false, depthWrite: false, stencilWrite: true, stencilRef: 1,
+    stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp,
+  }));
+  mask.position.set(0, TOP + 0.001, MZ + 0.04); mask.renderOrder = 1; oven.add(mask);
+  dome.material = dome.material.clone();
+  Object.assign(dome.material, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc });
+  dome.renderOrder = 2;
+}
+brickArch(oven, 0, TOP, MZ + 0.035, MR + 0.02, MH, 9, 1, 5);
+// Kamin
+{
+  const k = new THREE.Group(); k.position.set(0.12, TOP + DR - 0.12, DZ - 0.28); oven.add(k);
+  mesh(rbox(0.26, 0.36, 0.26, 0.04), C.domeHi, k).position.y = 0.18;
+  const R = mulberry(21);
+  for (let i = 0; i < 2; i++) mesh(rbox(0.135, 0.075, 0.28, 0.015), C.brick[Math.floor(R() * 4)], k).position.set(-0.066 + i * 0.132, 0.3, 0);
+  mesh(rbox(0.34, 0.06, 0.34, 0.02), C.slab, k).position.y = 0.38;
+}
+
+// Feuer im Innern
+const fireGroup = new THREE.Group(); fireGroup.position.set(-0.26, TOP, DZ - 0.12); fireGroup.rotation.y = 0.5; oven.add(fireGroup);
+const flameGeo = (() => {
+  const pts = [[0, 0], [0.07, 0.02], [0.1, 0.07], [0.09, 0.13], [0.06, 0.2], [0.025, 0.27], [0, 0.31]].map(([x, y]) => new THREE.Vector2(x, y));
+  return new THREE.LatheGeometry(pts, 14);
+})();
+const flames = [];
+[[-0.15, 0, 1.25, 0xff9a5c, 0], [0.0, -0.05, 1.6, 0xffb46a, 1], [0.15, 0.02, 1.3, 0xff8a66, 2], [-0.06, 0.08, 1.05, 0xffd27c, 3], [0.08, 0.09, 0.95, 0xffe19a, 4]]
+  .forEach(([x, z, s, col, i]) => {
+    const f = new THREE.Mesh(flameGeo, new THREE.MeshBasicMaterial({ color: col }));
+    f.position.set(x, 0.02, z); f.userData = { s, i }; fireGroup.add(f); flames.push(f);
+  });
+// Glut-Scheite unter dem Feuer
+log(fireGroup, -0.08, 0.04, 0.0, 0.04, 0.34, 0, Math.PI / 2 + 0.3).rotation.z = Math.PI / 2;
+log(fireGroup, 0.08, 0.04, 0.02, 0.04, 0.34, 0, Math.PI / 2 - 0.4).rotation.z = Math.PI / 2;
+const fireLight = new THREE.PointLight(0xff9a50, 3.0, 1.9, 1.3);
+fireLight.position.set(-0.15, TOP + 0.25, DZ + 0.1);
+oven.add(fireLight);
+// warmer Schein vor dem Mund
+const glowTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, 'rgba(255,170,90,0.85)'); r.addColorStop(0.5, 'rgba(255,150,80,0.25)'); r.addColorStop(1, 'rgba(255,140,70,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.55 }));
+glow.position.set(-0.22, TOP + 0.2, DZ - 0.05); glow.scale.set(0.8, 0.65, 1); oven.add(glow);
+// Funken, die aus dem Mund steigen
+const sparks = [];
+for (let i = 0; i < 7; i++) {
+  const s = new THREE.Mesh(new THREE.SphereGeometry(0.012, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffc070, transparent: true }));
+  oven.add(s); sparks.push(s);
+}
+// Holzscheite vor dem Ofen
+log(scene, 1.65, 0.075, 0.95, 0.075, 0.6, Math.PI / 2, 0.9 + Math.PI / 2);
+log(scene, 1.52, 0.075, 1.2, 0.075, 0.55, Math.PI / 2, 0.6 + Math.PI / 2);
+log(scene, 1.6, 0.215, 1.08, 0.075, 0.6, Math.PI / 2, 0.75 + Math.PI / 2);
+blob(0.85, -0.55, 3.0, 3.0, 0.9);
+blob(1.58, 1.08, 0.9, 0.7, 0.7);
+
+// ───────────────────────── Pizza ─────────────────────────
+const toppingR = mulberry(42);
+const TOPS = [];
+for (let i = 0; i < 16; i++) {
+  const a = i * 2.39996 + 0.4, r = 0.035 + 0.115 * Math.sqrt((i + 0.5) / 16);
+  TOPS.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, basil: i % 3 === 2, rot: toppingR() * TAU, s: 0.85 + toppingR() * 0.3 });
+}
+function makePizza() {
+  const g = new THREE.Group();
+  const base = mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.02, 40), C.dough, g); base.position.y = 0.01;
+  const rim = mesh(new THREE.TorusGeometry(0.19, 0.028, 10, 40), C.rim, g); rim.rotation.x = Math.PI / 2; rim.position.y = 0.022;
+  const sauce = mesh(new THREE.CylinderGeometry(1, 1, 0.006, 40), new THREE.MeshStandardMaterial({ color: C.sauce, roughness: 0.6 }), g, false);
+  sauce.position.y = 0.023;
+  const tops = TOPS.map(t => {
+    const m = t.basil
+      ? mesh(new THREE.SphereGeometry(0.03, 10, 6), C.basil, g, false)
+      : mesh(new THREE.SphereGeometry(0.034, 12, 8), C.cheese, g, false);
+    m.userData = t; m.position.set(t.x, 0.026, t.z); m.rotation.y = t.rot; return m;
+  });
+  g.userData = { base, rim, sauce, tops };
+  return g;
+}
+// sauce: 0..1 Radius, tops: Anzahl sichtbarer Beläge (mit Kommastelle fürs Aufploppen), bake 0..1
+function setPizza(p, sauce, tops, bake = 0, dark = 0) {
+  const u = p.userData, sr = 0.165 * clamp(sauce);
+  u.sauce.visible = sr > 0.002; u.sauce.scale.set(sr, 1, sr);
+  u.tops.forEach((m, i) => {
+    const k = back(clamp(tops - i), 2.2), t = m.userData;
+    m.visible = k > 0.01;
+    if (t.basil) m.scale.set(k * t.s * 1.1, k * 0.22, k * t.s * 0.6); else m.scale.set(k * t.s, k * 0.4, k * t.s);
+  });
+  const doughC = new THREE.Color(C.dough).lerp(new THREE.Color(C.baked), bake * 0.5);
+  const rimC = new THREE.Color(C.rim).lerp(new THREE.Color(C.baked), bake);
+  const darkC = new THREE.Color(C.inside);
+  u.base.material = u.base.material.clone(); u.rim.material = u.rim.material.clone();
+  u.base.material.color.copy(doughC.lerp(darkC, dark)); u.rim.material.color.copy(rimC.lerp(darkC, dark));
+}
+
+// ───────────────────────── Tisch ─────────────────────────
+const TX = -2.2, TZ = -0.2, TY = 0.78, TW = 1.2, TD = 0.74;
+{
+  const t = new THREE.Group(); scene.add(t);
+  mesh(rbox(TW, 0.07, TD, 0.025), C.wood, t).position.set(TX, TY - 0.035, TZ);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) mesh(rbox(0.07, TY - 0.07, 0.07, 0.02), 0xc8945f, t).position.set(TX + sx * (TW / 2 - 0.09), (TY - 0.07) / 2, TZ + sz * (TD / 2 - 0.09));
+  mesh(rbox(TW - 0.2, 0.04, TD - 0.2, 0.015), 0xc8945f, t).position.set(TX, 0.22, TZ);
+  // Mehlbrett
+  mesh(rbox(0.62, 0.025, 0.52, 0.012), 0xf1dcb7, t).position.set(TX + 0.12, TY + 0.012, TZ + 0.02);
+  blob(TX, TZ, 1.7, 1.15, 0.8);
+}
+// Teiglinge-Stapel links
+const STACK = new THREE.Vector3(TX - 0.45, TY, TZ - 0.12);
+for (let i = 0; i < 3; i++) {
+  const d = mesh(new THREE.CylinderGeometry(0.13, 0.135, 0.035, 28), C.dough, scene);
+  d.position.set(STACK.x, TY + 0.018 + i * 0.036, STACK.z); d.scale.set(1, 1, 0.98);
+}
+// Saucentopf mit Kelle hinten rechts
+const POT = new THREE.Vector3(TX + 0.18, TY, TZ - 0.27);
+{
+  const pot = mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.13, 26), 0xf0a490, scene); pot.position.set(POT.x, TY + 0.065, POT.z);
+  const s = mesh(new THREE.CylinderGeometry(0.098, 0.098, 0.01, 26), C.sauce, scene, false); s.position.set(POT.x, TY + 0.12, POT.z);
+}
+const ladle = new THREE.Group(); scene.add(ladle);
+mesh(new THREE.SphereGeometry(0.045, 14, 8, 0, TAU, Math.PI / 2, Math.PI / 2), 0xdedad5, ladle).position.y = 0.0;
+{ const h = mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.3, 8), 0xdedad5, ladle); h.position.set(0, 0.15, 0); }
+// Schale mit Belag vorne links
+const BOWL = new THREE.Vector3(TX - 0.42, TY, TZ + 0.22);
+{
+  const b = mesh(new THREE.SphereGeometry(0.11, 22, 10, 0, TAU, Math.PI / 2, Math.PI / 2), 0xa9c4da, scene); b.position.set(BOWL.x, TY + 0.11, BOWL.z);
+  b.material = b.material.clone(); b.material.side = THREE.DoubleSide;
+  const R = mulberry(5);
+  for (let i = 0; i < 9; i++) {
+    const a = R() * TAU, r = R() * 0.07;
+    const m = mesh(new THREE.SphereGeometry(0.03, 10, 6), i % 3 ? C.cheese : C.basil, scene, false);
+    m.position.set(BOWL.x + Math.cos(a) * r, TY + 0.085, BOWL.z + Math.sin(a) * r); m.scale.set(1, 0.5, 1);
+  }
+}
+
+// ───────────────────────── Figuren ─────────────────────────
+const Y = new THREE.Vector3(0, 1, 0);
+const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 14);
+const sphGeo = new THREE.SphereGeometry(1, 24, 16);
+function limb(parent, color, r) {
+  const c = mesh(cylGeo, color, parent); c.scale.set(r, 1, r);
+  const j = mesh(sphGeo, color, parent); j.scale.setScalar(r);
+  return { c, j, r };
+}
+const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), tmpC = new THREE.Vector3();
+function placeLimb(l, a, b) {       // Zylinder von a nach b (in Weltkoordinaten), Gelenkkugel bei a
+  tmpA.subVectors(b, a); const len = tmpA.length();
+  l.c.position.addVectors(a, b).multiplyScalar(0.5);
+  l.c.quaternion.setFromUnitVectors(Y, tmpA.normalize());
+  l.c.scale.set(l.r, len, l.r);
+  l.j.position.copy(a);
+}
+// Zwei-Glieder-IK: Schulter S, Ziel T, Längen a/b, Ellbogen Richtung pole → Ellbogen E (in out)
+function ik(S, T, a, b, pole, out) {
+  const d0 = tmpA.subVectors(T, S).length(), dir = tmpA.normalize().clone();
+  const d = clamp(d0, Math.abs(a - b) + 1e-3, a + b - 1e-3);
+  const along = (a * a - b * b + d * d) / (2 * d), h = Math.sqrt(Math.max(0, a * a - along * along));
+  const p = tmpB.copy(pole).addScaledVector(dir, -pole.dot(dir)).normalize();
+  out.copy(S).addScaledVector(dir, along).addScaledVector(p, h);
+  return S.clone().addScaledVector(dir, d);   // erreichbares Ziel
+}
+
+function buildPerson(o) {
+  const root = new THREE.Group(); scene.add(root);
+  const body = new THREE.Group(); root.add(body);          // dreht sich (Gieren) und neigt sich
+  const legs = [];
+  for (const sx of [-1, 1]) {
+    const hip = new THREE.Group(); hip.position.set(sx * 0.095, 0.5, 0); root.add(hip);
+    const leg = mesh(new THREE.CapsuleGeometry(0.078, 0.36, 6, 14), o.pants, hip); leg.position.y = -0.24;
+    const shoe = mesh(sphGeo, o.shoes, hip); shoe.scale.set(0.085, 0.06, 0.13); shoe.position.set(0, -0.46, 0.035);
+    legs.push(hip);
+  }
+  const torso = new THREE.Group(); torso.position.y = 0.48; body.add(torso);
+  const chest = mesh(new THREE.CapsuleGeometry(0.205, 0.32, 8, 20), o.shirt, torso); chest.position.y = 0.32; chest.scale.set(1.05, 1, 0.84);
+  // Schürze: Zylinderstück vor dem Bauch
+  const apron = mesh(new THREE.CylinderGeometry(0.218, 0.235, 0.56, 24, 1, true, -1.05, 2.1), new THREE.MeshStandardMaterial({ color: o.apron, roughness: 0.9, side: THREE.DoubleSide }), torso);
+  apron.position.set(0, 0.22, 0); apron.scale.set(1.05, 1, 0.86); apron.rotation.y = 0;
+  const strap = mesh(new THREE.TorusGeometry(0.13, 0.014, 6, 20, Math.PI), o.apron, torso); strap.position.set(0, 0.5, 0.08); strap.rotation.x = -0.35;
+  const neck = mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.1, 12), o.skin, torso); neck.position.y = 0.6;
+  const head = new THREE.Group(); head.position.y = 0.86; torso.add(head);
+  const skull = mesh(sphGeo, o.skin, head); skull.scale.set(0.235, 0.225, 0.22);
+  const face = new THREE.Group(); head.add(face);
+  const eyes = [];
+  for (const sx of [-1, 1]) {
+    const e = mesh(sphGeo, 0x2b211e, face, false); e.scale.set(0.026, 0.034, 0.016); e.position.set(sx * 0.078, 0.015, 0.205);
+    const hl = mesh(sphGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }), face, false); hl.scale.setScalar(0.008); hl.position.set(sx * 0.078 + 0.008, 0.028, 0.219);
+    const ch = mesh(sphGeo, new THREE.MeshStandardMaterial({ color: 0xf2988a, roughness: 1, transparent: true, opacity: 0.55 }), face, false); ch.scale.set(0.035, 0.022, 0.01); ch.position.set(sx * 0.125, -0.045, 0.185);
+    eyes.push(e, hl);
+  }
+  const nose = mesh(sphGeo, o.skin, face); nose.scale.set(0.028, 0.025, 0.025); nose.position.set(0, -0.025, 0.222);
+  const smile = mesh(new THREE.TorusGeometry(0.04, 0.008, 6, 16, Math.PI), 0x8a4a3a, face, false); smile.position.set(0, -0.075, 0.206); smile.rotation.z = Math.PI;
+  o.hair(head);
+  const arms = [];
+  for (const sx of [-1, 1]) {
+    const up = limb(body, o.shirt, 0.062), fo = limb(body, o.skin, 0.05);
+    const hand = mesh(sphGeo, o.skin, body); hand.scale.set(0.058, 0.055, 0.058);
+    const sleeve = mesh(sphGeo, o.shirt, body); sleeve.scale.setScalar(0.07);
+    arms.push({ sx, up, fo, hand, sleeve, E: new THREE.Vector3() });
+  }
+  blob(0, 0, 0.7, 0.55, 0.85).userData.follow = root;
+  return { root, body, torso, head, legs, arms, eyes, o };
+}
+
+// Haare und Kopfbedeckung (eigene Figuren)
+const A = buildPerson({
+  shirt: 0x9cc3a6, apron: 0xfbf6ee, pants: 0x75645f, shoes: 0x5a4a45, skin: 0xf1c4a6,
+  hair: head => {
+    const h = mesh(new THREE.SphereGeometry(0.245, 24, 14, 0, TAU, 0, Math.PI * 0.55), 0x5b3a2c, head); h.position.set(0, 0.02, -0.02); h.rotation.x = -0.25;
+    const bun = mesh(sphGeo, 0x5b3a2c, head); bun.scale.setScalar(0.1); bun.position.set(0, 0.12, -0.2);
+    const band = mesh(new THREE.TorusGeometry(0.228, 0.03, 8, 30), 0xee8a78, head); band.rotation.x = Math.PI / 2 - 0.35; band.position.set(0, 0.1, -0.01); band.scale.set(1, 1.0, 1);
+    const knot = mesh(sphGeo, 0xee8a78, head); knot.scale.set(0.05, 0.04, 0.04); knot.position.set(0.0, 0.03, -0.235);
+  },
+});
+const B = buildPerson({
+  shirt: 0x8eaad0, apron: 0xf6efe4, pants: 0x4f5c7a, shoes: 0x3e3a3a, skin: 0xc98f6c,
+  hair: head => {
+    const cap = mesh(new THREE.SphereGeometry(0.245, 24, 12, 0, TAU, 0, Math.PI * 0.5), 0xeab95e, head); cap.position.set(0, 0.03, -0.01); cap.rotation.x = -0.22;
+    const rim = mesh(new THREE.TorusGeometry(0.238, 0.036, 8, 30), 0xe0a94c, head); rim.rotation.x = Math.PI / 2 - 0.22; rim.position.set(0, 0.045, -0.02);
+    const pom = mesh(sphGeo, 0xf3d08f, head); pom.scale.setScalar(0.055); pom.position.set(0, 0.29, -0.06);
+  },
+});
+B.root.scale.setScalar(1.04);
+
+// Schaufel
+const peel = new THREE.Group(); scene.add(peel);
+const BLADE = 0.42;
+{
+  const s = new THREE.Shape();
+  s.moveTo(-0.2, -BLADE / 2); s.lineTo(0.2, -BLADE / 2); s.lineTo(0.23, BLADE / 2 - 0.06); s.quadraticCurveTo(0.23, BLADE / 2, 0.16, BLADE / 2);
+  s.lineTo(0.06, BLADE / 2 + 0.06); s.lineTo(-0.06, BLADE / 2 + 0.06); s.lineTo(-0.16, BLADE / 2); s.quadraticCurveTo(-0.23, BLADE / 2, -0.23, BLADE / 2 - 0.06); s.lineTo(-0.2, -BLADE / 2);
+  const g = new THREE.ExtrudeGeometry(s, { depth: 0.012, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.006, bevelSegments: 2 });
+  const b = mesh(g, 0xe2b06f, peel); b.position.y = -0.006;
+  b.rotation.x = Math.PI / 2;   // Blatt in der XZ-Ebene, die Form-y zeigt nach +Z (Richtung Stiel)
+  const h = mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.6, 10), 0xd39a5c, peel); h.rotation.x = Math.PI / 2; h.position.set(0, 0.012, BLADE / 2 + 0.06 + 0.8);
+}
+const peelPizza = makePizza(); scene.add(peelPizza);
+const tablePizza = makePizza(); scene.add(tablePizza);
+const ovenPizza = makePizza(); oven.add(ovenPizza);
+
+// Schaufel-Haltungen: Blattmitte P und Stielrichtung H (vom Blatt zu den Händen)
+const n3 = (x, y, z) => new THREE.Vector3(x, y, z).normalize().toArray();
+oven.updateMatrixWorld(true);
+const W3 = (x, y, z) => oven.localToWorld(new THREE.Vector3(x, y, z)).toArray();
+const AX = new THREE.Vector3(0, 0, 1).applyQuaternion(oven.quaternion);      // Mundachse nach aussen
+const PICK = [TX + TW / 2 + 0.2, TY + 0.012, TZ + 0.1];
+const MOUTH = W3(0, TOP + 0.05, MZ + 0.36);
+const DEPO = W3(0, TOP + 0.03, 0.12);
+const DEPO2 = W3(0, TOP + 0.03, 0.17);
+const REST = [-0.78, 0.26, 2.02];
+const Hrest = n3(0.12, 0.93, 0.34), Hpick = n3(0.85, 0.12, 0.5), Hmouth = n3(AX.x, -0.1, AX.z), Hin = n3(AX.x, -0.12, AX.z);
+const peelKeys = [
+  [0.0, [...REST, ...Hrest]],
+  [2.3, [...REST, ...Hrest]],
+  [2.95, [...PICK, ...Hpick]],
+  [3.35, [...PICK, ...Hpick]],
+  [3.75, [-0.75, TY + 0.1, 0.25, ...n3(0.15, 0.1, 1)]],
+  [4.15, [...MOUTH, ...Hmouth]],
+  [4.68, [...DEPO, ...Hin]],
+  [4.8, [...DEPO2, ...Hin]],
+  [5.25, [...MOUTH, ...Hmouth]],
+  [5.85, [...REST, ...Hrest]],
+  [6.0, [...REST, ...Hrest]],
+];
+const peelTrack = track(peelKeys);
+function peelPose(t) {
+  const v = peelTrack(t);
+  return { P: new THREE.Vector3(v[0], v[1], v[2]), H: new THREE.Vector3(v[3], v[4], v[5]).normalize() };
+}
+const mbasis = new THREE.Matrix4();
+function setPeel(P, H) {
+  const z = H.clone(), up = new THREE.Vector3(0, 1, 0);
+  const x = new THREE.Vector3().crossVectors(up, z).normalize(), y = new THREE.Vector3().crossVectors(z, x);
+  mbasis.makeBasis(x, y, z); peel.quaternion.setFromRotationMatrix(mbasis); peel.position.copy(P);
+}
+const gripAt = (P, H, d) => P.clone().addScaledVector(H, BLADE / 2 + 0.06 + d);
+
+// Körper so stellen, dass er hinter den Griffen steht (an den Schlüsselbildern berechnet, dazwischen weich)
+function rootFor(t) {
+  const { P, H } = peelPose(t);
+  const g = gripAt(P, H, 0.95), fwd = new THREE.Vector3(-H.x, 0, -H.z).normalize();
+  const r = new THREE.Vector3(g.x, 0, g.z).addScaledVector(fwd, -0.4).add(new THREE.Vector3(fwd.z, 0, -fwd.x).multiplyScalar(0.17));
+  return [r.x, r.z];
+}
+const REST_POS = [-0.45, 1.75];
+const bTrack = track([
+  [0, [...REST_POS, -0.25]], [2.3, [...REST_POS, -0.25]],
+  [2.95, [...rootFor(2.95), -2.11]], [3.35, [...rootFor(3.35), -2.11]],
+  [3.75, [...rootFor(3.75), -2.99]], [4.15, [...rootFor(4.15), -3.93]],
+  [4.68, [...rootFor(4.68), -3.93]], [4.8, [...rootFor(4.8), -3.93]],
+  [5.25, [...rootFor(5.25), -3.93]], [5.85, [...REST_POS, -0.25 - TAU]], [6, [...REST_POS, -0.25 - TAU]],
+]);
+function bRoot(t) { const v = bTrack(clamp(t, 0, L)); return new THREE.Vector3(v[0], 0, v[1]); }
+const bYaw = t => bTrack(clamp(t, 0, L))[2];
+
+// Blinzeln, Atmen, Blick
+function face(p, t, k, lookYaw = 0, lookPitch = 0) {
+  const blink = [0.9, 3.2, 5.1].map(b => Math.max(0, 1 - Math.abs((t - b - k) / 0.07))).reduce((a, b) => Math.max(a, b), 0);
+  p.eyes.forEach((e, i) => { if (i % 2 === 0) e.scale.y = 0.034 * (1 - 0.9 * blink); else e.visible = blink < 0.5; });
+  p.head.rotation.set(lookPitch + Math.sin(TAU * (t / L * 2 + k)) * 0.03, lookYaw, Math.sin(TAU * (t / L + k)) * 0.04);
+  p.torso.scale.set(1, 1 + Math.sin(TAU * (t / L * 3 + k)) * 0.012, 1);
+}
+const pole = new THREE.Vector3();
+function armsTo(p, targets, poleOut = 0.6) {
+  p.root.updateMatrixWorld(true);
+  p.arms.forEach((a, i) => {
+    const S = new THREE.Vector3(a.sx * 0.24, 0.56, 0.0);
+    p.torso.localToWorld(S);
+    const T = targets[i];
+    // Ellbogen nach unten und aussen
+    const side = new THREE.Vector3(a.sx, 0, 0).transformDirection(p.body.matrixWorld);
+    pole.set(0, -1, 0).addScaledVector(side, poleOut).normalize();
+    const sc = p.root.scale.x, la = 0.25 * sc, lb = 0.25 * sc;
+    const hand = ik(S, T, la, lb, pole, a.E);
+    // Weltpunkte in Körperkoordinaten (Gliedmassen hängen am body)
+    const inv = new THREE.Matrix4().copy(p.body.matrixWorld).invert();
+    const s = S.clone().applyMatrix4(inv), e = a.E.clone().applyMatrix4(inv), h = hand.applyMatrix4(inv);
+    placeLimb(a.up, s, e); placeLimb(a.fo, e, h);
+    a.hand.position.copy(h); a.sleeve.position.copy(s);
+  });
+}
+
+// ───────────────────────── Ablauf ─────────────────────────
+function update(tt) {
+  const t = ((tt % L) + L) % L, u = t / L;
+
+  // Feuer
+  flames.forEach(f => {
+    const { s, i } = f.userData;
+    const k = 1 + 0.18 * Math.sin(TAU * (u * (5 + i) + i * 0.37)) + 0.1 * Math.sin(TAU * (u * (11 + i) + i * 0.71));
+    f.scale.set(s * (1 - 0.06 * (k - 1)), s * k, s);
+    f.rotation.z = 0.08 * Math.sin(TAU * (u * (3 + i) + i * 0.2));
+  });
+  fireLight.intensity = 3.0 + 0.45 * Math.sin(TAU * u * 9) + 0.25 * Math.sin(TAU * u * 17 + 1);
+  glow.material.opacity = 0.5 + 0.08 * Math.sin(TAU * u * 9);
+  sparks.forEach((s, i) => {
+    const ph = (u * (i % 2 ? 2 : 3) + i / 7) % 1;
+    s.position.set(-0.12 + 0.24 * ((i * 0.37) % 1) + 0.05 * Math.sin(TAU * (ph + i * 0.2)), TOP + 0.45 + ph * 0.75, MZ + 0.08 + ph * 0.12);
+    s.material.opacity = Math.sin(Math.PI * ph) * 0.9; s.scale.setScalar(1 - ph * 0.6);
+  });
+
+  // ── Person A am Tisch ── s = Zeit seit dem neuen Teigling (Phase 4.3)
+  const s = ((t - 4.3) % L + L) % L;
+  A.root.position.set(TX + 0.12, 0, TZ - 0.62);
+  const toB = Math.atan2(B.root.position.x - A.root.position.x, B.root.position.z - A.root.position.z);
+  const lookB = env(s, 3.7, 4.65, 0.25, 0.25) * 0.6 + env(s, 5.05, 6.0, 0.25, 0.3) * 0.75;
+  A.body.rotation.y = 0.1 + Math.sin(TAU * u) * 0.03;
+  A.body.rotation.x = 0.06 + 0.05 * env(s, 1.7, 3.7, 0.3, 0.3);
+  const lookDown = 0.26 * (1 - lookB);
+  face(A, t, 0, lerp(-0.05, toB - 0.1, lookB), lookDown);
+
+  const PIZ = new THREE.Vector3(TX + 0.12, TY + 0.025, TZ + 0.02);
+  // Teigling vom Stapel holen
+  const lift = seg(s, 0.15, 0.65);
+  const fromStack = new THREE.Vector3(STACK.x, TY + 0.12, STACK.z);
+  const discPos = new THREE.Vector3().lerpVectors(fromStack, PIZ, eio(lift));
+  discPos.y += Math.sin(Math.PI * lift) * 0.12;
+  // Pizza auf dem Tisch: von s=0 bis 5.0 (dann liegt sie auf der Schaufel)
+  const slide = eio(seg(s, 4.62, 5.0));
+  tablePizza.visible = s < 5.0;
+  const slideTo = new THREE.Vector3(PICK[0], PICK[1] + 0.013, PICK[2]);
+  if (s < 0.65) tablePizza.position.copy(discPos);
+  else tablePizza.position.lerpVectors(PIZ, slideTo, slide);
+  const sauce = eio(seg(s, 0.85, 1.65));
+  const nTops = seg(s, 1.75, 3.65) * TOPS.length;
+  setPizza(tablePizza, sauce, nTops);
+  tablePizza.scale.setScalar(lerp(0.66, 1, ss(seg(s, 0.45, 0.85))));   // der Teigling wird ausgezogen
+
+  // Hände von A
+  const rest = [new THREE.Vector3(PIZ.x - 0.3, TY + 0.03, PIZ.z - 0.05), new THREE.Vector3(PIZ.x + 0.3, TY + 0.03, PIZ.z - 0.05)];
+  let hl = rest[0].clone(), hr = rest[1].clone();
+  const blend = (a, b, k) => a.clone().lerp(b, clamp(k));
+  // 1) Teigling holen und hinlegen
+  const k1 = env(s, 0.0, 0.85, 0.15, 0.2);
+  const dl = discPos.clone().add(new THREE.Vector3(-0.11, 0.02, 0.02)), dr = discPos.clone().add(new THREE.Vector3(0.11, 0.02, 0.02));
+  hl = blend(hl, dl, k1); hr = blend(hr, dr, k1);
+  // ausziehen: Hände drücken den Teig flach nach aussen
+  const k1b = env(s, 0.55, 0.95, 0.1, 0.15);
+  hl = blend(hl, PIZ.clone().add(new THREE.Vector3(-0.17, 0.02, 0.05)), k1b);
+  hr = blend(hr, PIZ.clone().add(new THREE.Vector3(0.17, 0.02, 0.05)), k1b);
+  // 2) Sauce mit der Kelle verstreichen (rechte Hand), linke Hand ruht am Rand
+  const k2 = env(s, 0.75, 1.85, 0.12, 0.2);
+  const ladleUse = env(s, 0.78, 1.78, 0.06, 0.06);
+  const spiralR = 0.02 + 0.13 * seg(s, 0.88, 1.6), spA = TAU * 3.2 * seg(s, 0.88, 1.65);
+  const spiral = PIZ.clone().add(new THREE.Vector3(Math.cos(spA) * spiralR, 0.06, Math.sin(spA) * spiralR));
+  const potHand = new THREE.Vector3(POT.x, TY + 0.33, POT.z);
+  const ladleHand = seg(s, 0.75, 0.9) < 1 ? blend(potHand, spiral, seg(s, 0.8, 0.9)) : (s > 1.65 ? blend(spiral, potHand, seg(s, 1.65, 1.8)) : spiral);
+  hr = blend(hr, ladleHand, k2);
+  hl = blend(hl, PIZ.clone().add(new THREE.Vector3(-0.26, 0.0, 0.12)), k2);
+  if (ladleUse > 0.5 || (s > 0.78 && s < 1.78)) { ladle.position.copy(hr).add(new THREE.Vector3(0, -0.29 + 0.04, 0)); ladle.rotation.set(0, 0, 0.15); }
+  else { ladle.position.set(POT.x + 0.02, TY + 0.09, POT.z); ladle.rotation.set(0, 0, 0.25); }
+  // 3) Belag einzeln auflegen: rechte Hand von der Schale zur Stelle
+  const k3 = env(s, 1.65, 3.8, 0.15, 0.2);
+  if (k3 > 0) {
+    const f = nTops, i = Math.min(TOPS.length - 1, Math.floor(f)), fr = f - Math.floor(f);
+    const tp = TOPS[i];
+    const spot = PIZ.clone().add(new THREE.Vector3(tp.x, 0.05 + 0.09 * Math.sin(Math.PI * fr) ** 2, tp.z));
+    const prev = TOPS[Math.max(0, i - 1)];
+    const prevSpot = PIZ.clone().add(new THREE.Vector3(prev.x, 0.05, prev.z));
+    const hand = prevSpot.lerp(spot, ss(fr * 1.6));
+    hr = blend(hr, hand, k3);
+    hl = blend(hl, new THREE.Vector3(BOWL.x + 0.06, TY + 0.13, BOWL.z - 0.02), k3);   // hält die Schale
+  }
+  // 4) Pizza auf die Schaufel schieben
+  const k4 = env(s, 4.45, 5.25, 0.2, 0.2);
+  const pz = tablePizza.position;
+  hl = blend(hl, pz.clone().add(new THREE.Vector3(-0.2, 0.03, -0.06)), k4);
+  hr = blend(hr, pz.clone().add(new THREE.Vector3(-0.16, 0.03, 0.12)), k4);
+  armsTo(A, [hl, hr], 0.8);
+
+  // ── Person B mit der Schaufel ──
+  const { P, H } = peelPose(t);
+  setPeel(P, H);
+  const rp = bRoot(t);
+  // Schritte: Füsse heben, wenn sich der Körper bewegt
+  const v = bRoot(t + 0.04).sub(bRoot(t - 0.04)).length() / 0.08 + Math.abs(bYaw(t + 0.04) - bYaw(t - 0.04)) * 2;
+  B.root.position.copy(rp);
+  B.root.position.y = Math.abs(Math.sin(TAU * u * 6)) * 0.02 * clamp(v * 2);
+  B.legs.forEach((leg, i) => { leg.rotation.x = Math.sin(TAU * u * 6 + i * Math.PI) * 0.35 * clamp(v * 1.5); });
+  const restK = clamp(1 - seg(t, 2.3, 2.8) + seg(t, 5.45, 5.85));
+  B.root.rotation.y = bYaw(t);
+  const push = env(t, 4.1, 4.85, 0.3, 0.12);
+  B.body.rotation.x = 0.06 + push * 0.22 + env(t, 2.8, 3.4, 0.2, 0.2) * 0.15;
+  // Blick: in Ruhe zu A, sonst zur Schaufel
+  const toA0 = Math.atan2(A.root.position.x - rp.x, A.root.position.z - rp.z) - B.root.rotation.y, toA = Math.atan2(Math.sin(toA0), Math.cos(toA0));
+  const restLook = restK * (0.5 + 0.5 * env(t, 0.4, 2.2, 0.3, 0.3));
+  face(B, t, 0.31, lerp(0, clamp(toA, -0.9, 0.9) * 0.8, restLook), lerp(0.25, 0.05, restK));
+  armsTo(B, [gripAt(P, H, lerp(1.35, 0.62, restK)), gripAt(P, H, lerp(0.85, 0.42, restK))], 0.7);
+
+  // Pizza auf der Schaufel (s 5.0 … t 4.75) und im Ofen
+  const onPeel = t >= 3.3 && t < 4.78;
+  peelPizza.visible = onPeel;
+  if (onPeel) {
+    peelPizza.position.copy(P).add(new THREE.Vector3(0, 0.013, 0).applyQuaternion(peel.quaternion));
+    peelPizza.quaternion.copy(peel.quaternion);
+    setPizza(peelPizza, 1, TOPS.length);
+  }
+  const q = ((t - 4.78) % L + L) % L;           // Zeit im Ofen
+  ovenPizza.visible = q < 3.4;
+  ovenPizza.position.set(0, TOP + 0.004, 0.17);
+  setPizza(ovenPizza, 1, TOPS.length, seg(q, 0.2, 2.2), ss(seg(q, 2.5, 3.4)));
+
+  // Kontaktschatten folgen den Figuren
+  scene.traverse(o => { if (o.userData.follow) { o.position.x = o.userData.follow.position.x; o.position.z = o.userData.follow.position.z; } });
+}
+function env(t, a, b, fi = 0.3, fo = 0.3) { return Math.min(seg(t, a, a + fi), 1 - seg(t, b - fo, b)); }
+
+window.render = t => { update(t); renderer.render(scene, camera); };
+render(0);
+window.READY = true;
+</script>
+</body>
+</html>
