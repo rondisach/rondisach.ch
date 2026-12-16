@@ -9,6 +9,17 @@ const links = [
   { href: '/impressionen.html', label: 'impressionen' },
   { href: '/#anfrage', label: 'kontakt' },
 ];
+// Menü auf dem Handy/Tablet: «über uns» und «zutaten» haben dort eine eigene Seite,
+// die Abschnitte der Startseite erreicht man zusätzlich über die Leiste unter den Fakten.
+const mobileLinks = [
+  { href: '/#ablauf', label: 'ablauf' },
+  { href: '/#pizzen', label: 'pizzen' },
+  { href: '/#preise', label: 'angebot' },
+  { href: '/ueber-uns.html', label: 'über uns' },
+  { href: '/ueber-uns.html#zutaten', label: 'zutaten' },
+  { href: '/impressionen.html', label: 'impressionen' },
+  { href: '/#anfrage', label: 'kontakt' },
+];
 const current = Astro.url.pathname;
 ---
 
@@ -32,7 +43,7 @@ const current = Astro.url.pathname;
   </div>
   <nav id="mobileMenu" class="mobileMenu" aria-label="Mobile Navigation" hidden>
     <div class="wrap">
-      {links.map((l) => <a href={l.href}>{l.label}</a>)}
+      {mobileLinks.map((l) => <a href={l.href}>{l.label}</a>)}
       <a class="btn" href="/#anfrage">pizza anfragen</a>
     </div>
   </nav>

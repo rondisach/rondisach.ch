@@ -51,7 +51,7 @@ const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favori
           <div class="seasonHead">
             <span class="no">{no(list.length)}</span>
             <span class="name">{special.title}</span>
-            {special.label && <span class="seasonLabel">❄ {special.label}</span>}
+            {special.label && <span class="seasonLabel">{special.label}</span>}
           </div>
           <ul>
             {special.pizzas!.map((p) => (
@@ -121,7 +121,7 @@ const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favori
         <div class="mSeason">
           <div class="mSeasonHead">
             <h3>{special.title}</h3>
-            {special.label && <span class="seasonLabel">❄ {special.label}</span>}
+            {special.label && <span class="seasonLabel">{special.label}</span>}
           </div>
           <ul>
             {special.pizzas!.map((p) => (
@@ -233,13 +233,13 @@ const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favori
   .item--wish .name {
     color: var(--accent);
   }
-  /* Saison-Specials: hervorgehoben, aber ohne grosses Bild */
+  /* Saison-Specials: rote Karte in der Markenfarbe, Etikett schräg aufgeklebt, ohne grosses Bild */
   .season {
     margin: 10px 0;
-    padding: 18px 18px 14px;
+    padding: 18px 18px 16px;
     border-radius: var(--radius);
-    background: #dfe8ee;
-    color: #13324a;
+    background: var(--accent);
+    color: #fff;
   }
   .seasonHead {
     display: flex;
@@ -248,18 +248,20 @@ const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favori
     gap: 6px 14px;
   }
   .season .no {
-    color: #3f6f93;
+    color: rgb(255 255 255 / 0.7);
     padding-top: 0;
   }
   .seasonLabel {
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: #13324a;
-    color: #fff;
+    padding: 5px 11px;
+    border-radius: 6px;
+    background: var(--cream);
+    color: var(--accent);
+    transform: rotate(-4deg);
+    box-shadow: 0 3px 10px rgb(0 0 0 / 0.18);
   }
   .season ul {
     display: grid;
@@ -283,7 +285,13 @@ const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favori
     letter-spacing: -0.03em;
   }
   .season .ingr {
-    color: #3d5568;
+    color: rgb(255 255 255 / 0.8);
+  }
+  .season .tag,
+  .mSeason .tag {
+    color: #fff;
+    border-color: rgb(255 255 255 / 0.7);
+    background: transparent;
   }
   .tag {
     font-family: var(--font-body);
@@ -419,13 +427,13 @@ const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favori
       font-size: 10px;
       padding: 3px 8px;
     }
-    /* Winter-Specials: gleiche Liste, nur hellblau hinterlegt */
+    /* Winter-Specials: rote Karte, Etikett schräg aufgeklebt */
     .mSeason {
       margin-top: 20px;
-      padding: 20px 18px;
+      padding: 22px 20px 20px;
       border-radius: 20px;
-      background: #dfe8ee;
-      color: #13324a;
+      background: var(--accent);
+      color: #fff;
     }
     .mSeasonHead {
       display: flex;
@@ -435,16 +443,17 @@ const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favori
       gap: 8px;
     }
     .mSeasonHead h3 {
-      font-size: 24px;
-      letter-spacing: -0.04em;
+      font-size: 26px;
+      letter-spacing: -0.045em;
+      text-transform: lowercase;
     }
     .mSeason ul {
       display: grid;
-      gap: 12px;
-      margin: 14px 0 0;
-      padding: 14px 0 0;
+      gap: 14px;
+      margin: 16px 0 0;
+      padding: 16px 0 0;
       list-style: none;
-      border-top: 1px solid rgb(19 50 74 / 0.15);
+      border-top: 1px solid rgb(255 255 255 / 0.25);
     }
     .mSeason li {
       display: grid;
@@ -455,6 +464,7 @@ const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favori
     }
     .mSeason .ingr {
       font-size: 14px;
+      color: rgb(255 255 255 / 0.8);
     }
     /* Noch mehr Sorten: eine Zeile mit Pfeil zur Anfrage */
     .mWish {

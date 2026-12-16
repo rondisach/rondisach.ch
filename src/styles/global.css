@@ -217,6 +217,28 @@ h3 {
   }
 }
 
+/* Kicker-Nummer: am Computer «01 · über uns». Auf dem Handy eine kleine rote Zahl, die neu durchzählt
+   (CSS-Zähler), weil dort «über uns» und «zutaten» nicht auf der Startseite stehen, sondern im Menü. */
+.kNo::after {
+  content: ' · ';
+  white-space: pre;
+}
+@media (max-width: 620px) {
+  .kNo {
+    margin-right: 10px;
+    color: var(--accent);
+    font-size: 0;
+  }
+  .kNo::before {
+    counter-increment: abschnitt;
+    content: counter(abschnitt, decimal-leading-zero);
+    font-size: 12px;
+  }
+  .kNo::after {
+    content: none;
+  }
+}
+
 /* ---------- Abschnittskopf ----------
    Kicker, grosser Titel und darunter eine Zeile mit kurzen Fakten statt eines Fliesstexts daneben.
    Gleicher Aufbau auf allen Seiten, damit nirgends ein einzelner Satz «herumsteht». */

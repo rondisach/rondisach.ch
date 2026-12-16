@@ -1,0 +1,120 @@
+---
+// Über uns: Titel, Einleitungssatz und drei kurze Punkte.
+// Am Computer steht der Abschnitt auf der Startseite. Auf dem Handy ist er dort ausgeblendet (home)
+// und steht nur auf der eigenen Seite «über uns» (im Menü), damit die Startseite direkt mit dem Ablauf beginnt.
+interface Props {
+  /** Nummer im Kicker (nur auf der Startseite) */
+  no?: string;
+  /** Startseite: auf dem Handy ausblenden */
+  home?: boolean;
+  /** Überschrift: h1 auf der eigenen Seite, sonst h2 */
+  level?: 'h1' | 'h2';
+  id?: string;
+}
+const { no, home = false, level = 'h2', id = 'wir' } = Astro.props;
+const H = level;
+// Über uns: drei kurze Punkte statt eines langen Textes
+const pillars = [
+  { title: 'selbst gelernt.', text: 'Angefangen hat es mit Kochabenden für Freunde und Familie. Den Rest haben wir uns selbst beigebracht – und so lange getestet, bis es sitzt.' },
+  { title: 'von hand gemacht.', text: 'Den Teig setzen wir selbst an und lassen ihn 48 Stunden reifen. Jede Pizza ziehen wir von Hand aus.' },
+  { title: 'ohne schnickschnack.', text: 'Ehrliches Essen, frisch gemacht – mit viel Freude an dem, was wir tun.' },
+];
+---
+
+<section class:list={['section', 'about', { home }]} id={id}>
+  <div class="wrap split">
+    <div class="sticky">
+      <div class="kicker">{no && <span class="kNo">{no}</span>}über uns</div>
+      <H class="title">zwei jungs.<br />eine gemeinsame leidenschaft.</H>
+    </div>
+    <div>
+      <p class="story">Wir sind Maurice und Andrin aus der Region Luzern. Wir kochen gern – am liebsten für viele Leute.</p>
+      <ul class="pillars">
+        {pillars.map((p) => (
+          <li>
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .sticky {
+    position: sticky;
+    top: calc(var(--nav-h) + 32px);
+  }
+  @media (max-width: 920px) {
+    .sticky {
+      position: static;
+    }
+  }
+
+  /* Über uns */
+  .story {
+    font-family: var(--font-display);
+    font-size: clamp(26px, 3.4vw, 42px);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    margin: 0 0 clamp(28px, 4vw, 44px);
+  }
+  /* Drei Punkte mit feiner Linie: Titel links, kurzer Text rechts (auf dem Handy untereinander) */
+  .pillars {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .pillars li {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 6px clamp(20px, 3vw, 36px);
+    padding: 20px 0;
+    border-top: 1px solid var(--line);
+  }
+  .pillars h3 {
+    font-size: clamp(22px, 2.2vw, 26px);
+    line-height: 1.05;
+  }
+  .pillars p {
+    margin: 0;
+    color: var(--muted);
+  }
+  @media (max-width: 620px) {
+    .pillars li {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 18px 0;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .home {
+      display: none;
+    }
+    /* Über uns: ein Titel, ein normaler Einleitungssatz, drei kurze Punkte */
+    .story {
+      margin: 0 0 22px;
+      font-family: var(--font-body);
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1.5;
+      letter-spacing: 0;
+      color: var(--ink-2);
+    }
+    .pillars li {
+      gap: 4px;
+      padding: 16px 0;
+    }
+    .pillars h3 {
+      font-size: 20px;
+    }
+    .pillars p {
+      font-size: 15px;
+      line-height: 1.5;
+    }
+  }
+</style>

@@ -1,0 +1,204 @@
+---
+// Zutaten: ruhiges Raster mit den Produkten aus produkte.json.
+// Am Computer auf der Startseite unter den Pizzen; auf dem Handy dort ausgeblendet (home) und nur auf der Seite
+// «über uns» (im Menü: «zutaten»). Auf dem Handy wird die angetippte Zutat grösser, ihr Text steht darunter.
+import { Image } from 'astro:assets';
+import produkte from '../data/produkte.json';
+import { upload } from '../lib/images';
+
+interface Props {
+  /** Nummer im Kicker (nur auf der Startseite) */
+  no?: string;
+  /** Startseite: auf dem Handy ausblenden */
+  home?: boolean;
+}
+const { no, home = false } = Astro.props;
+const products = produkte.items.map((it) => ({ ...it, src: upload(it.image) }));
+---
+
+<section class:list={['section', 'produkte', { home }]} id="zutaten">
+  <div class="wrap">
+    <header class="secHead ingHead">
+      <div class="kicker">{no && <span class="kNo">{no}</span>}zutaten</div>
+      <h2 class="title">{produkte.lead.split(/(?<=\.)\s+/).map((part, i) => <>{i > 0 && <br />}{part}</>)}</h2>
+    </header>
+    <ul class="ingGrid" aria-label="Unsere Zutaten">
+      {products.map((it) => (
+        <li class="ing">
+          <div class="ingImg">
+            {it.src && <Image src={it.src} alt={it.name} widths={[320, 560]} sizes="(max-width: 620px) 64vw, 200px" loading="lazy" />}
+          </div>
+          <span class="ingCat">{it.category}</span>
+          <h3>{it.name}</h3>
+          <p>{it.text}</p>
+        </li>
+      ))}
+    </ul>
+    {/* Handy: Text zum angetippten Produkt (das Skript füllt ihn, ohne Skript steht der erste) */}
+    {products.length > 0 && (
+      <p class="ingInfo" aria-live="polite"><strong>{products[0].name}</strong> {products[0].text}</p>
+    )}
+  </div>
+</section>
+
+<script>
+  // Zutaten: Am Computer wird ein Produkt beim Darüberfahren grösser, auf dem Handy beim Antippen.
+  // Auf dem Handy ist immer eines ausgewählt (zuerst das erste); sein Text steht unter dem Raster.
+  const ings = Array.from(document.querySelectorAll<HTMLElement>('.ing'));
+  const ingInfo = document.querySelector<HTMLElement>('.ingInfo');
+  const handy = matchMedia('(max-width: 620px)');
+  const pickIng = (el: HTMLElement) => {
+    ings.forEach((x) => x.classList.toggle('on', x === el));
+    if (ingInfo) {
+      const name = el.querySelector('h3')?.textContent ?? '';
+      const text = el.querySelector('p')?.textContent ?? '';
+      ingInfo.replaceChildren(Object.assign(document.createElement('strong'), { textContent: name }), ` ${text}`);
+    }
+  };
+  if (ings[0] && handy.matches) ings[0].classList.add('on');
+  ings.forEach((el) => {
+    el.addEventListener('click', (e) => {
+      if (handy.matches) return pickIng(el);
+      if ((e as PointerEvent).pointerType === 'mouse') return;
+      // Computer/Tablet mit Touch: nochmals antippen macht es wieder klein
+      const was = el.classList.contains('on');
+      ings.forEach((x) => x.classList.remove('on'));
+      if (!was) el.classList.add('on');
+    });
+  });
+</script>
+
+<style>
+  /* Zutaten: ruhiges Raster. Ein Produkt wird beim Darüberfahren (Computer) oder Antippen (Handy) grösser. */
+  #zutaten {
+    --section-pad-top: calc(var(--section-pad) * 0.35);
+  }
+  .ingHead {
+    padding-top: clamp(28px, 3vw, 40px);
+    border-top: 1px solid var(--line);
+  }
+  .ingHead .title {
+    text-wrap: balance;
+  }
+  .ingGrid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ing {
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ingImg {
+    aspect-ratio: 1;
+    border-radius: var(--radius-sm);
+    background: var(--panel);
+    overflow: hidden;
+  }
+  /* Die Produktbilder sind freigestellt: Sie füllen die Kachel, der Rand bleibt hell */
+  .ingImg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @media (hover: hover) {
+    .ing:hover .ingImg img {
+      transform: scale(1.1) rotate(-2deg);
+    }
+  }
+  .ing:global(.on) .ingImg img {
+    transform: scale(1.1) rotate(-2deg);
+  }
+  .ingCat {
+    display: block;
+    margin-top: 14px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .ing h3 {
+    margin: 6px 0 6px;
+    font-size: 21px;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+  .ing p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  @media (max-width: 1000px) {
+    .ingGrid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: 32px;
+    }
+  }
+  @media (max-width: 620px) {
+    .ingGrid.swipeRow > .ing {
+      flex-basis: 64%;
+    }
+  }
+  .ingInfo {
+    display: none;
+  }
+
+  @media (max-width: 620px) {
+    .home {
+      display: none;
+    }
+    /* Zutaten: drei Kacheln pro Reihe, angetippte wird grösser, ihr Text steht darunter */
+    .ingHead {
+      padding-top: 44px;
+    }
+    .ingGrid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px 10px;
+    }
+    .ing {
+      cursor: pointer;
+    }
+    .ingImg {
+      border-radius: 14px;
+      transition: box-shadow 0.2s ease;
+    }
+    .ing:global(.on) .ingImg {
+      box-shadow: inset 0 0 0 2px var(--ink);
+    }
+    .ingCat,
+    .ing p {
+      display: none;
+    }
+    .ing h3 {
+      margin: 8px 0 0;
+      font-size: 14px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .ingInfo {
+      display: block;
+      min-height: 128px;
+      margin: 22px 0 0;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: var(--panel);
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--ink-2);
+    }
+    .ingInfo :global(strong) {
+      display: block;
+      margin-bottom: 2px;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+    }
+  }
+</style>

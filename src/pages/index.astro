@@ -4,6 +4,8 @@ import Hero from '../components/Hero.astro';
 import HandyPizza from '../components/HandyPizza.astro';
 import PizzaMenu from '../components/PizzaMenu.astro';
 import Faq from '../components/Faq.astro';
+import UeberUns from '../components/UeberUns.astro';
+import Zutaten from '../components/Zutaten.astro';
 import { upload } from '../lib/images';
 import pizzen from '../data/pizzen.json';
 import preise from '../data/preise.json';
@@ -11,7 +13,6 @@ import rezensionen from '../data/rezensionen.json';
 import kontakt from '../data/kontakt.json';
 import termine from '../data/termine.json';
 import faq from '../data/faq.json';
-import produkte from '../data/produkte.json';
 import anlaesse from '../data/anlaesse.json';
 import instagram from '../data/instagram.json';
 import { Image } from 'astro:assets';
@@ -31,12 +32,6 @@ const steps = [
   { title: 'Offerte', text: 'Innert 2 Arbeitstagen habt ihr eure persönliche Offerte.' },
   { title: 'Aufbau', text: 'Wir sind rechtzeitig da, bauen auf und heizen die Öfen ein.' },
   { title: 'Pizza', text: 'Laufend frisch aus dem Ofen, aufgeschnitten aufs Buffet.' },
-];
-// Über uns: drei kurze Punkte statt eines langen Textes
-const pillars = [
-  { title: 'selbst gelernt.', text: 'Angefangen hat es mit Kochabenden für Freunde und Familie. Den Rest haben wir uns selbst beigebracht – und so lange getestet, bis es sitzt.' },
-  { title: 'von hand gemacht.', text: 'Den Teig setzen wir selbst an und lassen ihn 48 Stunden reifen. Jede Pizza ziehen wir von Hand aus.' },
-  { title: 'ohne schnickschnack.', text: 'Ehrliches Essen, frisch gemacht – mit viel Freude an dem, was wir tun.' },
 ];
 // Kurze Fakten unter dem Pizza-Titel. Auf der Website stehen nur einige Favoriten,
 // im Catering gibt es mehr Sorten – darum hier bewusst keine Anzahl.
@@ -67,7 +62,6 @@ const secLinks = [
   { id: 'fragen', label: 'fragen' },
 ];
 const arrowRight = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-const products = produkte.items.map((it) => ({ ...it, src: upload(it.image) }));
 const pizzas = pizzen.pizzas.map((p) => ({ ...p, src: upload(p.image) }));
 const instaHandle = kontakt.instagram.replace(/^@/, '');
 const instaUrl = `https://www.instagram.com/${instaHandle}/`;
@@ -162,26 +156,8 @@ const events = termine.events
     </div>
   </nav>
 
-  <!-- 01 Über uns -->
-  <section class="section" id="wir">
-    <div class="wrap split">
-      <div class="sticky">
-        <div class="kicker"><span class="kNo">01</span>über uns</div>
-        <h2 class="title">zwei jungs.<br />eine gemeinsame leidenschaft.</h2>
-      </div>
-      <div>
-        <p class="story">Wir sind Maurice und Andrin aus der Region Luzern. Wir kochen gern – am liebsten für viele Leute.</p>
-        <ul class="pillars">
-          {pillars.map((p) => (
-            <li>
-              <h3>{p.title}</h3>
-              <p>{p.text}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  </section>
+  <!-- 01 Über uns (auf dem Handy nur im Menü, eigene Seite) -->
+  <UeberUns no="01" home />
 
   <!-- 02 Ablauf -->
   <section class="section process" id="ablauf">
@@ -227,31 +203,8 @@ const events = termine.events
     </div>
   </section>
 
-  <!-- 04 Zutaten -->
-  <section class="section produkte" id="zutaten">
-    <div class="wrap">
-      <header class="secHead ingHead">
-        <div class="kicker"><span class="kNo">04</span>zutaten</div>
-        <h2 class="title">{produkte.lead.split(/(?<=\.)\s+/).map((part, i) => <>{i > 0 && <br />}{part}</>)}</h2>
-      </header>
-      <ul class="ingGrid" aria-label="Unsere Zutaten">
-        {products.map((it) => (
-          <li class="ing">
-            <div class="ingImg">
-              {it.src && <Image src={it.src} alt={it.name} widths={[320, 560]} sizes="(max-width: 620px) 64vw, 200px" loading="lazy" />}
-            </div>
-            <span class="ingCat">{it.category}</span>
-            <h3>{it.name}</h3>
-            <p>{it.text}</p>
-          </li>
-        ))}
-      </ul>
-      {/* Handy: Text zum angetippten Produkt (das Skript füllt ihn, ohne Skript steht der erste) */}
-      {products.length > 0 && (
-        <p class="ingInfo" aria-live="polite"><strong>{products[0].name}</strong> {products[0].text}</p>
-      )}
-    </div>
-  </section>
+  <!-- 04 Zutaten (auf dem Handy nur im Menü, eigene Seite) -->
+  <Zutaten no="04" home />
 
   <!-- 05 Preise -->
   <section class="section" id="preise">
@@ -580,30 +533,7 @@ const events = termine.events
     sync();
   });
 
-  // Zutaten: Am Computer wird ein Produkt beim Darüberfahren grösser, auf dem Handy beim Antippen.
-  // Auf dem Handy ist immer eines ausgewählt (zuerst das erste); sein Text steht unter dem Raster.
-  const ings = Array.from(document.querySelectorAll<HTMLElement>('.ing'));
-  const ingInfo = document.querySelector<HTMLElement>('.ingInfo');
   const handy = matchMedia('(max-width: 620px)');
-  const pickIng = (el: HTMLElement) => {
-    ings.forEach((x) => x.classList.toggle('on', x === el));
-    if (ingInfo) {
-      const name = el.querySelector('h3')?.textContent ?? '';
-      const text = el.querySelector('p')?.textContent ?? '';
-      ingInfo.replaceChildren(Object.assign(document.createElement('strong'), { textContent: name }), ` ${text}`);
-    }
-  };
-  if (ings[0] && handy.matches) ings[0].classList.add('on');
-  ings.forEach((el) => {
-    el.addEventListener('click', (e) => {
-      if (handy.matches) return pickIng(el);
-      if ((e as PointerEvent).pointerType === 'mouse') return;
-      // Computer/Tablet mit Touch: nochmals antippen macht es wieder klein
-      const was = el.classList.contains('on');
-      ings.forEach((x) => x.classList.remove('on'));
-      if (!was) el.classList.add('on');
-    });
-  });
 
   // Handy: Abschnittsleiste. Markiert den Abschnitt, in dem man gerade ist, und blendet beim
   // Runterscrollen die Kopfzeile mit dem Logo aus (beim Hochscrollen kommt sie zurück).
@@ -991,15 +921,6 @@ const events = termine.events
 </script>
 
 <style>
-  .sticky {
-    position: sticky;
-    top: calc(var(--nav-h) + 32px);
-  }
-  @media (max-width: 920px) {
-    .sticky {
-      position: static;
-    }
-  }
 
   /* Fakten */
   .factbar {
@@ -1041,44 +962,6 @@ const events = termine.events
     }
   }
 
-  /* Über uns */
-  .story {
-    font-family: var(--font-display);
-    font-size: clamp(26px, 3.4vw, 42px);
-    font-weight: 700;
-    line-height: 1.12;
-    letter-spacing: -0.035em;
-    text-wrap: balance;
-    margin: 0 0 clamp(28px, 4vw, 44px);
-  }
-  /* Drei Punkte mit feiner Linie: Titel links, kurzer Text rechts (auf dem Handy untereinander) */
-  .pillars {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border-bottom: 1px solid var(--line);
-  }
-  .pillars li {
-    display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: 6px clamp(20px, 3vw, 36px);
-    padding: 20px 0;
-    border-top: 1px solid var(--line);
-  }
-  .pillars h3 {
-    font-size: clamp(22px, 2.2vw, 26px);
-    line-height: 1.05;
-  }
-  .pillars p {
-    margin: 0;
-    color: var(--muted);
-  }
-  @media (max-width: 620px) {
-    .pillars li {
-      grid-template-columns: minmax(0, 1fr);
-      padding: 18px 0;
-    }
-  }
 
   /* Pizzen, Preise und Anfrage liegen auf demselben Hintergrund: dazwischen reicht ein Abstand statt zwei */
   #preise,
@@ -2618,81 +2501,6 @@ const events = termine.events
       justify-content: center;
     }
   }
-  /* Zutaten: ruhiges Raster. Ein Produkt wird beim Darüberfahren (Computer) oder Antippen (Handy) grösser. */
-  #zutaten {
-    --section-pad-top: calc(var(--section-pad) * 0.35);
-  }
-  .ingHead {
-    padding-top: clamp(28px, 3vw, 40px);
-    border-top: 1px solid var(--line);
-  }
-  .ingHead .title {
-    text-wrap: balance;
-  }
-  .ingGrid {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 16px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .ing {
-    -webkit-tap-highlight-color: transparent;
-  }
-  .ingImg {
-    aspect-ratio: 1;
-    border-radius: var(--radius-sm);
-    background: var(--panel);
-    overflow: hidden;
-  }
-  /* Die Produktbilder sind freigestellt: Sie füllen die Kachel, der Rand bleibt hell */
-  .ingImg img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  @media (hover: hover) {
-    .ing:hover .ingImg img {
-      transform: scale(1.1) rotate(-2deg);
-    }
-  }
-  .ing:global(.on) .ingImg img {
-    transform: scale(1.1) rotate(-2deg);
-  }
-  .ingCat {
-    display: block;
-    margin-top: 14px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .ing h3 {
-    margin: 6px 0 6px;
-    font-size: 21px;
-    line-height: 1.1;
-    letter-spacing: -0.035em;
-  }
-  .ing p {
-    margin: 0;
-    font-size: 14px;
-    line-height: 1.5;
-    color: var(--muted);
-  }
-  @media (max-width: 1000px) {
-    .ingGrid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      row-gap: 32px;
-    }
-  }
-  @media (max-width: 620px) {
-    .ingGrid.swipeRow > .ing {
-      flex-basis: 64%;
-    }
-  }
 
   /* Instagram */
   .instaSplit {
@@ -2736,13 +2544,7 @@ const events = termine.events
     }
   }
 
-  /* Kicker-Nummer: am Computer «01 · über uns», auf dem Handy eine kleine rote Zahl */
-  .kNo::after {
-    content: ' · ';
-    white-space: pre;
-  }
-  .fShort,
-  .ingInfo {
+  .fShort {
     display: none;
   }
 
@@ -2750,13 +2552,6 @@ const events = termine.events
      Ein Raster, eine Linienstärke, keine seitlichen Karussells ausser bei den Rezensionen.
      Alles links ausgerichtet; Karten nur dort, wo sie etwas zusammenfassen. */
   @media (max-width: 620px) {
-    .kNo {
-      margin-right: 10px;
-      color: var(--accent);
-    }
-    .kNo::after {
-      content: none;
-    }
     .process .kNo {
       color: #e8907f;
     }
@@ -2801,27 +2596,6 @@ const events = termine.events
       display: block;
     }
 
-    /* Über uns: ein Titel, ein normaler Einleitungssatz, drei kurze Punkte */
-    .story {
-      margin: 0 0 22px;
-      font-family: var(--font-body);
-      font-size: 18px;
-      font-weight: 500;
-      line-height: 1.5;
-      letter-spacing: 0;
-      color: var(--ink-2);
-    }
-    .pillars li {
-      gap: 4px;
-      padding: 16px 0;
-    }
-    .pillars h3 {
-      font-size: 20px;
-    }
-    .pillars p {
-      font-size: 15px;
-      line-height: 1.5;
-    }
 
     /* Ablauf: Schritte als Zeitstrahl, Anlässe als zwei Fotokacheln nebeneinander */
     .processHead {
@@ -2928,54 +2702,6 @@ const events = termine.events
       content: none;
     }
 
-    /* Zutaten: drei Kacheln pro Reihe, angetippte wird grösser, ihr Text steht darunter */
-    .ingHead {
-      padding-top: 44px;
-    }
-    .ingGrid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px 10px;
-    }
-    .ing {
-      cursor: pointer;
-    }
-    .ingImg {
-      border-radius: 14px;
-      transition: box-shadow 0.2s ease;
-    }
-    .ing:global(.on) .ingImg {
-      box-shadow: inset 0 0 0 2px var(--ink);
-    }
-    .ingCat,
-    .ing p {
-      display: none;
-    }
-    .ing h3 {
-      margin: 8px 0 0;
-      font-size: 14px;
-      line-height: 1.2;
-      letter-spacing: -0.02em;
-    }
-    .ingInfo {
-      display: block;
-      min-height: 128px;
-      margin: 22px 0 0;
-      padding: 16px 18px;
-      border-radius: 18px;
-      background: var(--panel);
-      font-size: 15px;
-      line-height: 1.5;
-      color: var(--ink-2);
-    }
-    .ingInfo :global(strong) {
-      display: block;
-      margin-bottom: 2px;
-      font-family: var(--font-display);
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.035em;
-      color: var(--ink);
-    }
 
     /* Angebot: Karten untereinander, feine Rahmen, «im Preis drin» als ruhige Fläche */
     .packages {
@@ -3159,6 +2885,8 @@ const events = termine.events
     }
     .secNav {
       display: block;
+      /* Ab hier zählen die Abschnittsnummern (01, 02 …) auf dem Handy neu */
+      counter-reset: abschnitt;
       position: sticky;
       top: var(--nav-h);
       z-index: 35;

@@ -1,0 +1,37 @@
+---
+// Eigene Seite «über uns» mit den Zutaten. Auf dem Handy erreicht man sie über das Menü
+// (dort stehen diese zwei Abschnitte nicht mehr auf der Startseite); am Computer stehen sie zusätzlich auf der Startseite.
+import Layout from '../layouts/Layout.astro';
+import UeberUns from '../components/UeberUns.astro';
+import Zutaten from '../components/Zutaten.astro';
+---
+
+<Layout
+  title="Über uns – Maurice & Andrin | rondisach Pizza Catering Luzern"
+  description="Wer hinter rondisach steht: Maurice und Andrin aus der Region Luzern backen neapolitanische Pizza bei euch vor Ort – mit 48 Stunden Teigruhe und wenigen, guten Zutaten."
+>
+  <UeberUns level="h1" id="ueber-uns" />
+  <Zutaten />
+  <section class="section next">
+    <div class="wrap nextIn">
+      <a class="btn" href="/#anfrage">pizza anfragen</a>
+      <a class="btn btn--outline" href="/#pizzen">zu den pizzen</a>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .next {
+    padding-top: 0;
+  }
+  .nextIn {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  @media (max-width: 620px) {
+    .nextIn .btn {
+      flex: 1 1 100%;
+    }
+  }
+</style>

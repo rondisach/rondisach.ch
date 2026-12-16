@@ -2,7 +2,9 @@
 // Handy-Einstieg (bis 760px Breite) statt des grossen 3D-Gartens.
 // Titel, darunter eure echten Pizzen (freigestellte Fotos aus der Pizzakarte, frei auf dem hellen Grund) wie Instagram-Stories:
 // Oben füllen sich Balken, alle paar Sekunden rollt die nächste Pizza herein. Antippen rechts = nächste,
-// links = vorherige, Wischen geht auch. Beim Scrollen dreht sich die Pizza leicht mit.
+// links = vorherige, Wischen geht auch. Die Pizza dreht sich ruhig; beim Scrollen dreht sie weich schneller
+// und läuft danach sanft wieder aus. Gedreht wird nur das Bild (transform, ohne Filter), der Schatten steht still,
+// damit es auch auf älteren Handys flüssig bleibt.
 // Ohne JavaScript oder bei «reduzierter Bewegung» steht die erste Pizza still da (Antippen wechselt trotzdem).
 // Die Pizzen kommen aus pizzen.json – neue Sorte mit Bild im CMS = automatisch auch hier.
 import { Image } from 'astro:assets';
@@ -85,6 +87,7 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
     let cur = 0;
     let paused = false;
 
+    let prevPz = 0; // die gerade hinausrollende Pizza dreht noch mit
     const go = (next: number, dir: 1 | -1) => {
       const n = (next + pzs.length) % pzs.length;
       if (n === cur) return;
@@ -102,6 +105,7 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
       // Balken neu starten (Animation zurücksetzen)
       void bars[n].offsetWidth;
       bars[n].classList.add('on');
+      prevPz = cur;
       cur = n;
     };
 
@@ -125,28 +129,47 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
       }
     });
 
+    // Drehen: läuft Bild für Bild (requestAnimationFrame), nur solange der Einstieg zu sehen ist.
+    // Grundtempo eine Umdrehung in 40 s; Scrollen gibt Schwung (Tempo folgt weich der Scrollgeschwindigkeit).
+    const spins = pzs.map((p) => p.querySelector<HTMLElement>('.spin')!);
+    const BASE = 9; // Grad pro Sekunde
+    const PER_PX = 0.22; // zusätzliche Grad pro gescrolltem Pixel
+    const MAX = 480; // höchstens gut eine Umdrehung pro Sekunde
+    let angle = 0;
+    let vel = BASE;
+    let prevY = scrollY;
+    let last = 0;
+    let raf = 0;
+    const frame = (t: number) => {
+      raf = requestAnimationFrame(frame);
+      const dt = last ? Math.min((t - last) / 1000, 0.05) : 0;
+      last = t;
+      if (!dt) return;
+      const y = scrollY;
+      const target = Math.max(-MAX, Math.min(MAX, BASE + ((y - prevY) / dt) * PER_PX));
+      prevY = y;
+      // weich nachziehen (Zeitkonstante ca. 0,2 s): kein Ruckeln, kein abruptes Stoppen
+      vel += (target - vel) * (1 - Math.exp(-dt * 5));
+      angle = (angle + vel * dt) % 360;
+      const tf = `rotate(${angle.toFixed(2)}deg)`;
+      spins[cur].style.transform = tf;
+      if (prevPz !== cur) spins[prevPz].style.transform = tf;
+    };
+    const run = (on: boolean) => {
+      cancelAnimationFrame(raf);
+      if (on && !still) {
+        last = 0;
+        prevY = scrollY;
+        raf = requestAnimationFrame(frame);
+      }
+    };
+
     // Nur laufen, solange der Einstieg zu sehen ist
     new IntersectionObserver(([en]) => {
       paused = !en.isIntersecting;
       show.classList.toggle('paused', paused);
+      run(!paused);
     }).observe(show);
-
-    // Beim Scrollen dreht sich die Pizza leicht mit (eine Stil-Änderung pro Bild, nur oben auf der Seite)
-    if (!still) {
-      let ticking = false;
-      addEventListener(
-        'scroll',
-        () => {
-          if (ticking || paused) return;
-          ticking = true;
-          requestAnimationFrame(() => {
-            wheel.style.setProperty('--roll', `${Math.round(scrollY * 0.35)}deg`);
-            ticking = false;
-          });
-        },
-        { passive: true },
-      );
-    }
   }
 </script>
 
@@ -232,7 +255,6 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
     }
 
     .wheel {
-      --roll: 0deg;
       position: relative;
       width: min(78vw, 340px);
       aspect-ratio: 1;
@@ -265,22 +287,25 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
     .show[data-dir='prev'] .pz.out {
       transform: translateX(105%) rotate(150deg) scale(0.85);
     }
+    /* Schatten steht still unter der Pizza (wird nicht mitgedreht und nicht neu berechnet) */
+    .pz::before {
+      content: '';
+      position: absolute;
+      inset: 14%;
+      border-radius: 50%;
+      box-shadow: 0 30px 34px -4px rgb(60 20 10 / 0.3);
+    }
+    /* Nur das Bild dreht sich, auf einer eigenen Ebene (läuft auf der Grafikkarte) */
     .spin {
+      position: relative;
       width: 100%;
       height: 100%;
-      transform: rotate(var(--roll));
+      will-change: transform;
     }
     .spin :global(img) {
       width: 100%;
       height: 100%;
       object-fit: contain;
-      filter: drop-shadow(0 14px 22px rgb(60 20 10 / 0.28));
-      animation: turn 50s linear infinite;
-    }
-    @keyframes turn {
-      to {
-        transform: rotate(360deg);
-      }
     }
     .tap {
       position: absolute;
@@ -386,9 +411,6 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
     .pz,
     .cap {
       transition: none;
-    }
-    .spin :global(img) {
-      animation: none;
     }
   }
 </style>
