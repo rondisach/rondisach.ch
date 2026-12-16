@@ -36,6 +36,11 @@ const current = Astro.url.pathname;
       }
     </nav>
     <a class="btn cta" href="/#anfrage">pizza anfragen</a>
+    {/* Handy, Startseite: aktueller Abschnitt (füllt das Skript der Startseite), Antippen öffnet das Menü */}
+    <button class="secNow" type="button" aria-controls="mobileMenu" aria-label="Menü öffnen">
+      <span class="secNowLabel"></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+    </button>
     <button class="menuBtn" type="button" aria-expanded="false" aria-controls="mobileMenu">
       <span class="srOnly">Menü öffnen</span>
       <span class="bars" aria-hidden="true"></span>
@@ -61,6 +66,7 @@ const current = Astro.url.pathname;
       document.body.classList.toggle('menuOpen', open);
     };
     btn.addEventListener('click', () => setOpen(menu.hidden));
+    document.querySelector('.secNow')?.addEventListener('click', () => setOpen(true));
     window.matchMedia('(min-width: 1021px)').addEventListener('change', (e) => {
       if (e.matches) setOpen(false);
     });
@@ -207,13 +213,53 @@ const current = Astro.url.pathname;
   :global(body.menuOpen) {
     overflow: hidden;
   }
-  /* Handy, Startseite: Beim Runterscrollen macht die Kopfzeile Platz für die Abschnittsleiste */
+  /* Handy, Startseite: kleines Etikett mit dem aktuellen Abschnitt neben dem Menü-Knopf */
+  .secNow {
+    display: none;
+  }
+  .mobileMenu a:global(.on) {
+    color: var(--accent);
+  }
   @media (max-width: 620px) {
-    .nav {
-      transition: transform 0.3s ease;
+    .navIn {
+      gap: 8px;
     }
-    :global(body.navHidden) .nav {
-      transform: translateY(-100%);
+    .secNow {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 36px;
+      padding: 0 10px 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink);
+      font: 600 14px/1 var(--font-body);
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition:
+        opacity 0.25s ease,
+        transform 0.25s ease,
+        visibility 0s linear 0.25s;
+    }
+    .secNow:global(.is-on) {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      pointer-events: auto;
+      transition-delay: 0s;
+    }
+    .secNow svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
   }
 </style>

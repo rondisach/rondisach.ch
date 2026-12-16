@@ -53,14 +53,6 @@ const anlassCards = anlaesse.seiten.map((s) => ({
   src: upload(s.image) ?? upload(CARD_FALLBACK[s.slug] ?? '/src/assets/uploads/event-edited-01.webp'),
   alt: s.imageAlt || `Pizza Catering für ${s.navLabel}`,
 }));
-// Handy: klebende Leiste mit den Abschnitten (höchstens fünf, damit sie auf eine Zeile passt)
-const secLinks = [
-  { id: 'ablauf', label: 'ablauf' },
-  { id: 'pizzen', label: 'pizzen' },
-  { id: 'preise', label: 'angebot' },
-  { id: 'stimmen', label: 'rezensionen' },
-  { id: 'fragen', label: 'fragen' },
-];
 const arrowRight = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const pizzas = pizzen.pizzas.map((p) => ({ ...p, src: upload(p.image) }));
 const instaHandle = kontakt.instagram.replace(/^@/, '');
@@ -149,13 +141,6 @@ const events = termine.events
     )
   }
 
-  <!-- Handy: Abschnittsleiste, bleibt beim Scrollen oben kleben und zeigt, wo man gerade ist -->
-  <nav class="secNav" aria-label="Abschnitte">
-    <div class="secNavIn">
-      {secLinks.map((l) => <a href={`#${l.id}`} data-sec={l.id}>{l.label}</a>)}
-    </div>
-  </nav>
-
   <!-- 01 Über uns (auf dem Handy nur im Menü, eigene Seite) -->
   <UeberUns no="01" home />
 
@@ -238,16 +223,24 @@ const events = termine.events
         ))}
       </div>
 
-      <div class="incl">
-        <div>
-          <h3 class="inclTitle">im preis drin.</h3>
-          <ul class="ticks">{preise.included.map((f) => <li>{f}</li>)}</ul>
+      {/* Am Computer immer offen (Klappzeile ausgeblendet), auf dem Handy zugeklappt */}
+      <details class="fold fold--box inclFold" open>
+        <summary>im preis drin &amp; was dazukommt</summary>
+        <div class="incl">
+          <div>
+            <h3 class="inclTitle">im preis drin.</h3>
+            <ul class="ticks">{preise.included.map((f) => <li>{f}</li>)}</ul>
+          </div>
+          <div>
+            <h3 class="inclTitle">kommt dazu.</h3>
+            <ul class="ticks ticks--plus">{preise.extras.map((f) => <li>{f}</li>)}</ul>
+          </div>
         </div>
-        <div>
-          <h3 class="inclTitle">kommt dazu.</h3>
-          <ul class="ticks ticks--plus">{preise.extras.map((f) => <li>{f}</li>)}</ul>
-        </div>
-      </div>
+      </details>
+      <script is:inline>
+        // Sofort beim Laden zuklappen (Handy), damit nichts aufblitzt; ohne JavaScript bleibt er offen
+        if (matchMedia('(max-width: 620px)').matches) document.currentScript.previousElementSibling.open = false;
+      </script>
 
       <details class="fold fold--box">
         <summary>anfahrt &amp; bedingungen</summary>
@@ -535,38 +528,36 @@ const events = termine.events
 
   const handy = matchMedia('(max-width: 620px)');
 
-  // Handy: Abschnittsleiste. Markiert den Abschnitt, in dem man gerade ist, und blendet beim
-  // Runterscrollen die Kopfzeile mit dem Logo aus (beim Hochscrollen kommt sie zurück).
-  const secNav = document.querySelector<HTMLElement>('.secNav');
-  if (secNav && handy.matches) {
-    const row = secNav.querySelector<HTMLElement>('.secNavIn')!;
-    const links = Array.from(secNav.querySelectorAll<HTMLAnchorElement>('a[data-sec]'));
-    const targets = links.map((a) => document.getElementById(a.dataset.sec!));
-    const end = document.getElementById('anfrage');
-    const facts = document.querySelector<HTMLElement>('.factbar');
-    let active = -1;
-    let lastY = scrollY;
+  // Handy: In der Kopfzeile steht neben dem Menü-Knopf klein, in welchem Abschnitt man gerade ist
+  // (Antippen öffnet das Menü). Im Menü ist derselbe Abschnitt markiert. Keine zweite Leiste.
+  const secNow = document.querySelector<HTMLElement>('.secNow');
+  const secLabel = secNow?.querySelector<HTMLElement>('.secNowLabel');
+  if (secNow && secLabel && handy.matches) {
+    const secs: [string, string][] = [
+      ['ablauf', 'ablauf'],
+      ['pizzen', 'pizzen'],
+      ['preise', 'angebot'],
+      ['stimmen', 'rezensionen'],
+      ['instagram', 'instagram'],
+      ['fragen', 'fragen'],
+      ['anfrage', 'anfrage'],
+    ];
+    const targets = secs.map(([id]) => document.getElementById(id));
+    const menuLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('#mobileMenu a[href^="/#"]'));
+    let active = -2;
     let ticking = false;
     const update = () => {
       ticking = false;
-      const y = scrollY;
-      const line = 170;
       let i = -1;
       targets.forEach((t, k) => {
-        if (t && t.getBoundingClientRect().top <= line) i = k;
+        if (t && t.getBoundingClientRect().top <= 140) i = k;
       });
-      if (end && end.getBoundingClientRect().top <= line) i = -1;
-      if (i !== active) {
-        active = i;
-        links.forEach((a, k) => a.classList.toggle('on', k === i));
-        const a = links[i];
-        if (a) row.scrollTo({ left: a.offsetLeft - 20, behavior: 'smooth' });
-      }
-      const past = facts ? facts.getBoundingClientRect().bottom < 0 : y > 600;
-      const menuOpen = document.body.classList.contains('menuOpen');
-      if (!past || menuOpen || y < lastY - 6) document.body.classList.remove('navHidden');
-      else if (y > lastY + 6) document.body.classList.add('navHidden');
-      lastY = y;
+      if (i === active) return;
+      active = i;
+      if (i >= 0) secLabel.textContent = secs[i][1];
+      secNow.classList.toggle('is-on', i >= 0);
+      secNow.setAttribute('aria-label', i >= 0 ? `Abschnitt ${secs[i][1]} – Menü öffnen` : 'Menü öffnen');
+      menuLinks.forEach((a) => a.classList.toggle('on', i >= 0 && a.getAttribute('href') === `/#${secs[i][0]}`));
     };
     addEventListener(
       'scroll',
@@ -2870,8 +2861,12 @@ const events = termine.events
     }
   }
 
-  /* Abschnittsleiste und «alle Fragen» gibt es nur auf dem Handy */
-  .secNav,
+  /* «Im Preis drin»: am Computer ohne Klappzeile, immer sichtbar */
+  .inclFold > summary {
+    display: none;
+  }
+
+  /* «alle Fragen» gibt es nur auf dem Handy */
   .faqMore {
     display: none;
   }
@@ -2880,51 +2875,13 @@ const events = termine.events
     .section.section {
       --section-pad: 56px;
     }
-    :global(html:has(.secNav)) {
-      scroll-padding-top: calc(var(--nav-h) + 52px);
-    }
-    .secNav {
-      display: block;
-      /* Ab hier zählen die Abschnittsnummern (01, 02 …) auf dem Handy neu */
-      counter-reset: abschnitt;
-      position: sticky;
-      top: var(--nav-h);
-      z-index: 35;
-      background: rgb(243 238 228 / 0.94);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
-      transition: top 0.3s ease;
-    }
-    :global(body.navHidden) .secNav {
-      top: 0;
-    }
-    .secNavIn {
+
+    /* «Im Preis drin & was dazukommt» als Klappzeile wie «anfahrt & bedingungen» */
+    .inclFold > summary {
       display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding: 8px var(--gutter);
     }
-    .secNavIn::-webkit-scrollbar {
-      display: none;
-    }
-    .secNav a {
-      flex: none;
-      padding: 7px 13px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 600;
-      line-height: 1.2;
-      color: var(--ink-2);
-      text-decoration: none;
-      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-    }
-    .secNav a:global(.on) {
-      border-color: var(--ink);
-      background: var(--ink);
-      color: var(--cream);
+    .inclFold[open] .incl {
+      margin: 8px 0 4px;
     }
 
     /* Fragen: zuerst fünf, der Rest per Knopf (ohne JavaScript stehen alle da) */

@@ -224,6 +224,9 @@ h3 {
   white-space: pre;
 }
 @media (max-width: 620px) {
+  main {
+    counter-reset: abschnitt;
+  }
   .kNo {
     margin-right: 10px;
     color: var(--accent);
