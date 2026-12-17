@@ -14,17 +14,19 @@ const products = produkte.items.map((it) => ({ ...it, src: upload(it.image) }));
 ---
 
 <section class="section zTeaser" id="zutaten">
-  <div class="wrap split">
-    <div>
-      <div class="kicker">{no && <span class="kNo">{no}</span>}zutaten</div>
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <div class="kicker">{no && <span class="kNo">{no}</span>}zutaten</div>
       <h2 class="title">{produkte.lead.split(/(?<=\.)\s+/).map((part, i) => <>{i > 0 && <br />}{part}</>)}</h2>
+      </div>
       <a class="btn btn--outline more" href="/ueber-uns.html#zutaten">alle zutaten <span class="arrow" aria-hidden="true">→</span></a>
     </div>
     <a class="row" href="/ueber-uns.html#zutaten" aria-label="Alle Zutaten ansehen">
       {products.map((it) => (
         <figure>
           <div class="img">
-            {it.src && <Image src={it.src} alt={it.name} widths={[240, 400]} sizes="110px" loading="lazy" />}
+            {it.src && <Image src={it.src} alt={it.name} widths={[240, 400]} sizes="200px" loading="lazy" />}
           </div>
           <figcaption>{it.name}</figcaption>
         </figure>
@@ -34,11 +36,15 @@ const products = produkte.items.map((it) => ({ ...it, src: upload(it.image) }));
 </section>
 
 <style>
-  .zTeaser .split {
+  .head {
+    display: flex;
     align-items: end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: clamp(28px, 4vw, 44px);
   }
   .more {
-    margin-top: 26px;
+    flex: none;
   }
   .more .arrow {
     display: inline-block;
@@ -50,7 +56,7 @@ const products = produkte.items.map((it) => ({ ...it, src: upload(it.image) }));
   .row {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: clamp(8px, 1vw, 12px);
+    gap: clamp(12px, 1.6vw, 20px);
     color: inherit;
     text-decoration: none;
   }
@@ -75,9 +81,12 @@ const products = produkte.items.map((it) => ({ ...it, src: upload(it.image) }));
     transform: scale(1.05);
   }
   figcaption {
-    margin-top: 8px;
-    font-size: 12px;
-    line-height: 1.25;
+    font-size: 15px;
+    line-height: 1.3;
+    margin-top: 12px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--ink-2);
     font-weight: 600;
     color: var(--muted);
   }
