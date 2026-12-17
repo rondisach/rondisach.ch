@@ -1,0 +1,25 @@
+---
+title: "Vereinsanlass in Kriens"
+date: "2026-09-12"
+description: "Pizzastand an einem Vereinsanlass in Kriens, an einem warmen Spätsommertag. Jede Pizza wurde vor den Gästen belegt und kam frisch aus dem Ofen direkt in die Schachtel."
+facts:
+  - value: "2"
+    label: "Öfen"
+photos:
+  - image: "/src/assets/uploads/vereinsanlass-ofen-flammen.webp"
+    alt: "Pizza mit Salami und Schinken im Pizzaofen, dahinter brennen die Flammen"
+  - image: "/src/assets/uploads/vereinsanlass-teig-von-hand.webp"
+    alt: "Ein Teigling wird von Hand geformt, daneben liegt eine belegte Margherita auf der Schaufel"
+  - image: "/src/assets/uploads/vereinsanlass-tomatensauce.webp"
+    alt: "Tomatensauce wird mit der Kelle auf dem Teig verteilt"
+  - image: "/src/assets/uploads/vereinsanlass-margherita-belegt.webp"
+    alt: "Frisch belegte Margherita mit Mozzarella und Basilikum, kurz bevor sie in den Ofen kommt"
+  - image: "/src/assets/uploads/vereinsanlass-olivenoel.webp"
+    alt: "Olivenöl in der Glasflasche am Belegtisch, daneben eine bemehlte Schürze"
+  - image: "/src/assets/uploads/vereinsanlass-rand-im-ofen.webp"
+    alt: "Margherita im Ofen: Der Rand geht auf und bekommt Farbe"
+  - image: "/src/assets/uploads/vereinsanlass-pizza-drehen.webp"
+    alt: "Gebackene Margherita wird im Ofen mit dem Schieber gedreht"
+  - image: "/src/assets/uploads/vereinsanlass-margherita-schneiden.webp"
+    alt: "Margherita frisch aus dem Ofen wird in der Schachtel in Stücke geschnitten"
+---
