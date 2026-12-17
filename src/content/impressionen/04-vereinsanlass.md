@@ -1,10 +1,8 @@
 ---
 title: "Vereinsanlass in Kriens"
 date: "2026-09-12"
+guests: 90
 description: "Pizzastand an einem Vereinsanlass in Kriens, an einem warmen Spätsommertag. Jede Pizza wurde vor den Gästen belegt und kam frisch aus dem Ofen direkt in die Schachtel."
-facts:
-  - value: "2"
-    label: "Öfen"
 photos:
   - image: "/src/assets/uploads/vereinsanlass-ofen-flammen.webp"
     alt: "Pizza mit Salami und Schinken im Pizzaofen, dahinter brennen die Flammen"

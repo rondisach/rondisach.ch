@@ -5,8 +5,6 @@ description: "Eigener Stand im Bellpark Kriens, mit Pera e Gorgonzola als Weihna
 facts:
   - value: "4"
     label: "Tage"
-  - value: "2"
-    label: "Öfen"
   - value: "7"
     label: "Sorten"
 photos:

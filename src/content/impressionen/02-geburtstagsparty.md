@@ -3,9 +3,6 @@ title: "Geburtstagsparty"
 date: "2026-11-14"
 guests: 25
 description: "Öfen draussen, Buffet drinnen: Salami, Vegetariana, Salsiccia und Prosciutto Crudo kamen frisch aus dem Ofen direkt auf die Holzbretter zum Teilen."
-facts:
-  - value: "2"
-    label: "Öfen"
 photos:
   - image: "/src/assets/uploads/geburtstag-zwei-oefen.webp"
     alt: "Zwei Pizzaöfen bei 436 und 474 °C in der Abenddämmerung"
