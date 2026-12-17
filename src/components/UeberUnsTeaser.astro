@@ -1,6 +1,6 @@
 ---
 // Kurzer «über uns»-Teaser auf der Startseite (nach dem Angebot, vor den Rezensionen):
-// zwei Fotos, ein Satz und ein Link auf die ganze Seite «über uns».
+// zwei Fotos, ein Satz und ein Link auf die ganze Seite «über uns». Auf dem Handy ausgeblendet.
 import { Image } from 'astro:assets';
 import fotoMaurice from '../assets/uploads/ueber-uns-maurice.webp';
 import fotoAndrin from '../assets/uploads/ueber-uns-andrin.webp';
@@ -97,6 +97,10 @@ const team = [
     }
   }
   @media (max-width: 620px) {
+    /* Auf dem Handy steht «über uns» nicht auf der Startseite, nur im Menü (eigene Seite) */
+    .teaser {
+      display: none;
+    }
     .lead {
       margin: 14px 0 0;
       font-size: 16px;
