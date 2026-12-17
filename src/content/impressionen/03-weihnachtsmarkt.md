@@ -3,6 +3,8 @@ title: "Weihnachtsmarkt im Bellpark"
 date: "2026-12-05"
 description: "Eigener Stand im Bellpark Kriens, mit Pera e Gorgonzola als Weihnachts-Special. Am Abend stand man unter den Lichterketten Schlange."
 facts:
+  - value: "~700"
+    label: "Pizzen"
   - value: "4"
     label: "Tage"
   - value: "7"
