@@ -5,7 +5,6 @@ import HandyPizza from '../components/HandyPizza.astro';
 import PizzaMenu from '../components/PizzaMenu.astro';
 import Faq from '../components/Faq.astro';
 import UeberUnsTeaser from '../components/UeberUnsTeaser.astro';
-import ZutatenTeaser from '../components/ZutatenTeaser.astro';
 import { upload } from '../lib/images';
 import pizzen from '../data/pizzen.json';
 import preise from '../data/preise.json';
@@ -185,14 +184,11 @@ const events = termine.events
     </div>
   </section>
 
-  <!-- 03 Zutaten: kurzer Teaser mit Link auf die Seite «über uns» (auf dem Handy ausgeblendet) -->
-  <ZutatenTeaser no="03" />
-
-  <!-- 04 Preise -->
+  <!-- 03 Preise -->
   <section class="section" id="preise">
     <div class="wrap">
       <header class="secHead">
-        <div class="kicker"><span class="kNo">04</span>unser angebot</div>
+        <div class="kicker"><span class="kNo">03</span>unser angebot</div>
         <h2 class="title">pizza für<br />euren anlass.</h2>
         {preise.highlights.length > 0 && <ul class="metaRow">{preise.highlights.map((h) => <li>{h}</li>)}</ul>}
       </header>
@@ -254,13 +250,13 @@ const events = termine.events
     </div>
   </section>
 
-  <!-- 05 Über uns: kurzer Teaser mit Link auf die ganze Seite -->
-  <UeberUnsTeaser no="05" />
+  <!-- 04 Über uns: kurzer Teaser mit Link auf die ganze Seite -->
+  <UeberUnsTeaser no="04" />
 
-  <!-- 06 Rezensionen: zentriert -->
+  <!-- 05 Rezensionen: zentriert -->
   <section class="section reviews" id="stimmen">
     <div class="wrap reviewsIn">
-      <div class="kicker"><span class="kNo">06</span>rezensionen</div>
+      <div class="kicker"><span class="kNo">05</span>rezensionen</div>
       <h2 class="title">das sagen unsere gäste.</h2>
       <div class="ratingCard">
         <div class="ratingScore">{rezensionen.rating.toFixed(1).replace('.', ',')}</div>
@@ -292,11 +288,11 @@ const events = termine.events
     </div>
   </section>
 
-  <!-- 07 Instagram -->
+  <!-- 06 Instagram -->
   <section class="section insta" id="instagram">
     <div class="wrap split instaSplit">
       <div class="instaText">
-        <div class="kicker"><span class="kNo">07</span>instagram</div>
+        <div class="kicker"><span class="kNo">06</span>instagram</div>
         <h2 class="title">frisch aus<br />dem ofen.</h2>
         <ul class="metaRow">
           <li>neue Pizzen</li>
@@ -315,11 +311,11 @@ const events = termine.events
     </div>
   </section>
 
-  <!-- 08 Fragen -->
+  <!-- 07 Fragen -->
   <section class="section" id="fragen">
     <div class="wrap">
       <header class="secHead">
-        <div class="kicker"><span class="kNo">08</span>fragen</div>
+        <div class="kicker"><span class="kNo">07</span>fragen</div>
         <h2 class="title">gut zu wissen.</h2>
       </header>
       <Faq items={faq.catering} />
@@ -335,12 +331,12 @@ const events = termine.events
       </div>
     </div>
   </section>
-  <!-- 09 Anfrage: ganz unten, als Abschluss. Drei kurze Schritte; ohne JavaScript ist alles auf einmal sichtbar. -->
+  <!-- 08 Anfrage: ganz unten, als Abschluss. Drei kurze Schritte; ohne JavaScript ist alles auf einmal sichtbar. -->
   <section class="section booking" id="anfrage">
     <div class="wrap bookingBox">
       <div class="bookingGrid">
         <div class="bookingIntro">
-          <div class="kicker"><span class="kNo">09</span>anfrage</div>
+          <div class="kicker"><span class="kNo">08</span>anfrage</div>
           <h2 class="bookingTitle">wann wird's rund?</h2>
           <ul class="bookingPoints">
             <li>3 kurze Schritte</li>
