@@ -4,7 +4,7 @@ import Hero from '../components/Hero.astro';
 import HandyPizza from '../components/HandyPizza.astro';
 import PizzaMenu from '../components/PizzaMenu.astro';
 import Faq from '../components/Faq.astro';
-import UeberUns from '../components/UeberUns.astro';
+import UeberUnsTeaser from '../components/UeberUnsTeaser.astro';
 import Zutaten from '../components/Zutaten.astro';
 import { upload } from '../lib/images';
 import pizzen from '../data/pizzen.json';
@@ -141,14 +141,11 @@ const events = termine.events
     )
   }
 
-  <!-- 01 Über uns (auf dem Handy nur im Menü, eigene Seite) -->
-  <UeberUns no="01" home />
-
-  <!-- 02 Ablauf -->
+  <!-- 01 Ablauf -->
   <section class="section process" id="ablauf">
     <div class="wrap">
       <header class="secHead processHead">
-        <div class="kicker"><span class="kNo">02</span>so läuft's</div>
+        <div class="kicker"><span class="kNo">01</span>so läuft's</div>
         <h2 class="title">ihr feiert.<br />wir machen pizza.</h2>
       </header>
       <ol class="steps">
@@ -176,11 +173,11 @@ const events = termine.events
     </div>
   </section>
 
-  <!-- 03 Pizzen -->
+  <!-- 02 Pizzen -->
   <section class="section" id="pizzen">
     <div class="wrap">
       <header class="secHead">
-        <div class="kicker"><span class="kNo">03</span>unsere pizzen</div>
+        <div class="kicker"><span class="kNo">02</span>unsere pizzen</div>
         <h2 class="title">was kommt auf<br />euren teller?</h2>
         <ul class="metaRow">{pizzaFacts.map((f) => <li>{f}</li>)}</ul>
       </header>
@@ -188,14 +185,14 @@ const events = termine.events
     </div>
   </section>
 
-  <!-- 04 Zutaten (auf dem Handy nur im Menü, eigene Seite) -->
-  <Zutaten no="04" home />
+  <!-- 03 Zutaten (auf dem Handy nur im Menü, eigene Seite) -->
+  <Zutaten no="03" home />
 
-  <!-- 05 Preise -->
+  <!-- 04 Preise -->
   <section class="section" id="preise">
     <div class="wrap">
       <header class="secHead">
-        <div class="kicker"><span class="kNo">05</span>unser angebot</div>
+        <div class="kicker"><span class="kNo">04</span>unser angebot</div>
         <h2 class="title">pizza für<br />euren anlass.</h2>
         {preise.highlights.length > 0 && <ul class="metaRow">{preise.highlights.map((h) => <li>{h}</li>)}</ul>}
       </header>
@@ -251,6 +248,9 @@ const events = termine.events
       </details>
     </div>
   </section>
+
+  <!-- 05 Über uns: kurzer Teaser mit Link auf die ganze Seite -->
+  <UeberUnsTeaser no="05" />
 
   <!-- 06 Rezensionen: zentriert -->
   <section class="section reviews" id="stimmen">
@@ -537,6 +537,7 @@ const events = termine.events
       ['ablauf', 'ablauf'],
       ['pizzen', 'pizzen'],
       ['preise', 'angebot'],
+      ['wir', 'über uns'],
       ['stimmen', 'rezensionen'],
       ['instagram', 'instagram'],
       ['fragen', 'fragen'],

@@ -1,0 +1,113 @@
+---
+// Kurzer «über uns»-Teaser auf der Startseite (nach dem Angebot, vor den Rezensionen):
+// zwei Fotos, ein Satz und ein Link auf die ganze Seite «über uns».
+import { Image } from 'astro:assets';
+import fotoMaurice from '../assets/uploads/ueber-uns-maurice.webp';
+import fotoAndrin from '../assets/uploads/ueber-uns-andrin.webp';
+interface Props {
+  /** Nummer im Kicker */
+  no?: string;
+}
+const { no } = Astro.props;
+const team = [
+  { name: 'maurice', src: fotoMaurice, alt: 'Maurice mit einer frischen Pizza auf dem Pizzabrett' },
+  { name: 'andrin', src: fotoAndrin, alt: 'Andrin schiebt mit der Schaufel eine Pizza in den Ofen' },
+];
+---
+
+<section class="section teaser" id="wir">
+  <div class="wrap split">
+    <div>
+      <div class="kicker">{no && <span class="kNo">{no}</span>}über uns</div>
+      <h2 class="title">zwei jungs.<br />eine gemeinsame leidenschaft.</h2>
+      <p class="lead">Wir sind Maurice und Andrin aus der Region Luzern und bringen unseren Ofen an euren Anlass.</p>
+      <a class="btn btn--outline more" href="/ueber-uns.html">mehr über uns <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+    <a class="team" href="/ueber-uns.html" aria-label="Mehr über Maurice und Andrin">
+      {team.map((t) => (
+        <figure>
+          <Image src={t.src} alt={t.alt} widths={[480, 720, 960]} sizes="(max-width: 620px) 46vw, (max-width: 920px) 44vw, 360px" loading="lazy" />
+          <figcaption>{t.name}</figcaption>
+        </figure>
+      ))}
+    </a>
+    <a class="btn btn--outline more moreSmall" href="/ueber-uns.html">mehr über uns <span class="arrow" aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<style>
+  .teaser .split {
+    align-items: center;
+  }
+  .lead {
+    margin: 20px 0 26px;
+    max-width: 34ch;
+    color: var(--muted);
+  }
+  .more .arrow {
+    display: inline-block;
+    transition: transform 0.2s ease;
+  }
+  .more:hover .arrow {
+    transform: translateX(4px);
+  }
+  .team {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(12px, 1.8vw, 20px);
+    color: inherit;
+    text-decoration: none;
+  }
+  .team figure {
+    margin: 0;
+  }
+  .team img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    transition: transform 0.3s ease;
+  }
+  .team:hover img {
+    transform: scale(1.015);
+  }
+  .team figcaption {
+    margin-top: 10px;
+    font-family: var(--font-display);
+    font-size: clamp(18px, 2vw, 22px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .moreSmall {
+    display: none;
+  }
+  @media (max-width: 920px) {
+    .more:not(.moreSmall) {
+      display: none;
+    }
+    .moreSmall {
+      display: inline-flex;
+      justify-self: start;
+    }
+    .lead {
+      margin-bottom: 0;
+    }
+  }
+  @media (max-width: 620px) {
+    .lead {
+      margin: 14px 0 0;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .team {
+      gap: 10px;
+    }
+    .team figcaption {
+      margin-top: 8px;
+      font-size: 17px;
+    }
+  }
+</style>
