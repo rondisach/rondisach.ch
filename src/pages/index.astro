@@ -920,6 +920,12 @@ const events = termine.events
     border-block: 2px solid var(--ink);
     margin-top: clamp(40px, 6vw, 72px);
   }
+  /* Am Computer folgt direkt der dunkle Abschnitt «so läuft's»: Abstand, damit die Linie nicht an der Kante klebt */
+  @media (min-width: 621px) {
+    .factbar {
+      margin-bottom: clamp(56px, 7vw, 96px);
+    }
+  }
   .fact {
     padding: 18px 20px;
     border-right: 1px solid var(--ink);
