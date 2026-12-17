@@ -1,7 +1,10 @@
 ---
-// Über uns: Titel, Einleitungssatz und drei kurze Punkte.
+// Über uns: Titel, Einleitungssatz, Fotos von uns zwei und drei kurze Punkte.
 // Am Computer steht der Abschnitt auf der Startseite. Auf dem Handy ist er dort ausgeblendet (home)
 // und steht nur auf der eigenen Seite «über uns» (im Menü), damit die Startseite direkt mit dem Ablauf beginnt.
+import { Image } from 'astro:assets';
+import fotoMaurice from '../assets/uploads/ueber-uns-maurice.webp';
+import fotoAndrin from '../assets/uploads/ueber-uns-andrin.webp';
 interface Props {
   /** Nummer im Kicker (nur auf der Startseite) */
   no?: string;
@@ -13,6 +16,11 @@ interface Props {
 }
 const { no, home = false, level = 'h2', id = 'wir' } = Astro.props;
 const H = level;
+// Wir zwei: je ein Foto mit Namen (Maurice zuerst, wie im Einleitungssatz)
+const team = [
+  { name: 'maurice', src: fotoMaurice, alt: 'Maurice mit einer frischen Margherita auf dem Pizzabrett' },
+  { name: 'andrin', src: fotoAndrin, alt: 'Andrin schiebt mit der Schaufel eine Pizza in den Ofen' },
+];
 // Über uns: drei kurze Punkte statt eines langen Textes
 const pillars = [
   { title: 'selbst gelernt.', text: 'Angefangen hat es mit Kochabenden für Freunde und Familie. Den Rest haben wir uns selbst beigebracht – und so lange getestet, bis es sitzt.' },
@@ -29,6 +37,14 @@ const pillars = [
     </div>
     <div>
       <p class="story">Wir sind Maurice und Andrin aus der Region Luzern. Wir kochen gern – am liebsten für viele Leute.</p>
+      <div class="team">
+        {team.map((t) => (
+          <figure>
+            <Image src={t.src} alt={t.alt} widths={[340, 674]} sizes="(max-width: 620px) 46vw, (max-width: 920px) 44vw, 320px" />
+            <figcaption>{t.name}</figcaption>
+          </figure>
+        ))}
+      </div>
       <ul class="pillars">
         {pillars.map((p) => (
           <li>
@@ -62,6 +78,36 @@ const pillars = [
     text-wrap: balance;
     margin: 0 0 clamp(28px, 4vw, 44px);
   }
+  /* Wir zwei: zwei quadratische Fotos nebeneinander, am Computer leicht versetzt */
+  .team {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(12px, 1.8vw, 20px);
+    margin: 0 0 clamp(36px, 5vw, 56px);
+  }
+  .team figure {
+    margin: 0;
+  }
+  .team figure:nth-child(2) {
+    margin-top: clamp(24px, 4vw, 48px);
+  }
+  .team img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+  }
+  .team figcaption {
+    margin-top: 10px;
+    font-family: var(--font-display);
+    font-size: clamp(20px, 2vw, 24px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
   /* Drei Punkte mit feiner Linie: Titel links, kurzer Text rechts (auf dem Handy untereinander) */
   .pillars {
     margin: 0;
@@ -104,6 +150,17 @@ const pillars = [
       line-height: 1.5;
       letter-spacing: 0;
       color: var(--ink-2);
+    }
+    .team {
+      gap: 10px;
+      margin: 0 0 26px;
+    }
+    .team figure:nth-child(2) {
+      margin-top: 0;
+    }
+    .team figcaption {
+      margin-top: 8px;
+      font-size: 18px;
     }
     .pillars li {
       gap: 4px;
