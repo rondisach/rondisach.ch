@@ -40,7 +40,7 @@ const pillars = [
       <div class="team">
         {team.map((t) => (
           <figure>
-            <Image src={t.src} alt={t.alt} widths={[340, 674]} sizes="(max-width: 620px) 46vw, (max-width: 920px) 44vw, 320px" />
+            <Image src={t.src} alt={t.alt} widths={[480, 720, 960]} sizes="(max-width: 620px) 92vw, (max-width: 920px) 44vw, 360px" />
             <figcaption>{t.name}</figcaption>
           </figure>
         ))}
@@ -78,7 +78,7 @@ const pillars = [
     text-wrap: balance;
     margin: 0 0 clamp(28px, 4vw, 44px);
   }
-  /* Wir zwei: zwei quadratische Fotos nebeneinander, am Computer leicht versetzt */
+  /* Wir zwei: zwei Fotos im Querformat nebeneinander, auf dem Handy untereinander */
   .team {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -88,14 +88,11 @@ const pillars = [
   .team figure {
     margin: 0;
   }
-  .team figure:nth-child(2) {
-    margin-top: clamp(24px, 4vw, 48px);
-  }
   .team img {
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 1;
+    aspect-ratio: 3 / 2;
     object-fit: cover;
     border-radius: var(--radius-sm);
   }
@@ -152,11 +149,9 @@ const pillars = [
       color: var(--ink-2);
     }
     .team {
-      gap: 10px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
       margin: 0 0 26px;
-    }
-    .team figure:nth-child(2) {
-      margin-top: 0;
     }
     .team figcaption {
       margin-top: 8px;
