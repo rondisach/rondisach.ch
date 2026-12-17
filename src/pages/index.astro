@@ -246,6 +246,12 @@ const events = termine.events
       </div>
       <p class="fineprint"><strong>Caterings sind ab {preise.minGuests} Personen möglich. Mindestauftragswert: {chf(preise.minOrder)}.</strong> {preise.fineprint}</p>
       </details>
+
+      {/* Nächster Schritt direkt nach dem Preis: springt zum Anfrageformular */}
+      <div class="priceCta">
+        <a class="btn" href="#anfrage" data-umami-event="cta-preise">jetzt anfragen <span class="qArrow" set:html={arrowRight} /></a>
+        <span class="priceCtaNote">unverbindlich – wir melden uns innert 2 Arbeitstagen.</span>
+      </div>
     </div>
   </section>
 
@@ -912,6 +918,30 @@ const events = termine.events
 </script>
 
 <style>
+
+  /* Knopf unter der Preisliste */
+  .priceCta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin-top: clamp(28px, 4vw, 40px);
+  }
+  .priceCta .qArrow {
+    display: inline-flex;
+    width: 18px;
+    height: 18px;
+  }
+  .priceCtaNote {
+    color: var(--muted);
+    font-size: 15px;
+  }
+  /* Handy: dort schwebt «pizza anfragen» ohnehin immer unten, darum kein zweiter Knopf */
+  @media (max-width: 620px) {
+    .priceCta {
+      display: none;
+    }
+  }
 
   /* Fakten */
   .factbar {
