@@ -228,7 +228,8 @@ const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favori
     padding-left: 18px;
   }
   .item[aria-pressed='true'] .no {
-    color: var(--accent);
+    /* etwas dunkleres Rot: auf dem hellen Balken sonst zu wenig Kontrast */
+    color: #a3352a;
   }
   .item--wish .name {
     color: var(--accent);
@@ -248,7 +249,7 @@ const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favori
     gap: 6px 14px;
   }
   .season .no {
-    color: rgb(255 255 255 / 0.7);
+    color: rgb(255 255 255 / 0.88);
     padding-top: 0;
   }
   .seasonLabel {
@@ -285,7 +286,7 @@ const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favori
     letter-spacing: -0.03em;
   }
   .season .ingr {
-    color: rgb(255 255 255 / 0.8);
+    color: rgb(255 255 255 / 0.9);
   }
   .season .tag,
   .mSeason .tag {
@@ -302,7 +303,7 @@ const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favori
     padding: 4px 9px;
     border-radius: 999px;
     border: 1.5px solid currentColor;
-    color: #4e7a2e;
+    color: #446b28;
   }
   .tag--vegan {
     color: #2f6b2a;
@@ -464,7 +465,7 @@ const TAG_LABEL: Record<string, string> = { vegi: 'vegi', vegan: 'vegan', favori
     }
     .mSeason .ingr {
       font-size: 14px;
-      color: rgb(255 255 255 / 0.8);
+      color: rgb(255 255 255 / 0.9);
     }
     /* Noch mehr Sorten: eine Zeile mit Pfeil zur Anfrage */
     .mWish {

@@ -27,7 +27,7 @@ const products = produkte.items.map((it) => ({ ...it, src: upload(it.image) }));
       {products.map((it) => (
         <li class="ing">
           <div class="ingImg">
-            {it.src && <Image src={it.src} alt={it.name} widths={[320, 560]} sizes="(max-width: 620px) 64vw, 200px" loading="lazy" />}
+            {it.src && <Image src={it.src} alt="" widths={[320, 560]} sizes="(max-width: 620px) 64vw, 200px" loading="lazy" />}
           </div>
           <span class="ingCat">{it.category}</span>
           <h3>{it.name}</h3>

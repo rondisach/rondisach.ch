@@ -12,7 +12,7 @@ import {
   MathUtils,
   Mesh,
   MeshStandardMaterial,
-  PCFSoftShadowMap,
+  PCFShadowMap,
   PerspectiveCamera,
   PointLight,
   Scene,
@@ -83,7 +83,7 @@ export function createHeroScene(
   const renderer = new WebGLRenderer({ canvas, antialias: !small, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, small ? 1.5 : 2));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFSoftShadowMap;
+  renderer.shadowMap.type = PCFShadowMap;
 
   const scene = new Scene();
   scene.fog = new Fog(0xf0b07a, 18, 78);

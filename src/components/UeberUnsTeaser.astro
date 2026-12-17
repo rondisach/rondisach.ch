@@ -23,7 +23,7 @@ const team = [
       <p class="lead">Wir sind Maurice und Andrin aus der Region Luzern und bringen unseren Ofen an euren Anlass.</p>
       <a class="btn btn--outline more" href="/ueber-uns.html">mehr über uns <span class="arrow" aria-hidden="true">→</span></a>
     </div>
-    <a class="team" href="/ueber-uns.html" aria-label="Mehr über Maurice und Andrin">
+    <a class="team" href="/ueber-uns.html">
       {team.map((t) => (
         <figure>
           <Image src={t.src} alt={t.alt} widths={[480, 720, 960]} sizes="(max-width: 620px) 46vw, (max-width: 920px) 44vw, 360px" loading="lazy" />
@@ -38,6 +38,15 @@ const team = [
 <style>
   .teaser .split {
     align-items: center;
+  }
+  /* Teaser: Spalten gleich breit und Titel etwas kleiner, damit «eine gemeinsame» auf eine Zeile passt */
+  @media (min-width: 921px) {
+    .teaser .split {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .teaser .title {
+      font-size: clamp(40px, 4.4vw, 64px);
+    }
   }
   .lead {
     margin: 20px 0 26px;

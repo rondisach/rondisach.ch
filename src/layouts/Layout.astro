@@ -21,9 +21,11 @@ interface Props {
   schema?: boolean;
   /** Eigenes Vorschaubild für WhatsApp, Facebook usw. (1200×630); sonst das Standardbild. */
   image?: string;
+  /** Seite nicht bei Google aufnehmen (z. B. «Seite nicht gefunden»). */
+  noindex?: boolean;
 }
 
-const { title, description, schema = false, image } = Astro.props;
+const { title, description, schema = false, image, noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname.replace(/index\.html$/, ''), Astro.site);
 const ogImage = new URL(image ?? '/assets/og-image.jpg', Astro.site);
 
@@ -107,6 +109,7 @@ const jsonLd = {
     <link rel="preload" href={schriftTitel} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={schriftText} as="font" type="font/woff2" crossorigin />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#f3eee4" />
     <link rel="canonical" href={canonical.href} />
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -213,7 +216,7 @@ const jsonLd = {
       href={`https://wa.me/${kontakt.whatsapp}?text=${encodeURIComponent('Hoi rondisach! ')}`}
       target="_blank"
       rel="noopener"
-      aria-label="Frage per WhatsApp stellen"
+      aria-label="fragen per WhatsApp"
       data-umami-event="WhatsApp geklickt (Button)"
     >
       <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">

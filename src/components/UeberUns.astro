@@ -16,6 +16,8 @@ interface Props {
 }
 const { no, home = false, level = 'h2', id = 'wir' } = Astro.props;
 const H = level;
+// Unterüberschriften eine Stufe tiefer als der Titel (saubere Reihenfolge für Google und Screenreader)
+const Sub = level === 'h1' ? 'h2' : 'h3';
 // Wir zwei: je ein Foto mit Namen (Maurice zuerst, wie im Einleitungssatz)
 const team = [
   { name: 'maurice', src: fotoMaurice, alt: 'Maurice mit einer frischen Pizza auf dem Pizzabrett' },
@@ -40,7 +42,7 @@ const pillars = [
       <div class="team">
         {team.map((t) => (
           <figure>
-            <Image src={t.src} alt={t.alt} widths={[480, 720, 960]} sizes="(max-width: 620px) 92vw, (max-width: 920px) 44vw, 360px" />
+            <Image src={t.src} alt={t.alt} widths={[480, 720, 960]} sizes="(max-width: 620px) 92vw, (max-width: 920px) 44vw, 360px" loading="eager" />
             <figcaption>{t.name}</figcaption>
           </figure>
         ))}
@@ -48,7 +50,7 @@ const pillars = [
       <ul class="pillars">
         {pillars.map((p) => (
           <li>
-            <h3>{p.title}</h3>
+            <Sub>{p.title}</Sub>
             <p>{p.text}</p>
           </li>
         ))}
@@ -119,7 +121,7 @@ const pillars = [
     padding: 20px 0;
     border-top: 1px solid var(--line);
   }
-  .pillars h3 {
+  .pillars :is(h2, h3) {
     font-size: clamp(22px, 2.2vw, 26px);
     line-height: 1.05;
   }
@@ -161,7 +163,7 @@ const pillars = [
       gap: 4px;
       padding: 16px 0;
     }
-    .pillars h3 {
+    .pillars :is(h2, h3) {
       font-size: 20px;
     }
     .pillars p {

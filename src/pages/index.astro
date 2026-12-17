@@ -267,7 +267,7 @@ const events = termine.events
       </div>
       {rezensionen.reviews.length > 0 && (
         <div class="reviewScroll">
-          <ul class="reviewList swipeRow" aria-label="Kundenstimmen, seitlich scrollen">
+          <ul class="reviewList swipeRow" aria-label="Rezensionen, seitlich scrollen">
             {rezensionen.reviews.map((r: { name: string; text: string }) => (
               <li class="review">
                 <div class="stars" aria-hidden="true">★★★★★</div>
@@ -507,7 +507,7 @@ const events = termine.events
     window.addEventListener('resize', update);
   });
 
-  // Pfeile neben den Kundenstimmen scrollen um eine Karte weiter.
+  // Pfeile neben den Rezensionen scrollen um eine Karte weiter.
   document.querySelectorAll<HTMLElement>('.reviewScroll').forEach((box) => {
     const row = box.querySelector<HTMLElement>('.reviewList');
     const prev = box.querySelector<HTMLButtonElement>('.reviewArrow--prev');
@@ -1995,7 +1995,7 @@ const events = termine.events
     box-shadow: 0 0 0 3px rgb(18 18 18 / 0.1);
   }
   .inquiry ::placeholder {
-    color: #9b9389;
+    color: #78706a;
   }
   /* Datumsfeld: «appearance: none» gegen die feste Mindestbreite auf dem iPhone.
      Flex statt block, damit Safari am Mac das Datum senkrecht mittig setzt (wie sein eigenes Standard-Layout). */
@@ -2035,7 +2035,7 @@ const events = termine.events
     border: 1px solid rgb(18 18 18 / 0.18);
     border-radius: 14px;
     background: #fffdf9;
-    color: #9b9389;
+    color: #78706a;
     font: 400 16px/1.4 var(--font-body);
     letter-spacing: 0;
     text-transform: none;

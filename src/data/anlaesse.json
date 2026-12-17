@@ -52,6 +52,10 @@
           "answer": "Ja. Vorab erhaltet ihr eine persönliche Offerte, nach dem Anlass die Rechnung, zahlbar in der Regel innert 10 Tagen. Ist in der Offerte eine Anzahlung vorgesehen, sind das 20 % des Gesamtpreises."
         },
         {
+          "question": "Seid ihr versichert?",
+          "answer": "Ja. Wir haben eine Betriebshaftpflichtversicherung und sind bei der Lebensmittelkontrolle gemeldet. Die Zutaten bleiben bis zum Belegen gekühlt."
+        },
+        {
           "question": "Können wir auch drinnen feiern?",
           "answer": "Ja. Unsere Gasöfen müssen im Freien stehen, das Pizza-Buffet bauen wir aber auch drinnen auf. Wir brauchen dafür rund 4 × 4 Meter ebenen Platz draussen und eine Zufahrt mit dem Auto."
         },
@@ -61,7 +65,7 @@
         },
         {
           "question": "Wie früh sollten wir buchen?",
-          "answer": "So früh wie möglich, besonders für Sommerfeste. Kurzfristige Anfragen versuchen wir trotzdem möglich zu machen."
+          "answer": "So früh wie möglich, besonders für Sommerfeste – für den Sommer 2027 sind schon erste Daten vergeben. Kurzfristige Anfragen versuchen wir trotzdem möglich zu machen."
         }
       ],
       "ctaTitle": "euer firmenanlass als nächstes?"

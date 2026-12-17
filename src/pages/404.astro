@@ -1,0 +1,43 @@
+---
+// «Seite nicht gefunden»: GitHub Pages zeigt diese Seite bei jeder unbekannten Adresse.
+// Statt einer leeren Fehlerseite führt sie direkt zurück zur Pizza.
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Seite nicht gefunden | rondisach" description="Diese Seite gibt es nicht (mehr). Hier geht es zurück zum Pizza Catering von rondisach." noindex>
+  <section class="section notFound">
+    <div class="wrap">
+      <div class="kicker">404 · seite nicht gefunden</div>
+      <h1 class="title">hier gibt's<br />leider keine pizza.</h1>
+      <p class="lead">Die Seite gibt es nicht oder nicht mehr. Bei uns geht's hier weiter:</p>
+      <div class="nfActions">
+        <a class="btn" href="/">zur startseite</a>
+        <a class="btn btn--outline" href="/#pizzen">unsere pizzen</a>
+        <a class="btn btn--outline" href="/#anfrage">pizza anfragen</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .notFound {
+    min-height: 62vh;
+    display: flex;
+    align-items: center;
+  }
+  .lead {
+    margin: 22px 0 28px;
+    max-width: 40ch;
+    color: var(--muted);
+  }
+  .nfActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  @media (max-width: 620px) {
+    .nfActions .btn {
+      flex: 1 1 100%;
+    }
+  }
+</style>
