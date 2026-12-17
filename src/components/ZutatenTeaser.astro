@@ -1,0 +1,90 @@
+---
+// Kurzer Zutaten-Teaser auf der Startseite (nur am Computer): Titel, die Produktbilder in einer Reihe
+// und ein Link auf die ganze Zutaten-Liste auf der Seite «über uns». Auf dem Handy ausgeblendet.
+import { Image } from 'astro:assets';
+import produkte from '../data/produkte.json';
+import { upload } from '../lib/images';
+
+interface Props {
+  /** Nummer im Kicker */
+  no?: string;
+}
+const { no } = Astro.props;
+const products = produkte.items.map((it) => ({ ...it, src: upload(it.image) }));
+---
+
+<section class="section zTeaser" id="zutaten">
+  <div class="wrap split">
+    <div>
+      <div class="kicker">{no && <span class="kNo">{no}</span>}zutaten</div>
+      <h2 class="title">{produkte.lead.split(/(?<=\.)\s+/).map((part, i) => <>{i > 0 && <br />}{part}</>)}</h2>
+      <a class="btn btn--outline more" href="/ueber-uns.html#zutaten">alle zutaten <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+    <a class="row" href="/ueber-uns.html#zutaten" aria-label="Alle Zutaten ansehen">
+      {products.map((it) => (
+        <figure>
+          <div class="img">
+            {it.src && <Image src={it.src} alt={it.name} widths={[240, 400]} sizes="110px" loading="lazy" />}
+          </div>
+          <figcaption>{it.name}</figcaption>
+        </figure>
+      ))}
+    </a>
+  </div>
+</section>
+
+<style>
+  .zTeaser .split {
+    align-items: end;
+  }
+  .more {
+    margin-top: 26px;
+  }
+  .more .arrow {
+    display: inline-block;
+    transition: transform 0.2s ease;
+  }
+  .more:hover .arrow {
+    transform: translateX(4px);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: clamp(8px, 1vw, 12px);
+    color: inherit;
+    text-decoration: none;
+  }
+  .row figure {
+    margin: 0;
+  }
+  .img {
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-sm);
+    background: rgba(18, 18, 18, 0.04);
+    overflow: hidden;
+  }
+  .img img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform 0.3s ease;
+  }
+  .row figure:hover img {
+    transform: scale(1.05);
+  }
+  figcaption {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.25;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  @media (max-width: 620px) {
+    /* Auf dem Handy stehen die Zutaten nicht auf der Startseite, nur im Menü (Seite «über uns») */
+    .zTeaser {
+      display: none;
+    }
+  }
+</style>

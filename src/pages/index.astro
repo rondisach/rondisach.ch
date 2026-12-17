@@ -5,7 +5,7 @@ import HandyPizza from '../components/HandyPizza.astro';
 import PizzaMenu from '../components/PizzaMenu.astro';
 import Faq from '../components/Faq.astro';
 import UeberUnsTeaser from '../components/UeberUnsTeaser.astro';
-import Zutaten from '../components/Zutaten.astro';
+import ZutatenTeaser from '../components/ZutatenTeaser.astro';
 import { upload } from '../lib/images';
 import pizzen from '../data/pizzen.json';
 import preise from '../data/preise.json';
@@ -185,8 +185,8 @@ const events = termine.events
     </div>
   </section>
 
-  <!-- 03 Zutaten (auf dem Handy nur im Menü, eigene Seite) -->
-  <Zutaten no="03" home />
+  <!-- 03 Zutaten: kurzer Teaser mit Link auf die Seite «über uns» (auf dem Handy ausgeblendet) -->
+  <ZutatenTeaser no="03" />
 
   <!-- 04 Preise -->
   <section class="section" id="preise">
