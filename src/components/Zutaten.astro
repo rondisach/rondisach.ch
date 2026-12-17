@@ -5,6 +5,7 @@
 import { Image } from 'astro:assets';
 import produkte from '../data/produkte.json';
 import { upload } from '../lib/images';
+import ZutatenHerkunft from './ZutatenHerkunft.astro';
 
 interface Props {
   /** Nummer im Kicker (nur auf der Startseite) */
@@ -38,6 +39,7 @@ const products = produkte.items.map((it) => ({ ...it, src: upload(it.image) }));
     {products.length > 0 && (
       <p class="ingInfo" aria-live="polite"><strong>{products[0].name}</strong> {products[0].text}</p>
     )}
+    <ZutatenHerkunft />
   </div>
 </section>
 

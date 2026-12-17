@@ -1,0 +1,51 @@
+---
+// Drei kurze Punkte zur Herkunft unserer Zutaten (unter den Produkten, auf der Startseite und auf «über uns»).
+const punkte = [
+  { title: 'regional & saisonal', text: 'Gemüse und Kräuter kaufen wir wenn möglich regional und bio, teils frisch auf dem Markt in Luzern – passend zur Jahreszeit.' },
+  { title: 'schweizer fleisch', text: 'Unser Fleisch kommt aus der Schweiz. Ausnahmen sind italienische Spezialitäten wie Prosciutto di Parma oder Nduja.' },
+  { title: 'aus italien, wo es zählt', text: 'Mehl, Tomaten und Pecorino holen wir aus Italien, weil sie für neapolitanische Pizza den Unterschied machen.' },
+];
+---
+
+<ul class="herkunft" aria-label="Woher unsere Zutaten kommen">
+  {punkte.map((p) => (
+    <li>
+      <h3>{p.title}</h3>
+      <p>{p.text}</p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .herkunft {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(20px, 3vw, 40px);
+    margin: clamp(36px, 5vw, 56px) 0 0;
+    padding: clamp(22px, 3vw, 30px) 0 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .herkunft h3 {
+    font-size: clamp(20px, 2vw, 24px);
+    line-height: 1.05;
+    margin: 0 0 8px;
+  }
+  .herkunft p {
+    margin: 0;
+    color: var(--muted);
+  }
+  @media (max-width: 760px) {
+    .herkunft {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+    .herkunft h3 {
+      font-size: 20px;
+    }
+    .herkunft p {
+      font-size: 15px;
+      line-height: 1.5;
+    }
+  }
+</style>
