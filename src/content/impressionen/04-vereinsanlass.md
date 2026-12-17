@@ -1,8 +1,11 @@
 ---
-title: "Vereinsanlass in Kriens"
+title: "75 Jahre Jungwacht Kriens"
 date: "2026-09-12"
 guests: 90
-description: "Pizzastand an einem Vereinsanlass in Kriens, an einem warmen Spätsommertag. Jede Pizza wurde vor den Gästen belegt und kam frisch aus dem Ofen direkt in die Schachtel."
+description: "Zum 75-Jahr-Jubiläum der Jungwacht Kriens haben wir ehrenamtlich gebacken: 80 Pizzen an einem warmen Spätsommertag, jede vor den Gästen belegt und frisch aus dem Ofen direkt in die Schachtel."
+facts:
+  - value: "80"
+    label: "Pizzen"
 photos:
   - image: "/src/assets/uploads/vereinsanlass-ofen-flammen.webp"
     alt: "Pizza mit Salami und Schinken im Pizzaofen, dahinter brennen die Flammen"
