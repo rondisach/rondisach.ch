@@ -1,0 +1,95 @@
+---
+// Kurzadresse für den QR-Code auf dem Bewertungs-Aufsteller (Drive › 02 Vorlagen):
+// rondisach.ch/bewerten leitet direkt zur Google-Bewertung weiter.
+// Ändert sich der Google-Link, reicht es, ihn im CMS unter «Rezensionen» anzupassen.
+// Die gedruckten Aufsteller bleiben gültig. Umami zählt jeden Aufruf als Seite «/bewerten».
+import rezensionen from '../data/rezensionen.json';
+import analytics from '../data/analytics.json';
+import wordmark from '../assets/brand/logo-wordmark.svg?raw';
+
+const ziel = rezensionen.writeReviewUrl;
+const umamiId = analytics.umamiWebsiteId || '';
+const logo = wordmark
+  .replace(/fill="#[0-9A-Fa-f]{6}"/g, 'fill="currentColor"')
+  .replace(/ width="\d+" height="\d+"/, '')
+  .replace('<svg', '<svg role="img" aria-label="rondisach" focusable="false"');
+---
+
+<!doctype html>
+<html lang="de-CH">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bewertung schreiben · rondisach</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#f3eee4" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <noscript><meta http-equiv="refresh" content={`0; url=${ziel}`} /></noscript>
+    <style is:global>
+      * { box-sizing: border-box; margin: 0; }
+      html, body { height: 100%; }
+      body {
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #f3eee4;
+        color: #121212;
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        text-align: center;
+      }
+      main { max-width: 340px; }
+      .logo { width: 170px; margin: 0 auto 28px; }
+      .logo svg { display: block; width: 100%; height: auto; }
+      h1 { font-size: 26px; line-height: 1.15; letter-spacing: -0.02em; }
+      p { margin-top: 10px; color: #665f56; font-size: 16px; line-height: 1.45; }
+      .btn {
+        display: inline-block;
+        margin-top: 24px;
+        padding: 14px 22px;
+        border-radius: 999px;
+        background: #b83c2e;
+        color: #f7eae7;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .zurueck { display: block; margin-top: 18px; color: #665f56; font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="logo" set:html={logo} />
+      <h1>Merci, dass du uns bewertest!</h1>
+      <p>Einen Moment, die Google-Bewertung öffnet sich gleich.</p>
+      <a class="btn" href={ziel}>Zur Google-Bewertung</a>
+      <a class="zurueck" href="/">rondisach.ch</a>
+    </main>
+    <script is:inline define:vars={{ ziel, umamiId }}>
+      // Zuerst den Aufruf in der Statistik zählen, dann weiter zu Google.
+      // Spätestens nach 1,2 Sekunden geht es so oder so weiter (z. B. wenn ein Werbeblocker Umami sperrt).
+      let weg = false;
+      const weiter = () => {
+        if (weg) return;
+        weg = true;
+        location.replace(ziel);
+      };
+      setTimeout(weiter, 1200);
+      if (umamiId && location.hostname === 'rondisach.ch') {
+        const s = document.createElement('script');
+        s.src = 'https://cloud.umami.is/script.js';
+        s.dataset.websiteId = umamiId;
+        s.dataset.autoTrack = 'false';
+        s.onload = () => {
+          try {
+            Promise.resolve(window.umami.track()).then(weiter, weiter);
+          } catch (e) {
+            weiter();
+          }
+        };
+        s.onerror = weiter;
+        document.head.appendChild(s);
+      } else {
+        weiter();
+      }
+    </script>
+  </body>
+</html>

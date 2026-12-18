@@ -11,7 +11,7 @@ export default defineConfig({
   redirects: { '/ofen-mieten': '/' },
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('buchung-storno'),
+      filter: (page) => !page.includes('buchung-storno') && !page.includes('bewerten'),
       // Gleiche Adressen wie in den canonical-Links (/impressionen.html statt /impressionen)
       serialize: (item) => ({ ...item, url: item.url.replace(/^(https:\/\/rondisach\.ch\/.+?)\/?$/, '$1.html') }),
     }),
