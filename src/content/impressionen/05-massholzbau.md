@@ -1,0 +1,30 @@
+---
+title: "Weihnachtsessen Massholzbau"
+date: "2026-12-18"
+guests: 27
+description: "Für das Weihnachtsessen der Massholzbau haben wir unsere Öfen mitten in der Werkhalle in Malters aufgestellt. Zwischen Holzbalken und Hallenkran gab es frische Pizza direkt aus dem Ofen, mit selbstgemachtem Teig und verschiedenen Sorten zum Teilen."
+facts:
+  - value: "2"
+    label: "Öfen"
+photos:
+  - image: "/src/assets/uploads/massholzbau-zwei-oefen.webp"
+    alt: "Zwei Pizzaöfen nebeneinander in der Werkhalle der Massholzbau"
+  - image: "/src/assets/uploads/massholzbau-halle-station.webp"
+    alt: "Unsere Station in der Werkhalle mit vielen frisch belegten Pizzen"
+  - image: "/src/assets/uploads/massholzbau-salami.webp"
+    alt: "Pizza mit Salami frisch aus dem Ofen auf dem Holzbrett"
+  - image: "/src/assets/uploads/massholzbau-schuerze.webp"
+    alt: "rondisach Schürze in der Halle"
+  - image: "/src/assets/uploads/massholzbau-ofen-flamme.webp"
+    alt: "Pizza im Ofen, dahinter brennt die Flamme"
+  - image: "/src/assets/uploads/massholzbau-prosciutto.webp"
+    alt: "Pizza mit Prosciutto und Basilikum auf dem Holzbrett"
+  - image: "/src/assets/uploads/massholzbau-aus-dem-ofen.webp"
+    alt: "Pizza wird mit dem Schieber aus dem Ofen geholt"
+  - image: "/src/assets/uploads/massholzbau-belegen.webp"
+    alt: "Pizzen werden an der Station von Hand belegt"
+  - image: "/src/assets/uploads/massholzbau-schachtel.webp"
+    alt: "Frische Pizza in der Schachtel, bereit zum Mitnehmen"
+  - image: "/src/assets/uploads/massholzbau-teiglinge.webp"
+    alt: "Teiglinge in der Teigbox"
+---
