@@ -1,6 +1,11 @@
 {
   "posts": [
     {
+      "image": "/src/assets/uploads/insta-dis-faescht.webp",
+      "alt": "Instagram-Post «So chönnt dis Fäscht laufe»: Konzertplakat mit Andrin, langer Pizzaschaufel und einer Pizza Diavola",
+      "link": "https://www.instagram.com/p/DhQo7wLFqFx/"
+    },
+    {
       "image": "/src/assets/uploads/insta-48-stond.webp",
       "alt": "Instagram-Post «48 Stond för 90 Sekonde»: Teiglinge in der Teigbox und eine Margherita",
       "link": "https://www.instagram.com/p/DgzhcBLjZz7/"
