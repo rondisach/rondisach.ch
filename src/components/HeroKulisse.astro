@@ -111,10 +111,12 @@ const wellen = Array.from({ length: 46 }, () => ({ x: n(zw(0, 2380)), y: n(zw(51
 
     <!-- Kapellbrücke mit Wasserturm -->
     <g>
-      <path class="turm" d="M936 540V462h46v78z" />
-      <path class="turmSchatten" d="M964 540V462h18v78z" />
-      <path class="turmDach" d="M928 464L959 408L990 464z" />
-      <path class="fenster" d="M946 474h6v9h-6zM946 498h6v9h-6z" />
+      <g class="wasserturm">
+        <path class="turm" d="M936 540V462h46v78z" />
+        <path class="turmSchatten" d="M964 540V462h18v78z" />
+        <path class="turmDach" d="M928 464L959 408L990 464z" />
+        <path class="fenster" d="M946 474h6v9h-6zM946 498h6v9h-6z" />
+      </g>
       <path class="pfahl" d={joche.map((x) => `M${x} 530v16`).join('')} />
       <path class="bruecke" d="M648 519H1076V533H648z" />
       <path class="brueckenDach" d="M640 519L652 506H1072L1084 519z" />
@@ -332,6 +334,10 @@ const wellen = Array.from({ length: 46 }, () => ({ x: n(zw(0, 2380)), y: n(zw(51
   @media (min-width: 1001px) {
     .berg {
       transform: translate(25px, max(-89px, 24.47vw - 598px)) scale(1.2);
+    }
+    /* Der Wasserturm ein Stück nach links auf der Brücke: Sonst steht er hinter dem linken Baum des Stands */
+    .wasserturm {
+      transform: translateX(-64px);
     }
   }
 
