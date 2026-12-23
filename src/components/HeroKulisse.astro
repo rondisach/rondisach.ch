@@ -1,6 +1,7 @@
 ---
 // Landschaft hinter dem Stand: heller Himmel, Pilatus, Dorf, See mit Kapellbrücke und Wiese.
 // Weiche, helle Töne und links ein cremefarbener Schleier, damit der schwarze Text gut lesbar ist. Gezeichnet in 2400 × 860, sichtbar ist je nach Bildschirm nur die Mitte.
+// Auf sehr breiten Bildschirmen sieht man links und rechts mehr: Dort geht die Landschaft weiter (LINKS bis RECHTS).
 import { farben } from '../lib/wetter';
 import { rng } from '../lib/zufall';
 
@@ -10,6 +11,15 @@ const stil = farben({ lage: 'sonnig', zeit: 'tag', stark: false }).map(([k, v]) 
 const r = rng(21);
 const zw = (a: number, b: number) => a + r() * (b - a);
 const n = (x: number) => Math.round(x * 10) / 10;
+
+// Die Zeichnung ist 2400 breit, links und rechts davon geht die Landschaft aber weiter (von LINKS bis RECHTS).
+// So reicht sie auch auf sehr breiten Bildschirmen bis zum Rand, ohne dass man sie grösser ziehen muss: Sonst rutschen Himmel und Pilatus oben aus dem Bild.
+const LINKS = -1600;
+const RECHTS = 3720;
+// Eigener Zufall für die Ränder, damit die Mitte genau gleich bleibt. Links liegt der helle Schleier darüber, dort reicht wenig.
+const ra = rng(8);
+const zwa = (a: number, b: number) => a + ra() * (b - a);
+const aussen = (links: number, rechts: number) => [...Array.from({ length: links }, () => zwa(LINKS, 0)), ...Array.from({ length: rechts }, () => zwa(2400, RECHTS))];
 
 const vogel = ([x, y, k]: number[]) => `M${x - 11 * k} ${y - 4 * k}q${6 * k} ${-6 * k} ${11 * k} ${4 * k}q${5 * k} ${-10 * k} ${11 * k} ${-4 * k}`;
 /** Drei Vögel beim Pilatus (am Computer versetzt, siehe .schwarm) und zwei weiter rechts */
@@ -29,36 +39,61 @@ const tanne = (x: number, y: number, h: number) => {
 /** Höhe der Hügel am See, damit Bäume und Häuser darauf stehen */
 const huegel = (x: number) => 478 - 20 * Math.sin(x / 190) - 11 * Math.sin(x / 83 + 1) - 34 * Math.exp(-(((x - 1960) / 260) ** 2)) - 22 * Math.exp(-(((x - 420) / 240) ** 2));
 const linie = (f: (x: number) => number, boden: number) => {
-  let d = `M0 ${boden}`;
-  for (let x = 0; x <= 2400; x += 20) d += `L${x} ${n(f(x))}`;
-  return d + `L2400 ${boden}z`;
+  let d = `M${LINKS} ${boden}`;
+  for (let x = LINKS; x <= RECHTS; x += x < 0 || x >= 2400 ? 40 : 20) d += `L${x} ${n(f(x))}`;
+  return d + `L${RECHTS} ${boden}z`;
 };
 const wald = Array.from({ length: 92 }, () => zw(0, 2400))
   .filter((x) => !(x > 590 && x < 800))
   .map((x) => tanne(x, huegel(x) + 5, zw(24, 44)))
   .join('');
+const waldAussen = aussen(12, 42).map((x) => tanne(x, huegel(x) + 5, zwa(24, 44))).join('');
 const wiese = (x: number) => 566 + 9 * Math.sin(x / 260 + 0.6) + 5 * Math.sin(x / 97);
-const nah = [[90, 640, 190], [190, 672, 240], [318, 628, 150], [2070, 622, 150], [2150, 660, 220], [2270, 640, 180], [2350, 690, 250]].map(([x, y, h]) => tanne(x, y, h)).join('');
+const nahAussen = [[-1470, 640, 190], [-1110, 672, 220], [-760, 646, 180], [-430, 676, 240], [-160, 648, 170], [2560, 640, 170], [2760, 672, 230], [3010, 634, 160], [3260, 664, 220], [3530, 644, 180]];
+const nah = [[90, 640, 190], [190, 672, 240], [318, 628, 150], [2070, 622, 150], [2150, 660, 220], [2270, 640, 180], [2350, 690, 250], ...nahAussen].map(([x, y, h]) => tanne(x, y, h)).join('');
 /** Halme und Blumen nur dort, wo kein Text steht */
 const frei = (x: number, y: number) => !(x > 505 && x < 1010 && y > 575);
-const halme = Array.from({ length: 150 }, () => [zw(0, 2400), zw(590, 850)])
-  .filter(([x, y]) => frei(x, y))
-  .map(([x, y]) => `M${n(x - 4)} ${n(y - 7)}L${n(x)} ${n(y)}L${n(x + 1)} ${n(y - 10)}M${n(x)} ${n(y)}L${n(x + 6)} ${n(y - 6)}`)
-  .join('');
-const blumen = Array.from({ length: 58 }, (_, i) => ({ x: n(zw(0, 2400)), y: n(zw(600, 850)), f: ['b1', 'b2', 'b3'][i % 3] })).filter((b) => frei(b.x, b.y));
+const halm = ([x, y]: number[]) => `M${n(x - 4)} ${n(y - 7)}L${n(x)} ${n(y)}L${n(x + 1)} ${n(y - 10)}M${n(x)} ${n(y)}L${n(x + 6)} ${n(y - 6)}`;
+const halme =
+  Array.from({ length: 150 }, () => [zw(0, 2400), zw(590, 850)])
+    .filter(([x, y]) => frei(x, y))
+    .map(halm)
+    .join('') +
+  aussen(10, 72)
+    .map((x) => halm([x, zwa(590, 850)]))
+    .join('');
+const blumen = [
+  ...Array.from({ length: 58 }, (_, i) => ({ x: n(zw(0, 2400)), y: n(zw(600, 850)), f: ['b1', 'b2', 'b3'][i % 3] })).filter((b) => frei(b.x, b.y)),
+  ...aussen(4, 28).map((x, i) => ({ x: n(x), y: n(zwa(600, 850)), f: ['b1', 'b2', 'b3'][i % 3] })),
+];
 
 const rs = rng(5);
-const sterne = Array.from({ length: 70 }, (_, i) => ({ x: n(rs() * 2400), y: n(rs() * 330), g: n(1.1 + rs() * 1.4), art: i % 4 }));
+const sterne = [
+  ...Array.from({ length: 70 }, (_, i) => ({ x: n(rs() * 2400), y: n(rs() * 330), g: n(1.1 + rs() * 1.4), art: i % 4 })),
+  ...aussen(0, 36).map((x, i) => ({ x: n(x), y: n(zwa(0, 330)), g: n(zwa(1.1, 2.5)), art: i % 4 })),
+];
 /** Zusätzliche Wolken: [x, y, Grösse] */
 const ballen = 'M-62 14a15 15 0 0 1 4-30h22a27 27 0 0 1 50-6a20 20 0 0 1 30 8h16a14 14 0 0 1 0 28z';
-const mehr = [[820, 120, 1.15], [1330, 60, 1], [1660, 130, 0.9], [640, 210, 0.8]];
-const decke = [[330, 50, 2.6], [760, 26, 2.9], [1080, 78, 2.3], [1420, 34, 3], [1790, 70, 2.6], [2110, 40, 2.9]];
+/** Wolken rechts neben der Zeichnung, immer da */
+const fern = [[2780, 150, 1], [3460, 96, 1.15]];
+const mehr = [[820, 120, 1.15], [1330, 60, 1], [1660, 130, 0.9], [640, 210, 0.8], [2580, 76, 0.9], [3140, 184, 0.85]];
+const decke = [[330, 50, 2.6], [760, 26, 2.9], [1080, 78, 2.3], [1420, 34, 3], [1790, 70, 2.6], [2110, 40, 2.9], [2470, 30, 2.8], [2830, 74, 2.4], [3190, 36, 3], [3560, 66, 2.6], [-40, 60, 2.8], [-420, 30, 2.6], [-800, 70, 2.9], [-1180, 36, 2.5], [-1540, 62, 3]];
 
 /** Häuser im Dorf: x, Breite, Höhe */
 const haeuser = [[606, 30, 20], [644, 26, 24], [726, 32, 21], [768, 26, 18]].map(([x, b, h]) => ({ x, b, h, y: huegel(x + b / 2) + 6 }));
 const kirche = { x: 690, y: huegel(690) + 6 };
 const joche = Array.from({ length: 13 }, (_, i) => 660 + i * 34);
-const wellen = Array.from({ length: 46 }, () => ({ x: n(zw(0, 2380)), y: n(zw(518, 556)), b: n(zw(16, 62)) }));
+const wellen = [
+  ...Array.from({ length: 46 }, () => ({ x: n(zw(0, 2380)), y: n(zw(518, 556)), b: n(zw(16, 62)) })),
+  ...aussen(6, 25).map((x) => ({ x: n(x), y: n(zwa(518, 556)), b: n(zwa(16, 62)) })),
+];
+/** Ferne Berge links und rechts der Zeichnung weiterführen */
+const ferneAussen = (von: number, bis: number) => {
+  let d = '';
+  for (let x = von + zwa(90, 140); x < bis - 70; x += zwa(100, 170)) d += `L${n(x)} ${n(zwa(372, 436))}`;
+  return d;
+};
+const ferne = `M${LINKS} 520V412${ferneAussen(LINKS, 0)}L0 438L120 404L230 420L360 372L470 412L590 440L720 420L1000 430L1180 392L1330 414L1480 380L1640 418L1790 396L1900 352L1985 330L2070 344L2160 392L2290 372L2400 402${ferneAussen(2400, RECHTS)}L${RECHTS} 408V520z`;
 ---
 
 <div class="kulisse" aria-hidden="true" style={stil}>
@@ -74,11 +109,12 @@ const wellen = Array.from({ length: 46 }, () => ({ x: n(zw(0, 2380)), y: n(zw(51
       <path class="w1" d="M560 372a11 11 0 0 1 2-22h22a20 20 0 0 1 38-3a15 15 0 0 1 23 5h30a10 10 0 0 1 0 20z" />
     </g>
 
+    <g class="wolken">{fern.map(([x, y, k], i) => <g transform={`translate(${x} ${y}) scale(${k})`}><path class={i % 2 ? 'w1' : 'w2'} d={ballen} /></g>)}</g>
     <g class="wolken mehr">{mehr.map(([x, y, k], i) => <g transform={`translate(${x} ${y}) scale(${k})`}><path class={i % 2 ? 'w1' : 'w2'} d={ballen} /></g>)}</g>
     <g class="wolken decke">{decke.map(([x, y, k], i) => <g transform={`translate(${x} ${y}) scale(${k})`}><path class={i % 2 ? 'w1' : 'w2'} d={ballen} /></g>)}</g>
 
     <!-- Berge: hinten hell, vorne dunkel -->
-    <path class="ferne" d="M0 520V438L120 404L230 420L360 372L470 412L590 440L720 420L1000 430L1180 392L1330 414L1480 380L1640 418L1790 396L1900 352L1985 330L2070 344L2160 392L2290 372L2400 402V520z" />
+    <path class="ferne" d={ferne} />
     <!-- Pilatus von Luzern aus, nachgezeichnet nach einer gemeinfreien Aufnahme um 1900 (Wikimedia Commons, LCCN 2001703034).
          Gezeichnet in den Massen des Fotos, die Matrix setzt ihn etwas überhöht in die Lücke zwischen Titel und Stand. -->
     <g class="berg">
@@ -92,7 +128,7 @@ const wellen = Array.from({ length: 46 }, () => ({ x: n(zw(0, 2380)), y: n(zw(51
     </g>
 
     <path class="huegel" d={linie(huegel, 560)} />
-    <path class="wald" d={wald} />
+    <path class="wald" d={wald + waldAussen} />
 
     <!-- Dorf mit Kirche -->
     <g class="dorf">
@@ -109,7 +145,7 @@ const wellen = Array.from({ length: 46 }, () => ({ x: n(zw(0, 2380)), y: n(zw(51
     </g>
 
     <!-- See -->
-    <path class="see" d="M0 506H2400V600H0z" />
+    <path class="see" d={`M${LINKS} 506H${RECHTS}V600H${LINKS}z`} />
     {wellen.map((w) => <path class="welle" d={`M${w.x} ${w.y}h${w.b}`} />)}
     <path class="glanz" d="M716 528h22M742 536h16M946 544h26M938 551h40M952 558h16" />
 
@@ -132,7 +168,7 @@ const wellen = Array.from({ length: 46 }, () => ({ x: n(zw(0, 2380)), y: n(zw(51
     <path class="segel" d="M2010 537v-34l17 34zM2006 537v-26l-11 26z" />
 
     <path class="wiese" d={linie(wiese, 860)} />
-    <path class="wiese2" d="M0 726C340 668 700 700 1100 742S1960 706 2400 700V860H0z" />
+    <path class="wiese2" d={`M${LINKS} 786C-1400 772 -1250 792 -1000 780C-700 768 -340 784 0 726C340 668 700 700 1100 742S1960 706 2400 700C2840 694 3300 760 ${RECHTS} 736V860H${LINKS}z`} />
     <path class="nah" d={nah} />
     <path class="halme" d={halme} />
     <path class="halme" d={blumen.map((b) => `M${b.x} ${b.y}v11`).join('')} />
@@ -206,10 +242,16 @@ const wellen = Array.from({ length: 46 }, () => ({ x: n(zw(0, 2380)), y: n(zw(51
     left: 50%;
     bottom: 7%;
     height: 100%;
-    min-width: 118%;
     max-width: none;
     aspect-ratio: 2400 / 860;
     transform: translateX(-43%);
+  }
+  /* Die Landschaft richtet sich nur nach der Höhe und wird nie breiter gezogen. Auf sehr breiten Bildschirmen sieht man dafür
+     links und rechts mehr von ihr (LINKS und RECHTS oben): Sonst würden Himmel und Pilatus oben abgeschnitten. */
+  @media (min-width: 761px) {
+    .land {
+      overflow: visible;
+    }
   }
   .kulisse::before {
     content: '';
@@ -338,20 +380,19 @@ const wellen = Array.from({ length: 46 }, () => ({ x: n(zw(0, 2380)), y: n(zw(51
     }
   }
 
-  /* Computer: Der Pilatus steht gross hinter dem Stand, rechts vom Schleier, damit man ihn klar sieht.
-     Auf sehr breiten Bildschirmen wächst die Landschaft nach oben: Dort rückt der Berg nach unten, sonst wäre der Gipfel abgeschnitten. */
+  /* Computer: Der Pilatus steht gross zwischen Titel und Stand, der Gipfel links neben dem Dach, damit man ihn klar sieht. */
   @media (min-width: 1001px) {
     .berg {
-      transform: translate(-45px, max(-89px, 24.47vw - 598px)) scale(1.2);
+      transform: translate(-45px, -89px) scale(1.2);
     }
     /* Der Wasserturm ein Stück nach links auf der Brücke: Sonst steht er hinter dem linken Baum des Stands */
     .wasserturm {
       transform: translateX(-64px);
     }
     /* Die drei Vögel flögen sonst hinter dem grossen Pilatus und wären weg: Sie ziehen links über dem Gipfel, zwischen Titel und Wolke.
-       Der Platz dort ist knapp, darum ein kürzerer Weg. Auf sehr breiten Bildschirmen rücken sie wie der Berg nach unten. */
+       Der Platz dort ist knapp, darum ein kürzerer Weg. */
     .schwarm {
-      transform: translate(-140px, calc(-78px + max(0px, 24.47vw - 509px)));
+      transform: translate(-140px, -78px);
     }
     .schwarm .voegel {
       animation-name: gleitenKurz;
