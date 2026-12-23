@@ -343,6 +343,7 @@ const wellen = Array.from({ length: 46 }, () => ({ x: n(zw(0, 2380)), y: n(zw(51
     .kulisse {
       inset: auto calc(50% - 50vw) 0;
       height: calc(100% + 220px);
+      overflow: hidden;
     }
     .kulisse::before {
       display: none;
@@ -351,10 +352,13 @@ const wellen = Array.from({ length: 46 }, () => ({ x: n(zw(0, 2380)), y: n(zw(51
       height: 34px;
     }
     .land {
-      inset: auto auto 0 0;
+      /* Feste Grösse, oben ausgerichtet: So bleibt der Gipfel auch auf niedrigen Bildschirmen unter dem Titel,
+         unten fällt nur Wiese weg */
+      --land: calc(clamp(437px, 112vw, 520px) + 220px);
+      inset: calc(var(--land) * -0.02) auto auto 0;
       width: auto;
       min-width: 0;
-      height: 102%;
+      height: calc(var(--land) * 1.02);
       aspect-ratio: 2400 / 860;
       max-width: none;
       transform: translateX(-20%);

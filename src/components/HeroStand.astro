@@ -297,7 +297,7 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
       padding-block: 24px 28px;
     }
     .kicker {
-      font-size: 11px;
+      font-size: min(11px, 3vw);
       letter-spacing: 0.14em;
     }
     h1 {
@@ -315,10 +315,19 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
       align-self: center;
       width: calc(100% + 2 * var(--gutter));
       margin-inline: 0;
-      aspect-ratio: 615 / 690;
-      max-height: 50svh;
+      /* Feste Höhe statt aspect-ratio mit max-height: Safari rechnet dort die Szene höher als ihren Platz,
+         dann läuft der Stand unter den Text */
+      aspect-ratio: auto;
+      height: min(100vw * 690 / 615, max(50svh, 300px));
+      flex: none;
       margin-block: -8px 0;
       position: relative;
+    }
+    .hsRahmen {
+      position: absolute;
+      inset: 0;
+      width: auto;
+      height: auto;
     }
     .hsBuehne :global(.hsBild--gross) {
       display: none;
@@ -331,7 +340,7 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
       mask: linear-gradient(rgba(0, 0, 0, 0.4) 24%, #000 36%, #000 66%, transparent 76%);
     }
     .hsFuss {
-      padding-top: 10px;
+      padding-top: 16px;
     }
     .hsLead {
       max-width: none;

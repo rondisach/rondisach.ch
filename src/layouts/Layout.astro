@@ -232,10 +232,10 @@ const jsonLd = {
       });
     </script>
     <script>
-      // Die schwebenden Knöpfe (Anfragen und auf dem Handy WhatsApp) verschwinden, solange schon ein Anfrage-Knopf,
+      // Die schwebenden Knöpfe (Anfragen und auf dem Handy WhatsApp) verschwinden, solange der Einstieg, ein Anfrage-Knopf,
       // das Formular oder der Footer sichtbar ist – so überdecken sie auf dem Handy nichts.
       const floaters = document.querySelectorAll<HTMLElement>('.mobileCta, .waFloat');
-      const targets = document.querySelectorAll('.heroActions, .handyCta, #anfrage, .footer');
+      const targets = document.querySelectorAll('.hs, .heroActions, .handyCta, #anfrage, .footer');
       if (floaters.length && targets.length) {
         const visible = new Set<Element>();
         const io = new IntersectionObserver((entries) => {
