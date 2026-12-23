@@ -11,7 +11,10 @@ const r = rng(21);
 const zw = (a: number, b: number) => a + r() * (b - a);
 const n = (x: number) => Math.round(x * 10) / 10;
 
-const voegel = [[1105, 215, 1], [1140, 236, 0.75], [1172, 208, 0.6], [1905, 292, 0.9], [1942, 276, 0.65]].map(([x, y, k]) => `M${x - 11 * k} ${y - 4 * k}q${6 * k} ${-6 * k} ${11 * k} ${4 * k}q${5 * k} ${-10 * k} ${11 * k} ${-4 * k}`).join('');
+const vogel = ([x, y, k]: number[]) => `M${x - 11 * k} ${y - 4 * k}q${6 * k} ${-6 * k} ${11 * k} ${4 * k}q${5 * k} ${-10 * k} ${11 * k} ${-4 * k}`;
+/** Drei Vögel beim Pilatus (am Computer versetzt, siehe .schwarm) und zwei weiter rechts */
+const schwarm = [[1105, 215, 1], [1140, 236, 0.75], [1172, 208, 0.6]].map(vogel).join('');
+const voegel = [[1905, 292, 0.9], [1942, 276, 0.65]].map(vogel).join('');
 
 /** Tanne mit drei runden Stufen, Fuss bei (x, y) */
 const tanne = (x: number, y: number, h: number) => {
@@ -62,6 +65,7 @@ const wellen = Array.from({ length: 46 }, () => ({ x: n(zw(0, 2380)), y: n(zw(51
   <div class="sonne"></div>
   <svg class="land" viewBox="0 0 2400 860" preserveAspectRatio="xMidYMax slice">
     <g class="sterne">{sterne.map((s) => <circle cx={s.x} cy={s.y} r={s.g} class={`s${s.art}`} />)}</g>
+    <g class="schwarm"><path class="voegel" d={schwarm} /></g>
     <path class="voegel" d={voegel} />
 
     <g class="wolken">
@@ -316,6 +320,11 @@ const wellen = Array.from({ length: 46 }, () => ({ x: n(zw(0, 2380)), y: n(zw(51
     50% { transform: translate(6px, -9px); }
     to { transform: translate(46px, 4px); }
   }
+  @keyframes gleitenKurz {
+    from { transform: translate(-17px, 4px); }
+    50% { transform: translate(3px, -5px); }
+    to { transform: translate(23px, 2px); }
+  }
   @keyframes ziehen {
     from { transform: translateX(-26px); }
     to { transform: translateX(30px); }
@@ -333,11 +342,19 @@ const wellen = Array.from({ length: 46 }, () => ({ x: n(zw(0, 2380)), y: n(zw(51
      Auf sehr breiten Bildschirmen wächst die Landschaft nach oben: Dort rückt der Berg nach unten, sonst wäre der Gipfel abgeschnitten. */
   @media (min-width: 1001px) {
     .berg {
-      transform: translate(25px, max(-89px, 24.47vw - 598px)) scale(1.2);
+      transform: translate(-45px, max(-89px, 24.47vw - 598px)) scale(1.2);
     }
     /* Der Wasserturm ein Stück nach links auf der Brücke: Sonst steht er hinter dem linken Baum des Stands */
     .wasserturm {
       transform: translateX(-64px);
+    }
+    /* Die drei Vögel flögen sonst hinter dem grossen Pilatus und wären weg: Sie ziehen links über dem Gipfel, zwischen Titel und Wolke.
+       Der Platz dort ist knapp, darum ein kürzerer Weg. Auf sehr breiten Bildschirmen rücken sie wie der Berg nach unten. */
+    .schwarm {
+      transform: translate(-140px, calc(-78px + max(0px, 24.47vw - 509px)));
+    }
+    .schwarm .voegel {
+      animation-name: gleitenKurz;
     }
   }
 

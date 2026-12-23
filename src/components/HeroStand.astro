@@ -238,6 +238,17 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
     height: 100%;
     max-width: none;
   }
+  /* Die Zeichenfläche ist oben und seitlich etwas grösser als die Bühne: Geht die Kamera mit, ragen die Wiese und der Dampf
+     der Riesenpizza kurz über den Bühnenrand hinaus und wären dort sonst gerade abgeschnitten.
+     Wie gross der Stand ist, richtet sich weiter nach der Bühne (groesse() in szene.ts). Ganze Pixel, damit nichts weich wird.
+     Auf dem Handy reicht die Bühne schon von Rand zu Rand. */
+  @media (min-width: 761px) {
+    .hsCanvas {
+      inset: -24px -20px 0;
+      width: calc(100% + 40px);
+      height: calc(100% + 24px);
+    }
+  }
   .hsBuehne :global(.hsBild) {
     object-fit: contain;
     transition: opacity 0.35s ease 0.25s;

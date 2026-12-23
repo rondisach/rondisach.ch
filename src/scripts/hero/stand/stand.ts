@@ -181,7 +181,9 @@ export function baueStand(kompakt: boolean) {
   };
   f.add(platte(oval(1.42, 0.64), 0.2, 0.05, 48), F.holzDunkel, { p: [sx, sy, sz] });
   f.add(platte(oval(1.31, 0.54), 0.1, 0.03, 48), F.creme, { p: [sx, sy, sz + 0.14] });
-  f.add(logo(1.85, 0.035), F.tinte, { p: [sx, sy, sz + 0.24] });
+  // Der Schriftzug steht nicht nach seinem Rahmen in der Mitte, sondern so, dass er rundum gleich viel Abstand zum Rand des Ovals hat:
+  // Er ist unten breit («r» und «h» reichen weit hinunter) und oben schmal, nach dem Rahmen gesetzt sässe er sichtbar zu tief.
+  f.add(logo(1.85, 0.035), F.tinte, { p: [sx - 0.015, sy + 0.07, sz + 0.24] });
 
   // Sockel und Halterung der Riesenpizza (von vorne hinter dem Schild)
   const [rx, ry0, rz] = L.riese.p;

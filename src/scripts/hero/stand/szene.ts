@@ -824,14 +824,22 @@ export function createStand(canvas: HTMLCanvasElement, o: Optionen = {}) {
   // Handy: so scharf wie der Bildschirm (bis 3 Pixel pro Punkt). Die Fläche ist dort klein, und jede Zwischengrösse wird beim Hochrechnen weich.
   const maxPR = kompakt ? 3 : 1.9;
   let pr = Math.min(window.devicePixelRatio || 1, maxPR);
+  // Die Bühne ist das Element um die Zeichenfläche: Nach ihr richtet sich, wie gross der Stand ist.
+  // Die Zeichenfläche selbst darf grösser sein (CSS in HeroStand.astro). Sie zeigt dann rundherum etwas mehr vom selben Bild,
+  // damit Wiese und Dampf nicht am Bühnenrand abgeschnitten werden, wenn die Kamera mitgeht.
+  const buehne = canvas.parentElement ?? canvas;
   function groesse() {
     const b = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (!b || !h) return;
     renderer.setPixelRatio(pr);
     renderer.setSize(b, h, false);
-    aspekt = b / h;
-    kamera.aspect = aspekt;
+    const bb = buehne.clientWidth || b;
+    const bh = buehne.clientHeight || h;
+    const rc = canvas.getBoundingClientRect();
+    const rb = buehne.getBoundingClientRect();
+    aspekt = bb / bh;
+    kamera.setViewOffset(bb, bh, Math.round(rc.left - rb.left), Math.round(rc.top - rb.top), b, h);
     if (!laeuft) bild();
   }
   let zeit = START;
@@ -952,16 +960,15 @@ export function createStand(canvas: HTMLCanvasElement, o: Optionen = {}) {
     /** Standbild in fester Grösse (für die Platzhalter-Bilder) */
     foto(b: number, h: number, t = START, art = 'image/png') {
       this.stop();
-      const alt = [canvas.clientWidth, canvas.clientHeight];
       renderer.setPixelRatio(1);
       renderer.setSize(b, h, false);
+      // Das Standbild zeigt genau die Bühne, ohne den Rand der Zeichenfläche
+      kamera.clearViewOffset();
       kamera.aspect = aspekt = b / h;
       zeit = t;
       bild();
       const url = canvas.toDataURL(art, 0.92);
-      renderer.setPixelRatio(pr);
-      renderer.setSize(alt[0], alt[1], false);
-      kamera.aspect = aspekt = alt[0] / alt[1];
+      groesse();
       return url;
     },
     debug: { scene, renderer, sonne, kamera },

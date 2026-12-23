@@ -10,6 +10,7 @@ Gewählt: 3. Neben Überschrift und Knopf muss das Bild ruhig bleiben, und man v
 **Das Besondere (native move):** Die Riesenpizza auf dem Dach erzählt gross mit, was unten klein passiert: Teig, Sauce, Belag, Bräunung, Schnitt.
 Für den nächsten Durchgang dreht sie sich einmal wie eine Münze, und aus der gebackenen wird wieder frischer Teig. Das versteckt die Naht der Schleife.
 Das Schild mit dem Logo sitzt genau in der Mitte des Stands, vorne an der Dachkante. Die Riesenpizza steht mittig dahinter und schaut darüber hinaus.
+Im Oval steht der Schriftzug so, dass er rundum gleich viel Abstand zum Rand hat (nicht nach seinem Rahmen, sonst sässe er sichtbar zu tief).
 
 **Vorbild:** flache, warme Laden-Illustration mit weichen Schatten. Übernommen: Aufbau, Schattenart, dunkler Grund, ein übergrosses Objekt.
 Nicht übernommen: Gebäude, Schildform, Farbe der Markise, Texte.
@@ -25,4 +26,5 @@ Nicht übernommen: Gebäude, Schildform, Farbe der Markise, Texte.
 | 14.0–15.0 | Atempause, Riesenpizza dreht sich, neue Teigkugel | Dach, links |
 
 **Kamera:** fast frontal. Sie folgt der Pizza nur ein wenig (seitlich und in der Höhe) und kehrt zum Ausgangspunkt zurück.
+Weil sie mitgeht, ragen die Wiese und der Dampf der Riesenpizza kurz über den Rand der Bühne hinaus. Darum ist die Zeichenfläche ab 761 px oben und seitlich etwas grösser als die Bühne (CSS in `HeroStand.astro`, `groesse()` in `szene.ts`), sonst wären sie dort gerade abgeschnitten.
 **Rhythmus:** immer nur eine Hauptbewegung. Alle anderen atmen, schauen und reden leise weiter.
