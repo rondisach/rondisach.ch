@@ -60,6 +60,10 @@ export function createStand(canvas: HTMLCanvasElement, o: Optionen = {}) {
   const laterne = new PointLight(0xffc877, 0.9, 5, 1.2);
   laterne.position.set(-0.2, 2.0, 0.75);
   scene.add(laterne);
+  // Strahler vor dem Schild: Am Abend und in der Nacht leuchtet das Logo, statt grau zu werden
+  const schildlicht = new PointLight(0xffe2b4, 0, 4.2, 1.3);
+  schildlicht.position.set(L.schild[0], L.schild[1] + 0.2, L.schild[2] + 1.9);
+  scene.add(schildlicht);
 
   const stand = baueStand(kompakt);
   scene.add(stand.gruppe);
@@ -704,8 +708,8 @@ export function createStand(canvas: HTMLCanvasElement, o: Optionen = {}) {
   }
 
   /* ---------- Wetter ---------- */
-  // Sonne (Farbe, Stärke), Himmelslicht (oben, unten, Stärke), Laterne, Schein der Lämpchen, Tönung der Bäume
-  interface Licht { s: Color; si: number; o: Color; u: Color; hi: number; lat: number; sch: number; b: Color }
+  // Sonne (Farbe, Stärke), Himmelslicht (oben, unten, Stärke), Laterne, Strahler am Schild, Schein der Lämpchen, Tönung der Bäume
+  interface Licht { s: Color; si: number; o: Color; u: Color; hi: number; lat: number; sl: number; sch: number; b: Color }
   function lichtFuer({ lage, zeit }: Wetter): Licht {
     const truebe = lage === 'sonnig' ? 0 : lage === 'wolkig' ? 0.25 : lage === 'schnee' ? 0.75 : lage === 'bedeckt' ? 0.8 : 1;
     const l: Licht = {
@@ -715,6 +719,7 @@ export function createStand(canvas: HTMLCanvasElement, o: Optionen = {}) {
       u: new Color(0xa27a84).lerp(new Color(0x8b8790), truebe),
       hi: 1.8 + 0.45 * truebe,
       lat: 0.9 + 0.5 * truebe,
+      sl: 0,
       sch: 0.42,
       b: new Color(0xffffff).lerp(new Color(0xb9c4c8), truebe),
     };
@@ -723,17 +728,20 @@ export function createStand(canvas: HTMLCanvasElement, o: Optionen = {}) {
       l.si *= 0.85;
       l.hi *= 0.85;
       l.lat = 1.7;
+      l.sl = 0.9;
       l.sch = 0.6;
       l.b.multiply(new Color(0xf0d2c2));
     } else if (zeit === 'nacht') {
-      l.s.set(0xb4c6f2);
-      l.si = 0.85 - 0.3 * truebe;
-      l.o.set(0xa9b7dc);
-      l.u.set(0x5f5668);
-      l.hi = 1.2;
-      l.lat = 3.4;
-      l.sch = 0.85;
-      l.b.set(0x5d6f8c);
+      // Nacht als freundlicher Lichterabend: Mondlicht von oben, der Stand selbst leuchtet warm
+      l.s.set(0xc3d1f7);
+      l.si = 1.0 - 0.3 * truebe;
+      l.o.set(0xe6e2ee);
+      l.u.set(0x97868c);
+      l.hi = 1.55;
+      l.lat = 4.2;
+      l.sl = 3.0;
+      l.sch = 1.0;
+      l.b.set(0x7d8fae);
     }
     return l;
   }
@@ -750,6 +758,7 @@ export function createStand(canvas: HTMLCanvasElement, o: Optionen = {}) {
     licht.si = lerp(licht.si, z.si, k);
     licht.hi = lerp(licht.hi, z.hi, k);
     licht.lat = lerp(licht.lat, z.lat, k);
+    licht.sl = lerp(licht.sl, z.sl, k);
     licht.sch = lerp(licht.sch, z.sch, k);
     sonne.color.copy(licht.s);
     sonne.intensity = licht.si;
@@ -757,9 +766,10 @@ export function createStand(canvas: HTMLCanvasElement, o: Optionen = {}) {
     himmelslicht.groundColor.copy(licht.u);
     himmelslicht.intensity = licht.hi;
     laterne.intensity = licht.lat;
+    schildlicht.intensity = licht.sl;
     schein.size = licht.sch;
     stand.baumFarbe.color.copy(licht.b);
-    if (k === 1 || Math.abs(licht.si - z.si) + Math.abs(licht.hi - z.hi) + Math.abs(licht.lat - z.lat) < 0.004) zielLicht = null;
+    if (k === 1 || Math.abs(licht.si - z.si) + Math.abs(licht.hi - z.hi) + Math.abs(licht.lat - z.lat) + Math.abs(licht.sl - z.sl) < 0.004) zielLicht = null;
   }
 
   /* ---------- Ein Bild ---------- */

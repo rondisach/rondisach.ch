@@ -327,6 +327,14 @@ const wellen = Array.from({ length: 46 }, () => ({ x: n(zw(0, 2380)), y: n(zw(51
     }
   }
 
+  /* Computer: Der Pilatus steht gross hinter dem Stand, rechts vom Schleier, damit man ihn klar sieht.
+     Auf sehr breiten Bildschirmen wächst die Landschaft nach oben: Dort rückt der Berg nach unten, sonst wäre der Gipfel abgeschnitten. */
+  @media (min-width: 1001px) {
+    .berg {
+      transform: translate(25px, max(-89px, 24.47vw - 598px)) scale(1.2);
+    }
+  }
+
   @media (min-width: 761px) and (max-width: 1000px) {
     .land {
       bottom: 17%;

@@ -117,11 +117,12 @@ export function farben({ lage, zeit }: Wetter): [string, string][] {
     if (name === 'wolken' && trueb) c = '#e6eaec';
     c = mische(c, grau, k);
     if (zeit === 'abend') c = mische(c, '#b5776a', 0.2);
-    if (zeit === 'nacht') c = mische(c, '#2b3a52', name === 'glanz' ? 0.15 : 0.6);
+    // Nacht: blau und mondhell statt grau und finster; der Schnee am Pilatus bleibt hell, damit man den Berg erkennt
+    if (zeit === 'nacht') c = mische(c, '#31456f', name === 'glanz' ? 0.15 : name === 'schnee' ? 0.3 : 0.5);
     return [name, c];
   });
   const klar = HIMMEL[lage];
-  const himmel = zeit === 'tag' ? klar : zeit === 'abend' ? ['#93abb9', '#e8c4a8', '#f7bd90'].map((c, i) => mische(c, klar[i], lage === 'sonnig' ? 0 : 0.5)) : ['#34455f', '#566880', '#8b93a0'].map((c, i) => mische(c, klar[i], lage === 'sonnig' ? 0 : 0.12));
+  const himmel = zeit === 'tag' ? klar : zeit === 'abend' ? ['#93abb9', '#e8c4a8', '#f7bd90'].map((c, i) => mische(c, klar[i], lage === 'sonnig' ? 0 : 0.5)) : ['#2d4274', '#51679c', '#93a0c4'].map((c, i) => mische(c, klar[i], lage === 'sonnig' ? 0 : 0.12));
   himmel.forEach((c, i) => aus.push([`himmel${i + 1}`, c]));
   return aus;
 }
