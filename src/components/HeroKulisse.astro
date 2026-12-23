@@ -1,0 +1,377 @@
+---
+// Landschaft hinter dem Stand: heller Himmel, Pilatus, Dorf, See mit Kapellbrücke und Wiese.
+// Weiche, helle Töne und links ein cremefarbener Schleier, damit der schwarze Text gut lesbar ist. Gezeichnet in 2400 × 860, sichtbar ist je nach Bildschirm nur die Mitte.
+import { farben } from '../lib/wetter';
+import { rng } from '../lib/zufall';
+
+// Farben und Wetter: src/lib/wetter.ts. HeroStand.astro setzt je nach Wetter die CSS-Variablen und data-wetter / data-zeit.
+const stil = farben({ lage: 'sonnig', zeit: 'tag', stark: false }).map(([k, v]) => `--${k}:${v}`).join(';');
+
+const r = rng(21);
+const zw = (a: number, b: number) => a + r() * (b - a);
+const n = (x: number) => Math.round(x * 10) / 10;
+
+const voegel = [[1105, 215, 1], [1140, 236, 0.75], [1172, 208, 0.6], [1905, 292, 0.9], [1942, 276, 0.65]].map(([x, y, k]) => `M${x - 11 * k} ${y - 4 * k}q${6 * k} ${-6 * k} ${11 * k} ${4 * k}q${5 * k} ${-10 * k} ${11 * k} ${-4 * k}`).join('');
+
+/** Tanne mit drei runden Stufen, Fuss bei (x, y) */
+const tanne = (x: number, y: number, h: number) => {
+  const b = h * 0.24;
+  let d = `M${n(x - h * 0.03)} ${n(y)}v${n(-h * 0.2)}h${n(h * 0.06)}v${n(h * 0.2)}z`;
+  for (const [unten, oben, breit] of [[0.12, 0.56, 1], [0.36, 0.78, 0.76], [0.58, 1, 0.52]]) {
+    const w = b * breit;
+    d += `M${n(x)} ${n(y - h * oben)}L${n(x + w)} ${n(y - h * unten)}Q${n(x)} ${n(y - h * (unten - 0.06))} ${n(x - w)} ${n(y - h * unten)}z`;
+  }
+  return d;
+};
+/** Höhe der Hügel am See, damit Bäume und Häuser darauf stehen */
+const huegel = (x: number) => 478 - 20 * Math.sin(x / 190) - 11 * Math.sin(x / 83 + 1) - 34 * Math.exp(-(((x - 1960) / 260) ** 2)) - 22 * Math.exp(-(((x - 420) / 240) ** 2));
+const linie = (f: (x: number) => number, boden: number) => {
+  let d = `M0 ${boden}`;
+  for (let x = 0; x <= 2400; x += 20) d += `L${x} ${n(f(x))}`;
+  return d + `L2400 ${boden}z`;
+};
+const wald = Array.from({ length: 92 }, () => zw(0, 2400))
+  .filter((x) => !(x > 590 && x < 800))
+  .map((x) => tanne(x, huegel(x) + 5, zw(24, 44)))
+  .join('');
+const wiese = (x: number) => 566 + 9 * Math.sin(x / 260 + 0.6) + 5 * Math.sin(x / 97);
+const nah = [[90, 640, 190], [190, 672, 240], [318, 628, 150], [2070, 622, 150], [2150, 660, 220], [2270, 640, 180], [2350, 690, 250]].map(([x, y, h]) => tanne(x, y, h)).join('');
+/** Halme und Blumen nur dort, wo kein Text steht */
+const frei = (x: number, y: number) => !(x > 505 && x < 1010 && y > 575);
+const halme = Array.from({ length: 150 }, () => [zw(0, 2400), zw(590, 850)])
+  .filter(([x, y]) => frei(x, y))
+  .map(([x, y]) => `M${n(x - 4)} ${n(y - 7)}L${n(x)} ${n(y)}L${n(x + 1)} ${n(y - 10)}M${n(x)} ${n(y)}L${n(x + 6)} ${n(y - 6)}`)
+  .join('');
+const blumen = Array.from({ length: 58 }, (_, i) => ({ x: n(zw(0, 2400)), y: n(zw(600, 850)), f: ['b1', 'b2', 'b3'][i % 3] })).filter((b) => frei(b.x, b.y));
+
+const rs = rng(5);
+const sterne = Array.from({ length: 70 }, (_, i) => ({ x: n(rs() * 2400), y: n(rs() * 330), g: n(1.1 + rs() * 1.4), art: i % 4 }));
+/** Zusätzliche Wolken: [x, y, Grösse] */
+const ballen = 'M-62 14a15 15 0 0 1 4-30h22a27 27 0 0 1 50-6a20 20 0 0 1 30 8h16a14 14 0 0 1 0 28z';
+const mehr = [[820, 120, 1.15], [1330, 60, 1], [1660, 130, 0.9], [640, 210, 0.8]];
+const decke = [[330, 50, 2.6], [760, 26, 2.9], [1080, 78, 2.3], [1420, 34, 3], [1790, 70, 2.6], [2110, 40, 2.9]];
+
+/** Häuser im Dorf: x, Breite, Höhe */
+const haeuser = [[606, 30, 20], [644, 26, 24], [726, 32, 21], [768, 26, 18]].map(([x, b, h]) => ({ x, b, h, y: huegel(x + b / 2) + 6 }));
+const kirche = { x: 690, y: huegel(690) + 6 };
+const joche = Array.from({ length: 13 }, (_, i) => 660 + i * 34);
+const wellen = Array.from({ length: 46 }, () => ({ x: n(zw(0, 2380)), y: n(zw(518, 556)), b: n(zw(16, 62)) }));
+---
+
+<div class="kulisse" aria-hidden="true" style={stil}>
+  <div class="sonne"></div>
+  <svg class="land" viewBox="0 0 2400 860" preserveAspectRatio="xMidYMax slice">
+    <g class="sterne">{sterne.map((s) => <circle cx={s.x} cy={s.y} r={s.g} class={`s${s.art}`} />)}</g>
+    <path class="voegel" d={voegel} />
+
+    <g class="wolken">
+      <path class="w1" d="M1096 118a15 15 0 0 1 4-30h26a27 27 0 0 1 50-6a20 20 0 0 1 30 8h22a14 14 0 0 1 0 28z" />
+      <path class="w2" d="M1880 196a13 13 0 0 1 2-26h24a24 24 0 0 1 44-4a18 18 0 0 1 28 6h26a12 12 0 0 1 0 24z" />
+      <path class="w1" d="M560 372a11 11 0 0 1 2-22h22a20 20 0 0 1 38-3a15 15 0 0 1 23 5h30a10 10 0 0 1 0 20z" />
+    </g>
+
+    <g class="wolken mehr">{mehr.map(([x, y, k], i) => <g transform={`translate(${x} ${y}) scale(${k})`}><path class={i % 2 ? 'w1' : 'w2'} d={ballen} /></g>)}</g>
+    <g class="wolken decke">{decke.map(([x, y, k], i) => <g transform={`translate(${x} ${y}) scale(${k})`}><path class={i % 2 ? 'w1' : 'w2'} d={ballen} /></g>)}</g>
+
+    <!-- Berge: hinten hell, vorne dunkel -->
+    <path class="ferne" d="M0 520V438L120 404L230 420L360 372L470 412L590 440L720 420L1000 430L1180 392L1330 414L1480 380L1640 418L1790 396L1900 352L1985 330L2070 344L2160 392L2290 372L2400 402V520z" />
+    <!-- Pilatus von Luzern aus, nachgezeichnet nach einer gemeinfreien Aufnahme um 1900 (Wikimedia Commons, LCCN 2001703034).
+         Gezeichnet in den Massen des Fotos, die Matrix setzt ihn etwas überhöht in die Lücke zwischen Titel und Stand. -->
+    <g class="berg">
+      <g transform="matrix(0.62 0 0 0.92 530 130)">
+        <path class="pilatus" d="M28 316L72 292L128 280L144 290L190 262L232 250L262 226L300 208L330 204L345 210L394 188L430 160L452 131L478 130L498 118L530 126L556 132L582 116L598 112L606 96L616 90L626 104L640 110L655 108L672 98L690 100L712 116L735 134L752 138L766 152L800 146L824 144L838 158L868 178L905 186L940 186L962 178L984 192L1006 206L1024 212L1032 232L1062 240L1095 250L1130 272L1160 296L1185 322L1260 350L1260 440L-60 440L-60 352z" />
+        <path class="schatten" d="M606 96L598 112L582 116L556 132L562 162L590 202L606 240L622 266L628 230L604 190L614 160L606 130zM655 108L672 98L690 100L712 116L735 134L752 138L766 152L742 168L700 178L660 198L640 180L652 150zM766 172L730 204L700 228L678 252L642 272L618 320L700 320L722 272L762 236L800 232L832 264L852 262L820 222L780 204zM452 172L430 210L400 250L356 345L290 360L328 290L352 250L380 214zM498 118L478 130L470 156L484 184L524 190L562 212L600 252L580 216L548 186L530 160L520 140zM232 250L262 226L250 272L210 322L150 384L100 386L180 310zM940 186L962 178L984 192L1006 206L1024 212L1032 232L1012 240L980 236L952 252L930 226zM1062 240L1095 250L1130 272L1160 296L1185 322L1240 345L1130 335L1090 290zM824 144L838 158L868 178L892 214L878 242L850 214L848 186L826 176z" />
+        <path class="schnee" d="M394 190L430 162L452 133L478 131L470 146L445 166L420 184L400 198zM482 152L500 134L509 138L492 159zM600 116L606 131L622 130L638 116L628 107L616 113zM608 152L627 138L620 152zM764 169L720 182L680 199L640 222L624 262L630 270L650 250L677 247L701 223L731 201zM768 184L780 200L806 208L826 217L831 200L847 186L826 177L812 192L786 192zM889 214L905 230L931 250L943 276L929 269L907 249L891 233zM556 264L590 252L613 249L604 268L580 279L554 278zM700 292L730 276L754 260L746 290L738 306L730 290L716 306zM788 248L808 268L822 302L800 282zM820 260L850 267L881 263L882 290L862 293L846 277zM956 264L985 248L999 253L976 280zM1036 244L1060 260L1082 281L1057 275zM984 192L1006 206L1003 213L989 204zM372 294L397 275L397 294L380 301zM294 215L318 204L323 214L304 221zM450 203L468 191L471 204L458 213zM500 197L520 185L541 190L520 207z" />
+        <path class="vorberg" d="M-60 420L28 396L150 378L250 365L340 340L400 324L520 314L640 308L780 306L860 296L920 281L980 292L1050 318L1120 326L1190 332L1280 354L1420 400V460H-60z" />
+        <path class="matten" d="M250 388Q340 356 440 366Q380 384 250 388zM690 338Q730 326 762 338Q730 350 690 338zM880 300Q930 288 985 312Q930 320 880 300zM700 392Q800 352 905 372Q860 410 700 392zM1010 372Q1090 338 1190 352Q1130 390 1010 372zM60 424Q100 410 150 412Q110 430 60 424z" />
+      </g>
+    </g>
+
+    <path class="huegel" d={linie(huegel, 560)} />
+    <path class="wald" d={wald} />
+
+    <!-- Dorf mit Kirche -->
+    {haeuser.map((h) => (
+      <g>
+        <path class="haus" d={`M${h.x} ${n(h.y)}v${-h.h}h${h.b}v${h.h}z`} />
+        <path class="dach" d={`M${h.x - 4} ${n(h.y - h.h + 1)}L${h.x + h.b / 2} ${n(h.y - h.h - 13)}L${h.x + h.b + 4} ${n(h.y - h.h + 1)}z`} />
+        <path class="fenster" d={`M${h.x + 6} ${n(h.y - h.h + 6)}h5v6h-5zM${h.x + h.b - 11} ${n(h.y - h.h + 6)}h5v6h-5z`} />
+      </g>
+    ))}
+    <path class="haus" d={`M${kirche.x} ${n(kirche.y)}v-46h15v24h20v22z`} />
+    <path class="dach" d={`M${kirche.x - 3} ${n(kirche.y - 45)}l10.5 -36l10.5 36zM${kirche.x + 13} ${n(kirche.y - 21)}l5 -12h16l5 12z`} />
+    <path class="fenster" d={`M${kirche.x + 5} ${n(kirche.y - 38)}h5v9h-5z`} />
+
+    <!-- See -->
+    <path class="see" d="M0 506H2400V600H0z" />
+    {wellen.map((w) => <path class="welle" d={`M${w.x} ${w.y}h${w.b}`} />)}
+    <path class="glanz" d="M716 528h22M742 536h16M946 544h26M938 551h40M952 558h16" />
+
+    <!-- Kapellbrücke mit Wasserturm -->
+    <g>
+      <path class="turm" d="M936 540V462h46v78z" />
+      <path class="turmSchatten" d="M964 540V462h18v78z" />
+      <path class="turmDach" d="M928 464L959 408L990 464z" />
+      <path class="fenster" d="M946 474h6v9h-6zM946 498h6v9h-6z" />
+      <path class="pfahl" d={joche.map((x) => `M${x} 530v16`).join('')} />
+      <path class="bruecke" d="M648 519H1076V533H648z" />
+      <path class="brueckenDach" d="M640 519L652 506H1072L1084 519z" />
+      <path class="fenster klein" d={joche.map((x) => `M${x + 13} 523h8v5h-8z`).join('')} />
+    </g>
+
+    <!-- Segelboot -->
+    <path class="boot" d="M1992 540h34l-6 9h-22z" />
+    <path class="segel" d="M2010 537v-34l17 34zM2006 537v-26l-11 26z" />
+
+    <path class="wiese" d={linie(wiese, 860)} />
+    <path class="wiese2" d="M0 726C340 668 700 700 1100 742S1960 706 2400 700V860H0z" />
+    <path class="nah" d={nah} />
+    <path class="halme" d={halme} />
+    <path class="halme" d={blumen.map((b) => `M${b.x} ${b.y}v11`).join('')} />
+    {blumen.map((b) => <circle cx={b.x} cy={b.y} r="3.2" class={b.f} />)}
+  </svg>
+  <div class="fall fern"></div>
+  <div class="schleier"></div>
+</div>
+
+<style is:global>
+  /* Angemeldete Farben, damit der Himmel weich wechselt */
+  @property --himmel1 { syntax: '<color>'; inherits: true; initial-value: #bcd2c8; }
+  @property --himmel2 { syntax: '<color>'; inherits: true; initial-value: #dbdfc8; }
+  @property --himmel3 { syntax: '<color>'; inherits: true; initial-value: #f6dfba; }
+
+  /* Regen und Schnee: gekachelte Bilder, die nur verschoben werden (läuft auf der Grafikkarte).
+     «fern» liegt hinter dem Stand, «nah» davor (HeroStand.astro). */
+  .fall {
+    position: absolute;
+    inset: -300px 0 0;
+    display: none;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .hs[data-wetter='regen'] .fall {
+    display: block;
+    inset-inline: -170px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='300'%3E%3Cg stroke='%23f2f7f8' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M30 20v24M92 88v28M150 14v22M214 62v28M58 150v24M128 176v28M196 142v22M242 206v24M24 236v28M98 254v22M172 244v28'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 260px 300px;
+    animation: regnen 0.75s linear infinite;
+  }
+  .hs[data-wetter='regen'] .fern { background-size: 182px 300px; opacity: 0.45; animation-duration: 1.05s; }
+  .hs[data-wetter='regen'] .nah { opacity: 0.5; }
+  .hs[data-wetter='regen'][data-stark] .nah { background-size: 170px 300px; opacity: 0.65; animation-duration: 0.62s; }
+  .hs[data-wetter='schnee'] .fall {
+    display: block;
+    inset-inline: -170px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='28' cy='34' r='3.2'/%3E%3Ccircle cx='96' cy='92' r='2.2'/%3E%3Ccircle cx='164' cy='26' r='2.8'/%3E%3Ccircle cx='232' cy='78' r='3.6'/%3E%3Ccircle cx='62' cy='168' r='2.6'/%3E%3Ccircle cx='140' cy='204' r='3.4'/%3E%3Ccircle cx='206' cy='158' r='2.2'/%3E%3Ccircle cx='272' cy='222' r='2.8'/%3E%3Ccircle cx='34' cy='262' r='2.2'/%3E%3Ccircle cx='190' cy='272' r='3'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 300px 300px;
+    animation: schneien 9s linear infinite;
+  }
+  .hs[data-wetter='schnee'] .fern { background-size: 200px 150px; opacity: 0.8; animation-duration: 15s; }
+  .hs[data-wetter='schnee'] .nah { opacity: 0.95; }
+  .hs[data-wetter='schnee'][data-stark] .nah { background-size: 200px 300px; animation-duration: 7s; }
+  @keyframes regnen {
+    from { transform: skewX(-8deg) translate3d(0, 0, 0); }
+    to { transform: skewX(-8deg) translate3d(0, 300px, 0); }
+  }
+  @keyframes schneien {
+    0% { transform: translate3d(0, 0, 0); }
+    25% { transform: translate3d(14px, 75px, 0); }
+    75% { transform: translate3d(-14px, 225px, 0); }
+    100% { transform: translate3d(0, 300px, 0); }
+  }
+  .hs[data-pause] .fall { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) {
+    .hs .fall { animation: none !important; }
+  }
+</style>
+
+<style>
+  .kulisse {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(var(--himmel1) 0%, var(--himmel2) 34%, var(--himmel3) 62%);
+    transition: --himmel1 1.2s, --himmel2 1.2s, --himmel3 1.2s;
+  }
+  /* Nach rechts und etwas nach oben gerückt: So stehen Pilatus und Brücke neben dem Titel statt hinter dem Satz */
+  .land {
+    position: absolute;
+    left: 50%;
+    bottom: 7%;
+    height: 100%;
+    min-width: 118%;
+    max-width: none;
+    aspect-ratio: 2400 / 860;
+    transform: translateX(-43%);
+  }
+  .kulisse::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 12%;
+    background: var(--wiese2);
+  }
+  /* Unten weich in die Seite überblenden */
+  .kulisse::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -2px;
+    height: 66px;
+    background: linear-gradient(rgba(243, 238, 228, 0), var(--cream) 94%);
+  }
+  .sonne {
+    position: absolute;
+    top: 7%;
+    right: max(4%, 50% - 700px);
+    width: clamp(40px, 4.4vw, 64px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #fff0bf;
+    box-shadow: 0 0 0 14px rgba(255, 240, 191, 0.35), 0 0 70px 24px rgba(255, 236, 178, 0.5);
+  }
+  /* Endet gleich neben dem Text, damit der Pilatus frei steht */
+  .schleier {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(50% + 40px);
+    background: linear-gradient(90deg, rgba(243, 238, 228, 0.86) 0%, rgba(243, 238, 228, 0.74) 58%, rgba(243, 238, 228, 0.42) 76%, rgba(243, 238, 228, 0));
+  }
+  @media (min-width: 761px) {
+    :global(.hs[data-zeit='nacht']) .schleier {
+      background: linear-gradient(90deg, rgba(243, 238, 228, 0.93) 0%, rgba(243, 238, 228, 0.86) 62%, rgba(243, 238, 228, 0.66) 76%, rgba(243, 238, 228, 0));
+    }
+  }
+
+  /* Farben je nach Wetter */
+  .land path,
+  .land circle { transition: fill 1.2s, stroke 1.2s; }
+  .voegel { fill: none; stroke: var(--voegel); stroke-width: 2.4; stroke-linecap: round; animation: gleiten 24s ease-in-out infinite alternate; }
+  .wolken { transition: opacity 1.2s; }
+  .wolken path { fill: var(--wolken); }
+  .w1 { animation: ziehen 46s ease-in-out infinite alternate; }
+  .w2 { animation: ziehen 60s ease-in-out -20s infinite alternate-reverse; }
+  .ferne { fill: var(--ferne); }
+  .pilatus { fill: var(--pilatus); stroke: var(--pilatus); stroke-width: 3; stroke-linejoin: round; }
+  .schatten { fill: var(--schatten); }
+  .schnee { fill: var(--schnee); stroke: var(--schnee); stroke-width: 2.5; stroke-linejoin: round; }
+  .vorberg { fill: var(--vorberg); }
+  .matten { fill: var(--huegel); opacity: 0.7; }
+  .huegel { fill: var(--huegel); }
+  .wald { fill: var(--wald); }
+  .haus { fill: var(--haus); }
+  .dach { fill: var(--dach); }
+  .fenster { fill: var(--fenster); }
+  .klein { opacity: 0.75; }
+  .see { fill: var(--see); }
+  .welle { stroke: var(--welle); stroke-width: 2; stroke-linecap: round; fill: none; }
+  .glanz { stroke: var(--glanz); stroke-width: 2.4; stroke-linecap: round; fill: none; opacity: 0.7; }
+  .turm { fill: var(--turm); }
+  .turmSchatten { fill: var(--turmschatten); }
+  .turmDach { fill: var(--turmdach); }
+  .bruecke { fill: var(--bruecke); }
+  .brueckenDach { fill: var(--brueckendach); }
+  .pfahl { stroke: var(--pfahl); stroke-width: 4; }
+  .boot { fill: var(--turmdach); }
+  .segel { fill: var(--segel); }
+  .wiese { fill: var(--wiese); }
+  .wiese2 { fill: var(--wiese2); }
+  .nah { fill: var(--nah); }
+  .halme { stroke: var(--halme); stroke-width: 2; stroke-linecap: round; fill: none; }
+  .b1 { fill: var(--b1); }
+  .b2 { fill: var(--b2); }
+  .b3 { fill: var(--b3); }
+
+  /* Sterne nur nachts, Wolken je nach Lage */
+  .sterne { fill: #fdf3dc; opacity: 0; transition: opacity 1.2s; }
+  .sterne circle { opacity: 0.55; }
+  .s0 { animation: funkeln 5s ease-in-out infinite; }
+  :global(.hs[data-zeit='nacht']) .sterne { opacity: 1; }
+  :global(.hs:is([data-wetter='bedeckt'], [data-wetter='regen'], [data-wetter='schnee'])) .sterne { opacity: 0; }
+  .mehr,
+  .decke { opacity: 0; }
+  :global(.hs:not([data-wetter='sonnig'])[data-wetter]) .mehr { opacity: 1; }
+  :global(.hs:is([data-wetter='bedeckt'], [data-wetter='regen'], [data-wetter='schnee'])) .decke { opacity: 0.85; }
+  :global(.hs:is([data-wetter='regen'], [data-wetter='schnee'])) .voegel,
+  :global(.hs[data-zeit='nacht']) .voegel { opacity: 0; }
+
+  .sonne { transition: opacity 1.2s; }
+  :global(.hs:is([data-wetter='bedeckt'], [data-wetter='regen'], [data-wetter='schnee'])) .sonne { opacity: 0; }
+  :global(.hs[data-zeit='abend']) .sonne { top: 20%; background: #ffd9a0; box-shadow: 0 0 0 14px rgba(255, 210, 150, 0.35), 0 0 80px 30px rgba(255, 190, 130, 0.5); }
+  /* Nachts wird aus der Sonne ein Mond */
+  :global(.hs[data-zeit='nacht']) .sonne {
+    background: #fbeec8;
+    box-shadow: none;
+    -webkit-mask: radial-gradient(circle at 74% 34%, transparent 46%, #000 48%);
+    mask: radial-gradient(circle at 74% 34%, transparent 46%, #000 48%);
+  }
+
+  @keyframes funkeln {
+    50% { opacity: 0.15; }
+  }
+  @keyframes gleiten {
+    from { transform: translate(-34px, 8px); }
+    50% { transform: translate(6px, -9px); }
+    to { transform: translate(46px, 4px); }
+  }
+  @keyframes ziehen {
+    from { transform: translateX(-26px); }
+    to { transform: translateX(30px); }
+  }
+  :global(.hs[data-pause]) .land * {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .land * {
+      animation: none !important;
+    }
+  }
+
+  @media (min-width: 761px) and (max-width: 1000px) {
+    .land {
+      bottom: 17%;
+    }
+    .kulisse::before {
+      height: 22%;
+    }
+    /* Gipfel unter der kleinen Zeile über dem Titel halten */
+    .berg {
+      transform: translate(328px, 163px) scale(0.72);
+    }
+  }
+
+  /* Handy: Die Landschaft steht hinter der Szene, der Text darunter auf dem hellen Seitengrund */
+  @media (max-width: 760px) {
+    .kulisse {
+      inset: auto calc(50% - 50vw) 0;
+      height: calc(100% + 220px);
+    }
+    .kulisse::before {
+      display: none;
+    }
+    .kulisse::after {
+      height: 34px;
+    }
+    .land {
+      inset: auto auto 0 0;
+      width: auto;
+      min-width: 0;
+      height: 102%;
+      aspect-ratio: 2400 / 860;
+      max-width: none;
+      transform: translateX(-20%);
+    }
+    /* Etwas kleiner, damit der Gipfel unter dem Titel bleibt */
+    .berg {
+      transform: translate(210px, 184px) scale(0.68);
+    }
+    .sonne {
+      top: 128px;
+      right: 8%;
+      width: 42px;
+    }
+    .schleier {
+      width: 100%;
+      height: 55%;
+      background: linear-gradient(rgba(243, 238, 228, 0.7) 30%, rgba(243, 238, 228, 0));
+    }
+  }
+</style>

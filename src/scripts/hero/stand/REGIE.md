@@ -1,0 +1,27 @@
+# Regie: Einstieg «Stand»
+
+Methode nach DIRECTOR.md aus lemo-opuscar, umgesetzt als Live-Animation (Three.js, ohne Ton, 15 s Schleife).
+
+**Drei Ideen:** (1) Kamerafahrt am Stand entlang, (2) reine Pizza-Grossaufnahme, (3) festes Bild, durch das eine Pizza wandert.
+Gewählt: 3. Neben Überschrift und Knopf muss das Bild ruhig bleiben, und man versteht es auch, wenn man mitten in der Schleife dazukommt.
+
+**In einem Satz:** Aus einer Teigkugel wird eine Pizza, und am Schluss lachen die Gäste.
+
+**Das Besondere (native move):** Die Riesenpizza auf dem Dach erzählt gross mit, was unten klein passiert: Teig, Sauce, Belag, Bräunung, Schnitt.
+Für den nächsten Durchgang dreht sie sich einmal wie eine Münze, und aus der gebackenen wird wieder frischer Teig. Das versteckt die Naht der Schleife.
+
+**Vorbild:** flache, warme Laden-Illustration mit weichen Schatten. Übernommen: Aufbau, Schattenart, dunkler Grund, ein übergrosses Objekt.
+Nicht übernommen: Gebäude, Schildform, Farbe der Markise, Texte.
+
+| Zeit | Was passiert | Blick geht zu |
+|---|---|---|
+| 0.0–2.4 | Teigkugel wird gedrückt und ausgezogen | links am Stand |
+| 2.4–5.0 | Sauce, Käse, Basilikum; oben dasselbe in gross | links, Dach |
+| 5.0–7.0 | Pizza auf die Schaufel und in den Gasofen | wandert nach rechts |
+| 7.0–9.2 | zweimal drehen, Flamme zieht an, Rand wird braun | rechts, Ofen |
+| 9.2–11.2 | Pizza kommt aufs Buffet und dampft | Mitte unten |
+| 11.2–14.0 | Gäste greifen zu, essen, lachen, stossen an | Gäste |
+| 14.0–15.0 | Atempause, Riesenpizza dreht sich, neue Teigkugel | Dach, links |
+
+**Kamera:** fast frontal. Sie folgt der Pizza nur ein wenig (seitlich und in der Höhe) und kehrt zum Ausgangspunkt zurück.
+**Rhythmus:** immer nur eine Hauptbewegung. Alle anderen atmen, schauen und reden leise weiter.

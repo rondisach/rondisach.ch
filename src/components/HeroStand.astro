@@ -1,0 +1,354 @@
+---
+// Einstieg für Desktop und Handy: links (Handy: oben) echter Text, daneben unser Stand als ruhige Schleife von 15 Sekunden.
+// Szene: src/scripts/hero/stand/szene.ts, Ablauf und Gründe: src/scripts/hero/stand/REGIE.md
+// Solange die Animation lädt, ohne WebGL oder bei «reduzierter Bewegung» steht das Standbild aus derselben Szene.
+import { Picture } from 'astro:assets';
+import standbild from '../assets/hero/stand-desktop.webp';
+import standbildHandy from '../assets/hero/stand-handy.webp';
+import HeroKulisse from './HeroKulisse.astro';
+import rezensionen from '../data/rezensionen.json';
+
+const rating = rezensionen.rating.toFixed(1).replace('.', ',');
+---
+
+<section class="hs" aria-label="Einleitung">
+  <div class="wrap hsIn">
+    <div class="hsKopf">
+      <div class="kicker">pizza catering · luzern &amp; zentralschweiz</div>
+      <h1>eifach <br class="nurGross" />e <br class="nurHandy" />rondi <br class="nurGross" />sach.</h1>
+    </div>
+
+    <div class="hsBuehne" role="img" aria-label="Unser Holzstand mit dem Schild rondisach: Zwei Personen machen Pizza im Gasofen, davor ein Buffet und Gäste, die zusammen essen.">
+      <HeroKulisse />
+      <div class="hsRahmen">
+        <Picture class="hsBild hsBild--gross" src={standbild} alt="" formats={['avif', 'webp']} widths={[720, 1080, 1600]} sizes="(max-width: 760px) 1px, 60vw" loading="eager" fetchpriority="high" />
+        <Picture class="hsBild hsBild--handy" src={standbildHandy} alt="" formats={['avif', 'webp']} widths={[480, 780, 1080]} sizes="(max-width: 760px) 100vw, 1px" loading="eager" fetchpriority="high" />
+        <canvas class="hsCanvas" aria-hidden="true"></canvas>
+      </div>
+    </div>
+
+    <div class="hsWetter" aria-hidden="true"><div class="fall nah"></div></div>
+
+    <div class="hsFuss">
+      <p class="hsLead">Das könnte euer nächster Anlass sein: handgemachte Pizza, direkt vor euren Gästen gebacken.</p>
+      <div class="heroActions">
+        <a class="btn" href="#anfrage" data-umami-event="Einstieg: anfragen">pizza anfragen</a>
+        <a class="btn btn--outline" href="#preise">unser angebot</a>
+      </div>
+      {
+        rezensionen.count > 0 && (
+          <a class="hsRating" href="#stimmen">
+            <span class="hsSterne" aria-hidden="true">★★★★★</span>
+            <span><strong>{rating}</strong> auf Google · {rezensionen.count} Bewertungen</span>
+          </a>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  import { farben, ladeWetter, LAGEN, ZEITEN, type Wetter } from '../lib/wetter';
+
+  const wurzel = document.querySelector<HTMLElement>('.hs');
+  const canvas = wurzel?.querySelector<HTMLCanvasElement>('.hsCanvas');
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
+  type Szene = ReturnType<typeof import('../scripts/hero/stand/szene').createStand>;
+  let szene: Szene | undefined;
+  let wetter: Wetter | undefined;
+
+  /** Himmel, Landschaft und Szene auf das Wetter einstellen */
+  function zeigeWetter(root: HTMLElement, w: Wetter) {
+    wetter = w;
+    root.dataset.wetter = w.lage;
+    root.dataset.zeit = w.zeit;
+    root.toggleAttribute('data-stark', w.stark);
+    const kulisse = root.querySelector<HTMLElement>('.kulisse');
+    for (const [name, farbe] of farben(w)) kulisse?.style.setProperty(`--${name}`, farbe);
+    szene?.wetter(w);
+  }
+  async function wetterHolen(root: HTMLElement) {
+    // Nur beim Entwickeln: ?wetter=regen&zeit=nacht zeigt eine bestimmte Lage
+    if (import.meta.env.DEV) {
+      const q = new URLSearchParams(location.search);
+      if (q.has('wetter') || q.has('zeit')) {
+        const lage = LAGEN.find((l) => l === q.get('wetter')) ?? 'sonnig';
+        const zeit = ZEITEN.find((z) => z === q.get('zeit')) ?? 'tag';
+        return zeigeWetter(root, { lage, zeit, stark: q.has('stark') });
+      }
+    }
+    zeigeWetter(root, await ladeWetter());
+  }
+
+  function webglOk() {
+    try {
+      const gl = document.createElement('canvas').getContext('webgl2');
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+      return !!gl;
+    } catch {
+      return false;
+    }
+  }
+
+  async function init(root: HTMLElement, leinwand: HTMLCanvasElement) {
+    const { createStand } = await import('../scripts/hero/stand/szene');
+    const s = createStand(leinwand, { kompakt: matchMedia('(max-width: 760px)').matches });
+    if (import.meta.env.DEV) (window as unknown as { __stand: Szene }).__stand = s;
+    if (wetter) s.wetter(wetter, true);
+    await s.bereit();
+    szene = s;
+    if (wetter) s.wetter(wetter);
+    root.dataset.modus = 'live';
+
+    // Nur zeichnen, solange die Szene sichtbar ist und die Person Bewegung möchte
+    let sichtbar = false;
+    const pruefen = () => {
+      const an = sichtbar && !document.hidden && !ruhig.matches;
+      root.dataset.modus = ruhig.matches ? 'still' : 'live';
+      root.toggleAttribute('data-pause', !an);
+      an ? s.start() : s.stop();
+    };
+    new IntersectionObserver(([e]) => {
+      sichtbar = e.isIntersecting;
+      pruefen();
+    }).observe(leinwand);
+    document.addEventListener('visibilitychange', pruefen);
+    ruhig.addEventListener('change', pruefen);
+  }
+
+  if (wurzel) {
+    wetterHolen(wurzel);
+    // Bleibt die Seite offen, alle 10 Minuten nachschauen
+    setInterval(() => !document.hidden && wetterHolen(wurzel), 10 * 60 * 1000);
+  }
+
+  if (wurzel && canvas) {
+    const los = () => {
+      if (ruhig.matches || !webglOk()) return;
+      ruhig.removeEventListener('change', los);
+      init(wurzel, canvas).catch((err) => console.warn('[rondisach] Animation konnte nicht geladen werden', err));
+    };
+    // Zuerst Text und Standbild, die Animation danach
+    const spaeter = () => ('requestIdleCallback' in window ? requestIdleCallback(los, { timeout: 1200 }) : setTimeout(los, 200));
+    if (document.readyState === 'complete') spaeter();
+    else addEventListener('load', spaeter, { once: true });
+    // Falls «reduzierte Bewegung» später ausgeschaltet wird
+    ruhig.addEventListener('change', los);
+  }
+</script>
+
+<style>
+  .hs {
+    position: relative;
+    overflow: hidden;
+  }
+  .hsIn {
+    display: grid;
+    grid-template-columns: minmax(0, 0.68fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: clamp(8px, 2vw, 32px);
+    min-height: min(calc(100svh - var(--nav-h)), 860px, 74vw);
+    padding-block: 24px;
+  }
+  .hsKopf {
+    grid-area: 2 / 1;
+    position: relative;
+    z-index: 2;
+  }
+  .kicker {
+    white-space: nowrap;
+  }
+  h1 {
+    margin: 16px 0 26px;
+    font-size: clamp(56px, min(9vw, 14.4svh), 124px);
+    line-height: 0.84;
+    letter-spacing: -0.07em;
+    white-space: nowrap;
+  }
+  .nurHandy {
+    display: none;
+  }
+  .hsFuss {
+    grid-area: 3 / 1;
+    position: relative;
+    z-index: 2;
+  }
+  .hsLead {
+    margin: 0 0 28px;
+    max-width: 30ch;
+    font-size: clamp(18px, 2vw, 23px);
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+  .heroActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  /* Google-Bewertung gleich unter den Knöpfen */
+  .hsRating {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 26px;
+    font-size: 14px;
+    color: var(--muted);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .hsRating strong {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .hsSterne {
+    color: var(--accent);
+    font-size: 15px;
+    letter-spacing: 1px;
+  }
+  .hsRating:hover span:last-child {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .hsBuehne {
+    grid-area: 1 / 2 / 5 / 3;
+    align-self: center;
+    /* Der Text fluchtet mit dem Logo, die Szene darf auf breiten Bildschirmen rechts hinausragen */
+    --ueber: clamp(0px, 50vw - var(--max) / 2 - 24px, 130px);
+    /* In niedrigen Fenstern wird die Szene kleiner statt unten abgeschnitten */
+    width: min(100% + var(--ueber), max(460px, (100svh - var(--nav-h) - 40px) * 835 / 690));
+    margin-left: auto;
+    margin-right: calc(-1 * var(--ueber));
+    justify-self: end;
+    aspect-ratio: 835 / 690;
+  }
+  /* Eigener Rahmen, damit sich die Landschaft auf dem Desktop am ganzen Einstieg ausrichtet statt an der Szene */
+  .hsRahmen {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+  }
+  .hsBuehne :global(.hsBild),
+  .hsCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+  }
+  .hsBuehne :global(.hsBild) {
+    object-fit: contain;
+    transition: opacity 0.35s ease 0.25s;
+  }
+  .hsBuehne :global(.hsBild--handy) {
+    display: none;
+  }
+  /* Das Standbild ist bei Sonne aufgenommen: bei anderem Wetter abdunkeln */
+  :is(.hs[data-wetter='bedeckt'], .hs[data-wetter='schnee']) .hsBuehne :global(.hsBild) {
+    filter: saturate(0.85) brightness(0.96);
+  }
+  .hs[data-wetter='regen'] .hsBuehne :global(.hsBild) {
+    filter: saturate(0.8) brightness(0.88);
+  }
+  .hs[data-zeit='nacht'] .hsBuehne :global(.hsBild) {
+    filter: saturate(0.9) brightness(0.66);
+  }
+  /* Regen und Schnee vor dem Stand, aber hinter dem Text */
+  .hsWetter {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+    -webkit-mask: linear-gradient(90deg, rgba(0, 0, 0, 0.25) 30%, #000 50%);
+    mask: linear-gradient(90deg, rgba(0, 0, 0, 0.25) 30%, #000 50%);
+  }
+  .hsCanvas {
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .hs[data-modus='live'] .hsCanvas {
+    opacity: 1;
+  }
+  .hs[data-modus='live'] .hsBuehne :global(.hsBild) {
+    opacity: 0;
+  }
+
+  /* Tablet: beide Knöpfe nebeneinander */
+  @media (min-width: 761px) and (max-width: 1000px) {
+    .heroActions {
+      flex-wrap: nowrap;
+      gap: 8px;
+    }
+    .heroActions .btn {
+      padding-inline: 14px;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+  }
+
+  /* Schmaler Bildschirm: Titel, Szene, Satz, Knöpfe untereinander */
+  @media (max-width: 760px) {
+    .hsIn {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding-block: 24px 28px;
+    }
+    .kicker {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+    }
+    h1 {
+      margin: 10px 0 0;
+      font-size: clamp(46px, 15.4vw, 92px);
+      line-height: 0.88;
+    }
+    .nurGross {
+      display: none;
+    }
+    .nurHandy {
+      display: inline;
+    }
+    .hsBuehne {
+      align-self: center;
+      width: calc(100% + 2 * var(--gutter));
+      margin-inline: 0;
+      aspect-ratio: 615 / 690;
+      max-height: 50svh;
+      margin-block: -8px 0;
+      position: relative;
+    }
+    .hsBuehne :global(.hsBild--gross) {
+      display: none;
+    }
+    .hsBuehne :global(.hsBild--handy) {
+      display: block;
+    }
+    .hsWetter {
+      -webkit-mask: linear-gradient(rgba(0, 0, 0, 0.4) 24%, #000 36%, #000 66%, transparent 76%);
+      mask: linear-gradient(rgba(0, 0, 0, 0.4) 24%, #000 36%, #000 66%, transparent 76%);
+    }
+    .hsFuss {
+      padding-top: 10px;
+    }
+    .hsLead {
+      max-width: none;
+      font-size: 17px;
+      margin-bottom: 18px;
+    }
+    .heroActions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .heroActions .btn {
+      padding-inline: 10px;
+      white-space: nowrap;
+    }
+    .hsRating {
+      margin-top: 18px;
+    }
+  }
+</style>

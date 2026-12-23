@@ -1,7 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Hero from '../components/Hero.astro';
-import HandyPizza from '../components/HandyPizza.astro';
+import HeroStand from '../components/HeroStand.astro';
 import PizzaMenu from '../components/PizzaMenu.astro';
 import Faq from '../components/Faq.astro';
 import UeberUnsTeaser from '../components/UeberUnsTeaser.astro';
@@ -84,8 +83,7 @@ const events = termine.events
   description={`Pizza Catering mit Ofen vor Ort: neapolitanische Pizza à discrétion ab ${chf(preisAb ?? 28)} pro Person – für Firmenanlässe und private Feste in Luzern und der Zentralschweiz.`}
   schema
 >
-  <HandyPizza />
-  <Hero />
+  <HeroStand />
 
   <div class="wrap factbar" aria-label="Unsere wichtigsten Fakten">
     {facts.map((f) => <div class="fact"><strong>{f.value}</strong><span class="fLong">{f.label}</span>{'short' in f && <span class="fShort">{f.short}</span>}</div>)}

@@ -35,7 +35,22 @@ Content is edited by non-developers through Pages CMS (app.pagescms.org), config
 
 `build.format: 'file'` outputs `/impressum.html` etc. so old links keep working; internal links use the `.html` form. `buchung-storno` is excluded from the sitemap. `Layout.astro` renders the banner, nav, footer, JSON-LD and the Umami script (only when `umamiWebsiteId` is set); legal pages use `LegalLayout.astro`. Analytics events go through `src/lib/umami.ts` (`track`, `trackPage`) or `data-umami-event` attributes.
 
-## 3D hero (`src/components/Hero.astro` + `src/scripts/hero/`)
+## Hero (`src/components/HeroStand.astro` + `src/scripts/hero/stand/`)
+
+The current intro on desktop and phone: real HTML text next to (phone: above and below) a Three.js scene of the wooden stand, a seamless 15 s loop (dough → oven → buffet → guests) in a flat, warm illustration style in front of a bright landscape. It does not depend on scrolling. No models or textures, everything is built from primitives.
+
+- `REGIE.md` holds the idea, beat table and camera rules. Read it before changing the timing.
+- `szene.ts`: `createStand(canvas, { kompakt })` → `bereit()`, `start()`, `stop()`. Every frame is a pure function of the time `t` (`T = 15`), so anything that moves must be periodic: `welle()` with whole-number harmonics or `bahn()` keyframes that wrap. `kompakt` (≤760px) has fewer guests, less detail and a smaller shadow map.
+- `form.ts` (helpers, merged vertex-colour geometry), `stand.ts` (hut, oven, buffet, sign with the real logo SVG, colours `F`, layout `L`), `leute.ts` (people; the two at the stand are modelled on the owners' «über uns» photos: Maurice with curls and striped shirt at the dough, Andrin with dark fringe and black glasses at the oven), `pizza.ts` (pizza with shader uniforms for sauce, topping, baking, cut slices, bites).
+- `HeroStand.astro` loads the scene after `load` + idle and pauses it when off-screen or the tab is hidden. With `prefers-reduced-motion`, without WebGL2 and while loading it shows the posters `src/assets/hero/stand-*.webp`. They are frames of the scene at `START` (13.45 s): **if the look of the scene changes, render them again** (`await __stand.foto(1670, 1380, 13.45)` on desktop width with `?wetter=sonnig`, `foto(1230, 1380, 13.45)` on phone width, transparent background, save as WebP).
+- **Live weather** (`src/lib/wetter.ts`): the browser fetches the MeteoSwiss measurements of station Luzern (`VQHA80.csv` on data.geo.admin.ch, new every 10 minutes, open data with attribution, mentioned in `datenschutz.astro`). `deute()` turns them into `lage` (`sonnig`, `wolkig`, `bedeckt`, `regen`, `schnee`) and, from the sun's position, `zeit` (`tag`, `abend`, `nacht`). `HeroStand.astro` sets `data-wetter`/`data-zeit` on `.hs`, the landscape colours as CSS variables (`farben()`) and calls `szene.wetter(w)` (lights, parasols in rain and snow, snow cover). Rain and snow are tiled CSS layers (`.fall` in `HeroKulisse.astro`). If the fetch fails it stays sunny. Cloud cover is not measured at night, so dry nights are always `wolkig`. In dev, `?wetter=regen&zeit=nacht` (plus `&stark`) shows any combination.
+- `HeroKulisse.astro` is the landscape behind text and scene (sky, sun, Pilatus, village, lake with the Kapellbrücke, meadow): an inline SVG generated at build time with a fixed seed (`src/lib/zufall.ts`), animated with a little CSS. The canvas and posters are transparent and sit on top. The Pilatus is traced from a public-domain photo in photo coordinates and placed by a matrix; `.berg` moves and scales it per breakpoint so the summit stays clear of the text. Keep it soft; `.schleier` is the cream veil that keeps the text readable. It is shifted so that mountain and bridge sit beside the title and not behind the lead text; check 1440×860, 1366×768, 820×1180 and 390×844 after changes.
+- The text block (three-line title, lead, two buttons, Google rating from `rezensionen.json`) is black on a cream veil, taken over from the old `Hero.astro`.
+- Dev helpers on `window.__stand`: `at(t)` shows a fixed moment, `schau(from, at, fov)` moves the camera, `stats()`.
+
+## Previous 3D hero (`src/components/Hero.astro` + `src/scripts/hero/`, not used by any page at the moment)
+
+`Hero.astro` (desktop) and `HandyPizza.astro` (phone) are kept, but `index.astro` no longer imports them. To go back, swap `<HeroStand />` for `<HandyPizza />` + `<Hero />` there.
 
 A scroll-driven Three.js scene: the camera walks through a low-poly garden at golden hour, past guests eating pizza, to the rondisach stand where a pizza is baked. Everything is built from primitive geometry, with no external models or textures.
 
