@@ -91,16 +91,18 @@ const wellen = Array.from({ length: 46 }, () => ({ x: n(zw(0, 2380)), y: n(zw(51
     <path class="wald" d={wald} />
 
     <!-- Dorf mit Kirche -->
-    {haeuser.map((h) => (
-      <g>
-        <path class="haus" d={`M${h.x} ${n(h.y)}v${-h.h}h${h.b}v${h.h}z`} />
-        <path class="dach" d={`M${h.x - 4} ${n(h.y - h.h + 1)}L${h.x + h.b / 2} ${n(h.y - h.h - 13)}L${h.x + h.b + 4} ${n(h.y - h.h + 1)}z`} />
-        <path class="fenster" d={`M${h.x + 6} ${n(h.y - h.h + 6)}h5v6h-5zM${h.x + h.b - 11} ${n(h.y - h.h + 6)}h5v6h-5z`} />
-      </g>
-    ))}
-    <path class="haus" d={`M${kirche.x} ${n(kirche.y)}v-46h15v24h20v22z`} />
-    <path class="dach" d={`M${kirche.x - 3} ${n(kirche.y - 45)}l10.5 -36l10.5 36zM${kirche.x + 13} ${n(kirche.y - 21)}l5 -12h16l5 12z`} />
-    <path class="fenster" d={`M${kirche.x + 5} ${n(kirche.y - 38)}h5v9h-5z`} />
+    <g class="dorf">
+      {haeuser.map((h) => (
+        <g>
+          <path class="haus" d={`M${h.x} ${n(h.y)}v${-h.h}h${h.b}v${h.h}z`} />
+          <path class="dach" d={`M${h.x - 4} ${n(h.y - h.h + 1)}L${h.x + h.b / 2} ${n(h.y - h.h - 13)}L${h.x + h.b + 4} ${n(h.y - h.h + 1)}z`} />
+          <path class="fenster" d={`M${h.x + 6} ${n(h.y - h.h + 6)}h5v6h-5zM${h.x + h.b - 11} ${n(h.y - h.h + 6)}h5v6h-5z`} />
+        </g>
+      ))}
+      <path class="haus" d={`M${kirche.x} ${n(kirche.y)}v-46h15v24h20v22z`} />
+      <path class="dach" d={`M${kirche.x - 3} ${n(kirche.y - 45)}l10.5 -36l10.5 36zM${kirche.x + 13} ${n(kirche.y - 21)}l5 -12h16l5 12z`} />
+      <path class="fenster" d={`M${kirche.x + 5} ${n(kirche.y - 38)}h5v9h-5z`} />
+    </g>
 
     <!-- See -->
     <path class="see" d="M0 506H2400V600H0z" />
@@ -363,9 +365,14 @@ const wellen = Array.from({ length: 46 }, () => ({ x: n(zw(0, 2380)), y: n(zw(51
       max-width: none;
       transform: translateX(-20%);
     }
-    /* Etwas kleiner, damit der Gipfel unter dem Titel bleibt */
+    /* Etwas kleiner und nach rechts gerückt: Der Gipfel bleibt unter dem Titel und steht neben der Riesenpizza statt dahinter.
+       Die Landschaft ist fest gross, die Pizza steht in der Bildschirmmitte: Darum wandert der Berg mit der Breite mit. */
     .berg {
-      transform: translate(210px, 184px) scale(0.68);
+      transform: translate(calc(78.3vw - 62px), 184px) scale(0.68);
+    }
+    /* Das Dorf nach links und den Hang hinauf, damit der Kirchturm frei neben Schild und Pizza steht */
+    .dorf {
+      transform: translate(calc(35vw - 220px), -22px);
     }
     .sonne {
       top: 128px;

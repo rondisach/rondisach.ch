@@ -9,6 +9,7 @@ Gewählt: 3. Neben Überschrift und Knopf muss das Bild ruhig bleiben, und man v
 
 **Das Besondere (native move):** Die Riesenpizza auf dem Dach erzählt gross mit, was unten klein passiert: Teig, Sauce, Belag, Bräunung, Schnitt.
 Für den nächsten Durchgang dreht sie sich einmal wie eine Münze, und aus der gebackenen wird wieder frischer Teig. Das versteckt die Naht der Schleife.
+Das Schild mit dem Logo sitzt genau in der Mitte des Stands, vorne an der Dachkante. Die Riesenpizza steht mittig dahinter und schaut darüber hinaus.
 
 **Vorbild:** flache, warme Laden-Illustration mit weichen Schatten. Übernommen: Aufbau, Schattenart, dunkler Grund, ein übergrosses Objekt.
 Nicht übernommen: Gebäude, Schildform, Farbe der Markise, Texte.

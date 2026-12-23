@@ -166,8 +166,8 @@ export function createStand(canvas: HTMLCanvasElement, o: Optionen = {}) {
   };
   const dBuffet = dampf(0.62, 0.72, 0.9);
   dBuffet.mesh.position.set(px, py + 0.5, pz + 0.1);
-  const dRiese = dampf(1.3, 0.8, 0.95);
-  dRiese.mesh.position.set(L.riese.p[0], L.riese.p[1] + 1.18, L.riese.p[2]);
+  const dRiese = dampf(1.3 * L.riese.r, 0.8 * L.riese.r, 0.95);
+  dRiese.mesh.position.set(L.riese.p[0], L.riese.p[1] + 1.18 * L.riese.r, L.riese.p[2]);
 
   const schein = (() => {
     const c = document.createElement('canvas');
@@ -663,7 +663,7 @@ export function createStand(canvas: HTMLCanvasElement, o: Optionen = {}) {
     const gross = lerp(0.74, 1, seg(tt, 0.9, 2.5)) + 0.03 * huegel(tt, 1.6, 2.6);
     const dreh = Math.PI * 2 * w;
     riese.rotation.set(-0.06, dreh + 0.05 * welle(t, 1, 0.6), 0);
-    riese.position.y = L.riese.p[1] - (1 - gross) * 0.96 + 0.16 * huegel(t, 13.95, 14.95);
+    riese.position.y = L.riese.p[1] - (1 - gross) * 0.96 * L.riese.r + 0.16 * huegel(t, 13.95, 14.95);
     riese.scale.set(L.riese.r * gross, L.riese.r * gross, L.riese.r * lerp(1.25, 1.0, seg(tt, 0.9, 2.5)));
     riesenRoll.rotation.z = 3.95 + 0.05 * welle(t, 1) + 0.35 * seg(tt, 1.0, 2.6) - 0.35;
   }
@@ -811,7 +811,8 @@ export function createStand(canvas: HTMLCanvasElement, o: Optionen = {}) {
   }
 
   /* ---------- Grösse, Tempo, An/Aus ---------- */
-  const maxPR = kompakt ? 2.25 : 1.9;
+  // Handy: so scharf wie der Bildschirm (bis 3 Pixel pro Punkt). Die Fläche ist dort klein, und jede Zwischengrösse wird beim Hochrechnen weich.
+  const maxPR = kompakt ? 3 : 1.9;
   let pr = Math.min(window.devicePixelRatio || 1, maxPR);
   function groesse() {
     const b = canvas.clientWidth;
@@ -827,7 +828,6 @@ export function createStand(canvas: HTMLCanvasElement, o: Optionen = {}) {
   let laeuft = false;
   let raf = 0;
   let letzte = 0;
-  let langsam = 0;
   let bilder = 0;
   let cpu = 0;
   function bild() {
@@ -836,26 +836,61 @@ export function createStand(canvas: HTMLCanvasElement, o: Optionen = {}) {
     renderer.render(scene, kamera);
     cpu = cpu * 0.95 + (performance.now() - a) * 0.05;
   }
+
+  // Schwaches Gerät: Auflösung schrittweise senken statt ruckeln.
+  // Dafür muss man wissen, wie schnell der Bildschirm überhaupt Bilder liefert: Im Stromsparmodus sind es auf iPhone und Mac
+  // nur 30 pro Sekunde. Das ist dann der normale Takt und kein Grund, unscharf zu werden.
+  const FENSTER = 90;
+  const PROBEN = 10;
+  const dauern = new Float32Array(FENSTER);
+  const proben: number[] = [];
+  let grundtakt = 1000 / 60;
+  let messen = 0;
+  /** So lange darf ein Bild höchstens dauern (in ms), sonst zählt es als verpasst */
+  const grenze = () => 1.45 * grundtakt * Math.ceil(14.5 / grundtakt);
+  const zuLangsam = () => dauern.reduce((n, d) => n + (d > grenze() ? 1 : 0), 0) > FENSTER / 2;
+  /** Ein paar Bilder lang nichts zeichnen und nur den Takt messen (beim Start und bevor die Auflösung sinkt) */
+  function taktMessen() {
+    messen = PROBEN;
+    proben.length = 0;
+  }
+  function probe(dt: number) {
+    proben.push(dt);
+    if (--messen) return;
+    // Die ersten zwei Abstände gehören noch zum Zeichnen davor; danach der zweitkleinste, damit ein Ausreisser nichts verfälscht
+    const ruhig = proben.slice(2).sort((a, b) => a - b);
+    grundtakt = clamp(ruhig[1], 4, 40);
+    if (pr > 1 && zuLangsam()) {
+      // Je stärker es ruckelt, desto grösser der Schritt
+      const soll = grundtakt * Math.ceil(14.5 / grundtakt);
+      const mittel = dauern.reduce((s, d) => s + d, 0) / FENSTER;
+      pr = Math.max(1, pr * clamp(1.08 * Math.sqrt(soll / mittel), 0.6, 0.8));
+      groesse();
+    }
+    dauern.fill(0);
+    bilder = 0;
+  }
+
   function takt(jetzt: number) {
     if (!laeuft) return;
     raf = requestAnimationFrame(takt);
     const dt = jetzt - letzte;
+    if (messen) {
+      letzte = jetzt;
+      probe(dt);
+      return;
+    }
     // Höchstens 60 Bilder pro Sekunde, auch auf 120-Hz-Bildschirmen
     if (dt < 14.5) return;
     letzte = jetzt;
     zeit = mod(zeit + Math.min(dt, 100) / 1000);
     if (zielLicht) lichtStellen(1 - Math.exp(-dt / 350));
     bild();
-    // Schwaches Gerät: Auflösung schrittweise senken statt ruckeln
-    bilder++;
-    if (dt > 26) langsam++;
-    if (bilder >= 90) {
-      if (langsam > 45 && pr > 1) {
-        pr = Math.max(1, pr - 0.4);
-        groesse();
-      }
+    dauern[bilder++] = dt;
+    if (bilder === FENSTER) {
       bilder = 0;
-      langsam = 0;
+      // Mehr als die Hälfte verpasst: nachmessen, ob es am Gerät liegt oder nur am Takt
+      if (pr > 1 && zuLangsam()) taktMessen();
     }
   }
   const beobachter = new ResizeObserver(groesse);
@@ -882,6 +917,10 @@ export function createStand(canvas: HTMLCanvasElement, o: Optionen = {}) {
       if (laeuft) return;
       laeuft = true;
       letzte = performance.now();
+      // Nach jeder Pause neu messen: Der Stromsparmodus kann inzwischen gewechselt haben
+      dauern.fill(0);
+      bilder = 0;
+      taktMessen();
       raf = requestAnimationFrame(takt);
     },
     stop() {
@@ -898,7 +937,7 @@ export function createStand(canvas: HTMLCanvasElement, o: Optionen = {}) {
       frei = von ? { von, nach, fov } : null;
       bild();
     },
-    stats: () => ({ cpu, pr, zeit, dreiecke: renderer.info.render.triangles, aufrufe: renderer.info.render.calls }),
+    stats: () => ({ cpu, pr, takt: grundtakt, zeit, dreiecke: renderer.info.render.triangles, aufrufe: renderer.info.render.calls }),
     rahmen,
     /** Standbild in fester Grösse (für die Platzhalter-Bilder) */
     foto(b: number, h: number, t = START, art = 'image/png') {

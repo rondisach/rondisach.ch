@@ -1,5 +1,6 @@
 ---
 // Einstieg für Desktop und Handy: links (Handy: oben) echter Text, daneben unser Stand als ruhige Schleife von 15 Sekunden.
+// Auf dem Handy steht nur Titel, Stand, Knöpfe und Bewertung (ohne den Satz), damit alles ins erste Bild passt.
 // Szene: src/scripts/hero/stand/szene.ts, Ablauf und Gründe: src/scripts/hero/stand/REGIE.md
 // Solange die Animation lädt, ohne WebGL oder bei «reduzierter Bewegung» steht das Standbild aus derselben Szene.
 import { Picture } from 'astro:assets';
@@ -329,6 +330,12 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
       width: auto;
       height: auto;
     }
+    /* Ganze Pixel, damit die Animation nicht um einen Bruchteil skaliert und dadurch weich wird */
+    @supports (height: round(down, 50svh, 1px)) {
+      .hsBuehne {
+        height: round(down, min(100vw * 690 / 615, max(50svh, 300px)), 1px);
+      }
+    }
     .hsBuehne :global(.hsBild--gross) {
       display: none;
     }
@@ -336,16 +343,15 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
       display: block;
     }
     .hsWetter {
-      -webkit-mask: linear-gradient(rgba(0, 0, 0, 0.4) 24%, #000 36%, #000 66%, transparent 76%);
-      mask: linear-gradient(rgba(0, 0, 0, 0.4) 24%, #000 36%, #000 66%, transparent 76%);
+      -webkit-mask: linear-gradient(rgba(0, 0, 0, 0.4) 27%, #000 40%, #000 70%, transparent 80%);
+      mask: linear-gradient(rgba(0, 0, 0, 0.4) 27%, #000 40%, #000 70%, transparent 80%);
     }
     .hsFuss {
       padding-top: 16px;
     }
+    /* Auf dem Handy ohne den Satz: So sind Titel, Stand und beide Knöpfe zusammen im ersten Bild */
     .hsLead {
-      max-width: none;
-      font-size: 17px;
-      margin-bottom: 18px;
+      display: none;
     }
     .heroActions {
       display: grid;
@@ -355,6 +361,8 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
     .heroActions .btn {
       padding-inline: 10px;
       white-space: nowrap;
+      /* Auf ganz schmalen Handys (320 px) etwas kleiner, sonst ragt der zweite Knopf über den Rand */
+      font-size: min(1em, 4.7vw);
     }
     .hsRating {
       margin-top: 18px;

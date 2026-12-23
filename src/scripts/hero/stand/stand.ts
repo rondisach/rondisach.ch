@@ -41,7 +41,10 @@ export const L = {
   /** Hier landet die neue Pizza */
   platz: { p: [-0.32, 0.8, 1.52] as V3, neigung: 0.56 },
   dach: 3.26,
-  riese: { p: [-1.27, 4.34, 0.42] as V3, r: 1.0 },
+  /** Schild: vorne an der Dachkante, genau in der Mitte des Stands */
+  schild: [0, 3.62, 0.98] as V3,
+  /** Riesenpizza: steht mittig dahinter auf dem Dach und schaut über das Schild hinaus */
+  riese: { p: [0, 4.5, -0.25] as V3, r: 0.9 },
   R: 0.33,
 };
 
@@ -170,22 +173,22 @@ export function baueStand(kompakt: boolean) {
   }
 
   /* ---------- Schild ---------- */
-  const sx = 1.02;
-  const sy = L.dach + 0.72;
-  for (const dx of [-0.75, 0.75]) f.add(box(0.12, 0.4, 0.12, 0.03), F.holzDunkel, { p: [sx + dx, L.dach + 0.15, 0.4] });
+  const [sx, sy, sz] = L.schild;
   const oval = (a: number, b: number) => {
     const s = new Shape();
     s.absellipse(0, 0, a, b, 0, Math.PI * 2, false, 0);
     return s;
   };
-  f.add(platte(oval(1.42, 0.64), 0.2, 0.05, 48), F.holzDunkel, { p: [sx, sy, 0.36] });
-  f.add(platte(oval(1.31, 0.54), 0.1, 0.03, 48), F.creme, { p: [sx, sy, 0.5] });
-  f.add(logo(1.85, 0.035), F.tinte, { p: [sx, sy, 0.6] });
+  f.add(platte(oval(1.42, 0.64), 0.2, 0.05, 48), F.holzDunkel, { p: [sx, sy, sz] });
+  f.add(platte(oval(1.31, 0.54), 0.1, 0.03, 48), F.creme, { p: [sx, sy, sz + 0.14] });
+  f.add(logo(1.85, 0.035), F.tinte, { p: [sx, sy, sz + 0.24] });
 
-  // Halterung der Riesenpizza
-  const [rx, , rz] = L.riese.p;
-  f.add(box(0.92, 0.13, 0.4, 0.05), F.holzDunkel, { p: [rx, L.dach + 0.05, rz] });
-  for (const s of [-1, 1]) f.add(box(0.13, 0.3, 0.34, 0.05), F.holz, { p: [rx + s * 0.4, L.dach + 0.17, rz], r: [0, 0, -s * 0.42] });
+  // Sockel und Halterung der Riesenpizza (von vorne hinter dem Schild)
+  const [rx, ry0, rz] = L.riese.p;
+  const fuss = ry0 - L.riese.r - 0.1;
+  f.add(box(0.7, fuss - L.dach, 0.34, 0.04), F.holzDunkel, { p: [rx, (fuss + L.dach) / 2, rz] });
+  f.add(box(0.92, 0.13, 0.4, 0.05), F.holzDunkel, { p: [rx, fuss + 0.02, rz] });
+  for (const s of [-1, 1]) f.add(box(0.13, 0.3, 0.34, 0.05), F.holz, { p: [rx + s * 0.4, fuss + 0.14, rz], r: [0, 0, -s * 0.42] });
 
   /* ---------- Theke: Teigbrett, Teiglinge, Zutaten ---------- */
   const [bx, by, bz] = L.brett.p;
@@ -407,7 +410,7 @@ export function baueStand(kompakt: boolean) {
   const ab = punkte.length;
   for (let i = 0; i < 28; i++) {
     const a = (i / 28) * Math.PI * 2;
-    punkte.push(new Vector3(sx + Math.cos(a) * 1.362, sy + Math.sin(a) * 0.588, 0.575));
+    punkte.push(new Vector3(sx + Math.cos(a) * 1.362, sy + Math.sin(a) * 0.588, sz + 0.215));
   }
   const kabelNetz = kabel.netz(MATT, false);
   g.add(kabelNetz);
