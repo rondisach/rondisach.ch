@@ -840,7 +840,10 @@ export function createStand(canvas: HTMLCanvasElement, o: Optionen = {}) {
     const rb = buehne.getBoundingClientRect();
     aspekt = bb / bh;
     kamera.setViewOffset(bb, bh, Math.round(rc.left - rb.left), Math.round(rc.top - rb.top), b, h);
-    if (!laeuft) bild();
+    // Eine neue Grösse leert die Zeichenfläche. Darum sofort wieder zeichnen, auch wenn die Schleife läuft: Sie zeichnet erst im
+    // nächsten Takt, der Browser zeigt das leere Bild aber schon vorher. Ändert sich die Grösse mehrere Bilder hintereinander
+    // (Fenster ziehen, ein- und ausfahrende Leisten auf dem Handy), war der Stand sonst so lange verschwunden.
+    bild();
   }
   let zeit = START;
   let laeuft = false;

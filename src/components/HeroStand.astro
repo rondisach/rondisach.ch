@@ -117,7 +117,58 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
     ruhig.addEventListener('change', pruefen);
   }
 
+  /**
+   * Handy: Die Bühne ist halb so hoch wie der sichtbare Bereich mit eingeblendeten Browserleisten (50svh, CSS unten).
+   * In Safari und Chrome bleibt dieses Mass gleich, wenn die Leisten beim Scrollen ein- und ausfahren. Andere Browser auf dem
+   * iPhone machen dabei die ganze Seite höher und niedriger: Dort wuchs und schrumpfte der Stand bei jedem Scrollen, und alles
+   * darunter rutschte mit. Sobald sich die Höhe bei gleicher Breite ändert, hält das Skript sie darum als --hs-svh fest.
+   * Wo sich nichts ändert, setzt es nichts.
+   */
+  function ruhigeHoehe(root: HTMLElement) {
+    if (!matchMedia('(pointer: coarse)').matches || !CSS.supports('height', '100svh')) return;
+    // Unsichtbarer Messfühler: so hoch wie der sichtbare Bereich, ohne Breite. Bewusst nicht «fixed»: Safari färbt seine Leisten
+    // nach festen Elementen am Bildschirmrand.
+    const mass = document.createElement('div');
+    mass.style.cssText = 'position:absolute;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
+    document.body.append(mass);
+    // So viel machen Browserleisten höchstens aus. Wird es um mehr höher, ist das Fenster grösser geworden oder die Tastatur wieder zu.
+    const LEISTEN = 220;
+    let breite = 0;
+    let klein = 0;
+    let fest = false;
+    let warten = 0;
+    const halte = (h: number) => {
+      klein = h;
+      fest = true;
+      root.style.setProperty('--hs-svh', `${h}px`);
+    };
+    new ResizeObserver(([e]) => {
+      const b = document.documentElement.clientWidth;
+      const h = e.contentRect.height;
+      if (!h) return;
+      clearTimeout(warten);
+      // Erste Messung, gedreht oder anderes Fenster: Höhe merken und wieder dem Browser überlassen
+      if (b !== breite) {
+        breite = b;
+        klein = h;
+        fest = false;
+        root.style.removeProperty('--hs-svh');
+        return;
+      }
+      // Gleiche Breite, andere Höhe: Leisten (oder die Tastatur) fahren. Die Bühne bleibt vorerst, wie sie war.
+      if (!fest) halte(klein);
+      // Neu gilt erst die Höhe, bei der es bleibt, nicht jede Zwischenstufe. Niedriger als bisher: Die Leisten sind jetzt
+      // eingeblendet (oder das Fenster ist kleiner). Höher zählt nur, wenn es mehr ist, als Leisten ausmachen.
+      // Solange jemand schreibt, bleibt alles: Dann kann die Tastatur die Seite niedriger machen.
+      warten = window.setTimeout(() => {
+        if (document.activeElement?.matches('input, textarea, select')) return;
+        if (h < klein || h > klein + LEISTEN) halte(h);
+      }, 300);
+    }).observe(mass);
+  }
+
   if (wurzel) {
+    ruhigeHoehe(wurzel);
     wetterHolen(wurzel);
     // Bleibt die Seite offen, alle 10 Minuten nachschauen
     setInterval(() => !document.hidden && wetterHolen(wurzel), 10 * 60 * 1000);
@@ -328,9 +379,11 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
       width: calc(100% + 2 * var(--gutter));
       margin-inline: 0;
       /* Feste Höhe statt aspect-ratio mit max-height: Safari rechnet dort die Szene höher als ihren Platz,
-         dann läuft der Stand unter den Text */
+         dann läuft der Stand unter den Text.
+         --hs-svh setzt das Skript oben (ruhigeHoehe) nur in Browsern, in denen sich 100svh beim Scrollen ändert:
+         die Höhe mit eingeblendeten Leisten. Sonst gilt 100svh. */
       aspect-ratio: auto;
-      height: min(100vw * 690 / 615, max(50svh, 300px));
+      height: min(100vw * 690 / 615, max(var(--hs-svh, 100svh) / 2, 300px));
       flex: none;
       margin-block: -8px 0;
       position: relative;
@@ -344,7 +397,7 @@ const rating = rezensionen.rating.toFixed(1).replace('.', ',');
     /* Ganze Pixel, damit die Animation nicht um einen Bruchteil skaliert und dadurch weich wird */
     @supports (height: round(down, 50svh, 1px)) {
       .hsBuehne {
-        height: round(down, min(100vw * 690 / 615, max(50svh, 300px)), 1px);
+        height: round(down, min(100vw * 690 / 615, max(var(--hs-svh, 100svh) / 2, 300px)), 1px);
       }
     }
     .hsBuehne :global(.hsBild--gross) {
