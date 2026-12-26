@@ -28,10 +28,10 @@
       ]
     },
     {
-      "name": "Salami",
-      "ingredients": "Tomate · Fior di Latte · Pecorino · Salami · Olivenöl",
+      "name": "Diavola",
+      "ingredients": "Tomate · Fior di Latte · Pecorino · scharfe Salami · Nduja · Chili",
       "image": "/src/assets/uploads/pizza-salami.webp",
-      "alt": "Pizza Salami mit Fior di Latte"
+      "alt": "Pizza Diavola mit scharfer Salami, Nduja und Basilikum"
     },
     {
       "name": "Prosciutto Crudo",
@@ -46,7 +46,7 @@
       "alt": "Pizza Salsiccia mit roten Zwiebeln und Ricotta"
     }
   ],
-  "weitere": "Margherita con Burrata · Diavola · Prosciutto · Rustica",
+  "weitere": "Margherita con Burrata · Salami · Prosciutto · Rustica",
   "saison": {
     "active": true,
     "title": "Winter-Specials",
